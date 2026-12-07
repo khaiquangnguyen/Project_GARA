@@ -89,8 +89,10 @@ namespace GARA.Characters
                 }
                 default:
                 {
-                    var pool = TargetRestrictions.Pickable(self, LivingPool(battle, self, mode.GetPool()), mode.GetPool() == TargetPool.Enemies, out var narrowedByTaunt);
-                    return mode.PickRandomTargets(pool, multiTargetCount, narrowedByTaunt);
+                    var living = LivingPool(battle, self, mode.GetPool());
+                    var pool = TargetRestrictions.Pickable(self, living, mode.GetPool() == TargetPool.Enemies, out var narrowedByTaunt, mode.IsMulti());
+                    var picks = mode.PickRandomTargets(pool, multiTargetCount, narrowedByTaunt);
+                    return TargetRestrictions.IncludeTaunter(self, mode, picks, living).ToList();
                 }
             }
         }

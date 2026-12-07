@@ -18,4 +18,4 @@ MonoBehaviour:
   hitFeedback: {fileID: 825474723826213862, guid: e510044674904d4fac89b88cf49a16a1, type: 3}
   impactOnEveryHit: 0
   lightEffect: {fileID: 0}
-  perfectAnnouncementDrop: {fileID: 2992109876589051284, guid: 7303572acafa4691b34d3465930d88b3, type: 3}
+  perfectAnnouncementDrop: {fileID: 0}

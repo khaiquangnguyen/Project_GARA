@@ -23,6 +23,7 @@ namespace GARA.Combat
         public MonoBehaviour CoroutineRunner => this;
         public CharacterDefinition Actor { get; set; }
         public bool IsPlayerControlled { get; set; } = true;
+        public int XAp { get; set; }
         public PassiveRuntimeSet Passives { get; set; }
         public SkillCardMastery CardMastery { get; set; }
         public Func<bool> PerformingCheck { get; set; }

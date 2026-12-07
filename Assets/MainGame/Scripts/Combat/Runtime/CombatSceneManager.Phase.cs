@@ -536,12 +536,20 @@ namespace GARA.Combat
         // Space ends the phase.
         private void OnEndCombatPhase(InputAction.CallbackContext ctx)
         {
+            EndTurn();
+        }
+
+        // Ends the acting player's phase, as Space does; false while it
+        // can't act (e.g. mid-card).
+        public bool EndTurn()
+        {
             if (!CanAct())
             {
-                return;
+                return false;
             }
 
             EndCombatPhase();
+            return true;
         }
 
         private bool CanAct()
@@ -580,6 +588,11 @@ namespace GARA.Combat
                 return false;
             }
 
+            if (card.skipsTargetSelection)
+            {
+                return CommitSkillCard(card, pool.Take(requiredTargetCount).ToArray());
+            }
+
             BeginTargetPicking(card, pool, requiredTargetCount, allowRepeats);
             return true;
         }
@@ -594,25 +607,40 @@ namespace GARA.Combat
                 return false;
             }
 
-            if (!_actor.TrySpendResources(card.apCost, card.mpCost))
+            var ap = card.ApToSpend(_actor.currentAp);
+            if (_actor.currentAp < card.MinApToPlay || !_actor.TrySpendResources(ap, card.mpCost))
             {
                 return false;
             }
 
+            _xApSpent = card.costsX ? ap : 0;
             StartSkillCard(card, targets);
             return true;
         }
+
+        // AP CommitSkillCard spent on a costs-X card, for StartSkillCard to
+        // hand its input session; 0 otherwise.
+        private int _xApSpent;
 
         // Plays the card for the current actor, whoever drives it (the
         // player once it's paid for, or PerformAiTurn). Resolving ends
         // once _phaseActionState is back to Regular.
         private void StartSkillCard(SkillCardDefinition card, IReadOnlyList<ICombatTarget> targets)
         {
+            // Whoever plays it (the turn's owner, or a counter / test play
+            // standing in) draws above its targets.
+            SetSortingOrder(_actor, ActingSortingOrder);
             if (card.targetMode.GetPool() == TargetPool.Friendlies && !card.targetMode.IsAll())
             {
                 targets = TargetRestrictions.DrawFriendlyTargeting<ICombatTarget>(_actor, targets, LivingWhere(_ => true));
             }
 
+            targets = TargetRestrictions.IncludeTaunter<ICombatTarget>(_actor, card.targetMode, targets, LivingEnemiesOf(_actor));
+            _mirrorReplay = _actor.TakeDoublesNextCard();
+            if (_mirrorReplay)
+            {
+                StopMirrorFigureFollowing(_actor);
+            }
             _battle.CardHistory.Record(_actor, card, targets);
             _actor.EndInteractionBoundStatuses();
             AnnounceActiveActor(_actor, false);
@@ -641,6 +669,8 @@ namespace GARA.Combat
 
             skillCardInputHost.Actor = _actor.definition;
             skillCardInputHost.IsPlayerControlled = _actor.IsPlayerControlled;
+            skillCardInputHost.XAp = card.costsX ? _xApSpent : 0;
+            _xApSpent = 0;
             skillCardInputHost.Passives = _actor.Passives;
             skillCardInputHost.CardMastery = _actor.CardMastery;
             skillCardInputHost.PerformingCheck = () => (_performerExecutor != null && _performerExecutor.IsBusy) || _projectilesInFlight > 0;
@@ -667,7 +697,7 @@ namespace GARA.Combat
 
             if (performance.WasAborted && card.refundOnAbort)
             {
-                _actor.RefundResources(card.apCost, card.mpCost);
+                _actor.RefundResources(card.costsX ? skillCardInputHost.XAp : card.apCost, card.mpCost);
                 AnnounceTargetingClearedForSkillCard(_actor);
                 StartCoroutine(FinishSkillCardResolving(_performerExecutor));
                 return;
@@ -676,6 +706,7 @@ namespace GARA.Combat
             var battleQuery = _battle.QueryFor(_actor);
             var actingParticipant = _actor;
             var performerExecutor = _performerExecutor;
+            var mirrorReplay = _mirrorReplay;
             performerExecutor.PlayAction(PerformerStateOf(card), targets, card.positionMode, onImpact: () =>
             {
                 CombatParticipant.DamageSource = actingParticipant;
@@ -688,6 +719,8 @@ namespace GARA.Combat
                             effect.Resolve(new SkillEffectContext(battleQuery, actingParticipant, targets, performance));
                         }
                     }
+
+                    SyncMirrorFigures();
                 }
                 finally
                 {
@@ -701,7 +734,20 @@ namespace GARA.Combat
             void OnSkillCardActionFinished()
             {
                 performerExecutor.ActionFinished -= OnSkillCardActionFinished;
-                StartCoroutine(EndSkillCard(actingParticipant, performerExecutor, card.endDelay));
+                StartCoroutine(FinishInstantSkillCard());
+            }
+
+            // Mirror Practice: the mirror replays the swing before the card ends.
+            IEnumerator FinishInstantSkillCard()
+            {
+                if (mirrorReplay)
+                {
+                    var effects = card.effects.Where(effect => effect != null).Select(effect => (ISkillEffect)new ResolveSkillEffect(effect)).ToList();
+                    var step = new SkillStep(card.animationSpec, performance, effects, true);
+                    yield return PlayMirrorReplay(card, actingParticipant, new[] { new MirrorStep(step, targets, card.positionMode) });
+                }
+
+                yield return EndSkillCard(actingParticipant, performerExecutor, card.endDelay);
             }
         }
 
@@ -733,6 +779,7 @@ namespace GARA.Combat
 
             yield return ReturnRetreated();
             yield return new WaitUntil(() => !_actorExecutor.IsBusy && _finaleDancersPending <= 0 && _projectilesInFlight <= 0);
+            SyncMirrorFigures();
             _finaleDancersPending = 0;
             RefreshHand();
             _phaseActionState = PhaseActionState.Regular;
@@ -749,7 +796,7 @@ namespace GARA.Combat
             }
 
             _actorExecutor = _executors[_actor];
-            SetSortingOrder(_actor, 1);
+            SetSortingOrder(_actor, ActingSortingOrder);
             AnnounceActiveActor(_actor, true);
             ToggleTurnAnnouncement(_actor.IsPlayerControlled);
             RefreshStatusBarVisibility();
@@ -895,6 +942,17 @@ namespace GARA.Combat
         // SkeletonRenderer specifically (its own GameObject's renderer) so
         // this targets the actual skeleton's renderer, not just whichever
         // MeshRenderer happens to be found first under the character.
+        // Order the character playing a card draws at: above every other
+        // character (0), retreat slots and Mirror Practice's mirror.
+        private const int ActingSortingOrder = 10;
+
+        // Puts participant back at its resting order: the acting order while
+        // it's the actor, 0 otherwise.
+        private void ResetSortingOrder(CombatParticipant participant)
+        {
+            SetSortingOrder(participant, participant == _actor ? ActingSortingOrder : 0);
+        }
+
         private void SetSortingOrder(CombatParticipant participant, int order)
         {
             if (participant?.SceneRoot == null)
@@ -952,7 +1010,7 @@ namespace GARA.Combat
                 return pool;
             }
 
-            pool = TargetRestrictions.Pickable(actor, pool, mode.GetPool() == TargetPool.Enemies, out var narrowedByTaunt);
+            pool = TargetRestrictions.Pickable(actor, pool, mode.GetPool() == TargetPool.Enemies, out var narrowedByTaunt, mode.IsMulti());
             allowRepeats |= narrowedByTaunt;
 
             var forced = card.GetForcedTarget(actor);

@@ -29,9 +29,14 @@ namespace GARA.SkillCards.Rhythm
         [NonSerialized]
         private RhythmSequenceDefinition _sequence;
 
+        // The bars of the current (or last) use: the authored ones, or for a
+        // costs-X card, X of them (see BuildBars).
+        [NonSerialized]
+        private RhythmCardBar[] _runtimeBars;
+
         // The sequence of the current (or last) use.
         public RhythmSequenceDefinition Sequence => _sequence;
-        public IReadOnlyList<RhythmCardBar> Bars => bars;
+        public IReadOnlyList<RhythmCardBar> Bars => _runtimeBars ?? bars;
 
         protected override bool IsLive => true;
 
@@ -78,10 +83,54 @@ namespace GARA.SkillCards.Rhythm
                 Destroy(_sequence);
             }
 
-            var sequenceBars = Array.ConvertAll(bars, bar => new RhythmBar { notes = bar.notes ?? Array.Empty<RhythmNote>() });
+            _runtimeBars = BuildBars(costsX ? host.XAp : 0);
+            var sequenceBars = Array.ConvertAll(_runtimeBars, bar => new RhythmBar { notes = bar.notes ?? Array.Empty<RhythmNote>() });
             _sequence = RhythmSequenceDefinition.CreateRuntime(TimingFor(host.Actor), sequenceBars);
             var player = host.GetDriver<RhythmSequencePlayer>();
             return new RhythmLiveSkillInputSession(player, this, TieringFor(host.Actor));
+        }
+
+        // count bars, cycling through the authored ones: each later cycle
+        // replays them shifted past the last, at the authored spacing. 0 (not
+        // a costs-X card, or played without paying) = the authored bars.
+        private RhythmCardBar[] BuildBars(int count)
+        {
+            if (count <= 0 || bars.Length == 0)
+            {
+                return bars;
+            }
+
+            var first = float.MaxValue;
+            var last = float.MinValue;
+            var times = new List<float>();
+            foreach (var bar in bars)
+            {
+                foreach (var note in bar.notes ?? Array.Empty<RhythmNote>())
+                {
+                    first = Mathf.Min(first, note.time);
+                    last = Mathf.Max(last, note.time);
+                    times.Add(note.time);
+                }
+            }
+
+            times.Sort();
+            var spacing = times.Count > 1 ? times[1] - times[0] : 0.5f;
+            var cycle = times.Count > 0 ? last - first + spacing : 0f;
+            var built = new RhythmCardBar[count];
+            for (var i = 0; i < count; i++)
+            {
+                var source = bars[i % bars.Length];
+                var shift = cycle * (i / bars.Length);
+                var notes = (source.notes ?? Array.Empty<RhythmNote>()).Clone() as RhythmNote[];
+                for (var n = 0; n < notes.Length; n++)
+                {
+                    notes[n].time += shift;
+                }
+
+                built[i] = new RhythmCardBar { notes = notes, move = source.move, effects = source.effects };
+            }
+
+            return built;
         }
 
         protected virtual void OnValidate()

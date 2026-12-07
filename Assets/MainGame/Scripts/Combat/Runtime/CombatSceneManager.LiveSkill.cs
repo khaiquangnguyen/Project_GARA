@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using GARA.Characters;
+using GARA.Rhythm;
 using Spine.Unity;
 using UnityEngine;
 
@@ -24,12 +25,16 @@ namespace GARA.Combat
             var battleQuery = _battle.QueryFor(_actor);
             var actor = _actor;
             var executor = _performerExecutor;
+            var mirrorSteps = _mirrorReplay ? new List<MirrorStep>() : null;
             var state = PerformerStateOf(card);
             var stepsLanded = 0;
             var cut = false;
             var finalePending = false;
             var stepPicks = new Dictionary<int, IReadOnlyList<ICombatTarget>>();
             var struck = new List<ICombatTarget>();
+            var alliesDancing = false;
+            // The bar whose beats the user is dancing to, or -1.
+            var danceBar = -1;
             ICombatTarget pendingMoveTarget = null;
             AttackAnimationSpec pendingMoveSpec = null;
             var pendingMoveIndex = -1;
@@ -84,6 +89,13 @@ namespace GARA.Combat
 
             void OnStep(SkillStep step)
             {
+                // The bar the user danced through is done: its move takes over.
+                if (!step.isFinale && step.index == danceBar)
+                {
+                    danceBar = -1;
+                    executor.StopEmote();
+                }
+
                 if (step.isFinale)
                 {
                     finalePending = true;
@@ -117,6 +129,7 @@ namespace GARA.Combat
             {
                 stepsLanded++;
                 List<PerfectAnnouncementDropEffect> drops = null;
+                var swingTime = Time.time;
                 var positionMode = step.isFinale ? card.finalePositionMode : card.positionMode;
                 var stepTargets = TargetsOf(step.isFinale, step.index);
                 if (pendingMoveIndex == step.index)
@@ -124,7 +137,7 @@ namespace GARA.Combat
                     pendingMoveTarget = null;
                 }
 
-                if (step.isFinale && card.alliesJoinFinale)
+                if (step.isFinale && card.alliesJoinFinale && card.allyDanceFromBar < 0)
                 {
                     BringAlliesBackToDance(actor, card.allyDanceDuration);
                 }
@@ -232,6 +245,14 @@ namespace GARA.Combat
                                 effect.ApplyEffect(new SkillEffectContext(battleQuery, actor, stepTargets, step.performance));
                             }
                         }
+
+                        // The mirror replays the bars only, never the finale.
+                        if (!step.isFinale)
+                        {
+                            mirrorSteps?.Add(new MirrorStep(step, stepTargets, positionMode, actor.SceneTransform != null ? actor.SceneTransform.position : (Vector3?)null, swingTime));
+                        }
+
+                        SyncMirrorFigures();
                     }
                     finally
                     {
@@ -258,6 +279,7 @@ namespace GARA.Combat
                 // Runs right before the swing, so the drop is timed from it.
                 float BeforeAttack()
                 {
+                    swingTime = Time.time;
                     if (!step.isFinale)
                     {
                         return 0f;
@@ -272,6 +294,33 @@ namespace GARA.Combat
             // performer is already there while its input plays.
             void OnStepStarting(int index, AttackAnimationSpec move)
             {
+                // allyDanceFromBar: the allies come back and dance from this
+                // bar until the card ends.
+                if (card.alliesJoinFinale && index == card.allyDanceFromBar && !alliesDancing)
+                {
+                    alliesDancing = true;
+                    StartCoroutine(BringAlliesAfterDelay());
+                }
+
+                // A beat clip still playing from the last bar plays out (this
+                // bar's first beat cuts it), unless the user has to move in
+                // for this bar.
+                danceBar = -1;
+                if (executor.IsEmoting && card.positionMode == ActionPositionMode.MoveInFrontOfEnemy && move != null)
+                {
+                    executor.StopEmote();
+                }
+
+                // movesOnBeats (and the allies' dance bar): a clip on each of
+                // this bar's beats, unless it's one note whose own move
+                // already plays on it.
+                var barNotes = BarNoteCount(index);
+                if ((card.movesOnBeats || (card.alliesJoinFinale && index == card.allyDanceFromBar)) && barNotes > 0 && (barNotes > 1 || move == null))
+                {
+                    danceBar = index;
+                    StartCoroutine(ActorDanceThroughBar(index));
+                }
+
                 if (card.positionMode != ActionPositionMode.MoveInFrontOfEnemy || move == null || targets.Count == 0)
                 {
                     return;
@@ -283,6 +332,59 @@ namespace GARA.Combat
                 if (!executor.IsBusy)
                 {
                     MoveToPendingTarget();
+                }
+            }
+
+            IEnumerator BringAlliesAfterDelay()
+            {
+                if (card.allyDanceDelay > 0f)
+                {
+                    yield return new WaitForSeconds(card.allyDanceDelay);
+                }
+
+                if (alliesDancing)
+                {
+                    BringAlliesBackToDance(actor, () => alliesDancing);
+                }
+            }
+
+            int BarNoteCount(int barIndex)
+            {
+                var sequence = skillCardInputHost.GetDriver<RhythmSequencePlayer>()?.CurrentRunner?.Definition;
+                return sequence != null && barIndex < sequence.Bars.Count ? sequence.Bars[barIndex].notes.Length : 0;
+            }
+
+            // The user dances through a bar: one of its beat clips (random,
+            // beatClip) starting on each note's beat by the rhythm clock,
+            // whatever the input, each cutting the last. Animation only:
+            // the bar's move still lands once it's judged. A beat is skipped
+            // while the user is busy with something else (moving in, or an
+            // earlier bar's move still swinging).
+            IEnumerator ActorDanceThroughBar(int barIndex)
+            {
+                var runner = skillCardInputHost.GetDriver<RhythmSequencePlayer>()?.CurrentRunner;
+                var sequence = runner?.Definition;
+                if (sequence == null || barIndex >= sequence.Bars.Count)
+                {
+                    yield break;
+                }
+
+                var keyword = string.IsNullOrEmpty(card.beatClip) ? "atk" : card.beatClip;
+                foreach (var note in sequence.Bars[barIndex].notes)
+                {
+                    var beat = sequence.LeadIn + note.time;
+                    yield return new WaitUntil(() => danceBar != barIndex || runner.ElapsedTime >= beat);
+                    if (danceBar != barIndex)
+                    {
+                        yield break;
+                    }
+
+                    if (executor.IsBusy && !executor.IsEmoting || queuedSteps.Count > 0)
+                    {
+                        continue;
+                    }
+
+                    executor.PlayDance(keyword);
                 }
             }
 
@@ -309,13 +411,13 @@ namespace GARA.Combat
 
                 if (isFinale || index < 0)
                 {
-                    return StepTargets(card, targets, isFinale, index);
+                    return StepTargets(card, actor, targets, isFinale, index);
                 }
 
                 if (!stepPicks.TryGetValue(index, out var picks)
                     || (card.stepTargeting == StepTargeting.RandomLivingPick && picks.Count > 0 && picks[0].IsDefeated))
                 {
-                    picks = StepTargets(card, targets, false, index);
+                    picks = StepTargets(card, actor, targets, false, index);
                     stepPicks[index] = picks;
                 }
 
@@ -341,6 +443,8 @@ namespace GARA.Combat
                 pendingMoveTarget = null;
                 _activeSession = null;
                 _phaseActionState = PhaseActionState.SkillCardResolving;
+                // The last beat clip plays out; the finale waits for it.
+                danceBar = -1;
                 if (performance.WasAborted)
                 {
                     queuedSteps.Clear();
@@ -351,7 +455,7 @@ namespace GARA.Combat
                 var refunded = performance.WasAborted && card.refundOnAbort && stepsLanded == 0;
                 if (refunded)
                 {
-                    actor.RefundResources(card.apCost, card.mpCost);
+                    actor.RefundResources(card.costsX ? skillCardInputHost.XAp : card.apCost, card.mpCost);
                 }
 
                 StartCoroutine(FinishLiveSkillCard(card, targets, performance, !refunded));
@@ -360,6 +464,7 @@ namespace GARA.Combat
             IEnumerator FinishLiveSkillCard(SkillCardDefinition finishedCard, IReadOnlyList<ICombatTarget> finishedTargets, SkillPerformance performance, bool notify)
             {
                 yield return new WaitUntil(() => !executor.IsBusy && !finalePending && queuedSteps.Count == 0);
+                alliesDancing = false;
                 Unsubscribe();
                 if (spotlight != null)
                 {
@@ -374,6 +479,10 @@ namespace GARA.Combat
                 if (notify)
                 {
                     actor.NotifySkillCardResolved(battleQuery, finishedCard, finishedTargets, performance);
+                    if (mirrorSteps != null)
+                    {
+                        yield return PlayMirrorReplay(finishedCard, actor, mirrorSteps);
+                    }
                 }
 
                 yield return EndSkillCard(actor, executor, notify ? finishedCard.endDelay : 0f);
@@ -390,7 +499,7 @@ namespace GARA.Combat
         // Every pick, unless the card narrows it: a step per stepTargeting,
         // the finale per finaleTargeting (struck picks are tracked by the
         // caller).
-        private static IReadOnlyList<ICombatTarget> StepTargets(SkillCardDefinition card, IReadOnlyList<ICombatTarget> targets, bool isFinale, int index)
+        private static IReadOnlyList<ICombatTarget> StepTargets(SkillCardDefinition card, ICombatTarget actor, IReadOnlyList<ICombatTarget> targets, bool isFinale, int index)
         {
             if (targets.Count == 0)
             {
@@ -399,7 +508,7 @@ namespace GARA.Combat
 
             if (isFinale)
             {
-                return card.finaleTargeting == FinaleTargeting.OneRandomPick ? new[] { RandomLivingPick(targets) } : targets;
+                return card.finaleTargeting == FinaleTargeting.OneRandomPick ? new[] { RandomLivingPick(actor, targets) } : targets;
             }
 
             if (index < 0)
@@ -412,14 +521,15 @@ namespace GARA.Combat
                 case StepTargeting.TakeTurns:
                     return new[] { targets[index % targets.Count] };
                 case StepTargeting.RandomLivingPick:
-                    return new[] { RandomLivingPick(targets) };
+                    return new[] { RandomLivingPick(actor, targets) };
                 default:
                     return targets;
             }
         }
 
-        // Any pick when none is left alive.
-        private static ICombatTarget RandomLivingPick(IReadOnlyList<ICombatTarget> targets)
+        // A living taunting opponent of actor's among them, if any (taunt
+        // pulls random attacks too); else any living one; else any pick.
+        private static ICombatTarget RandomLivingPick(ICombatTarget actor, IReadOnlyList<ICombatTarget> targets)
         {
             var living = new List<ICombatTarget>();
             foreach (var target in targets)
@@ -428,6 +538,12 @@ namespace GARA.Combat
                 {
                     living.Add(target);
                 }
+            }
+
+            var taunters = living.FindAll(target => target.IsTaunting && (actor == null || target.Faction != actor.Faction));
+            if (taunters.Count > 0)
+            {
+                living = taunters;
             }
 
             var pool = living.Count > 0 ? (IReadOnlyList<ICombatTarget>)living : targets;

@@ -9,14 +9,16 @@ namespace GARA.Characters
     public static class TargetRestrictions
     {
         // Drops untargetable opponents; if any opponent left is taunting and
-        // the pool is opponents only, those taunters are the only choices
-        // (narrowedByTaunt: multi picks then repeat on them to keep count).
-        // Otherwise targets the picker avoids go, unless nothing else is left.
-        public static List<T> Pickable<T>(ICombatTarget picker, IEnumerable<T> pool, bool opponentsOnly, out bool narrowedByTaunt)
+        // the pool is opponents only, a single pick (multiPick false) may
+        // only choose those taunters (narrowedByTaunt). A multi pick keeps
+        // the whole pool; IncludeTaunter then makes sure a taunter is among
+        // its picks. Otherwise targets the picker avoids go, unless nothing
+        // else is left.
+        public static List<T> Pickable<T>(ICombatTarget picker, IEnumerable<T> pool, bool opponentsOnly, out bool narrowedByTaunt, bool multiPick = false)
             where T : ICombatTarget
         {
             var pickable = pool.Where(target => !(target.IsUntargetable && IsOpponent(picker, target))).ToList();
-            var taunters = opponentsOnly ? pickable.Where(target => target.IsTaunting && IsOpponent(picker, target)).ToList() : null;
+            var taunters = opponentsOnly && !multiPick ? pickable.Where(target => target.IsTaunting && IsOpponent(picker, target)).ToList() : null;
             narrowedByTaunt = taunters != null && taunters.Count > 0;
             if (narrowedByTaunt)
             {
@@ -61,6 +63,29 @@ namespace GARA.Characters
             }
 
             return targets;
+        }
+
+        // A multi pick of picker's opponents must include a taunting one, if
+        // any is alive: one pick (a random one) is swapped for a random
+        // taunter when none of the picks taunts. Other modes pass through.
+        public static IReadOnlyList<T> IncludeTaunter<T>(ICombatTarget picker, SpecialTargetMode mode, IReadOnlyList<T> picks, IEnumerable<T> opponents)
+            where T : ICombatTarget
+        {
+            if (!mode.IsMulti() || mode.GetPool() != TargetPool.Enemies || picks.Count == 0
+                || picks.Any(pick => pick != null && pick.IsTaunting && IsOpponent(picker, pick)))
+            {
+                return picks;
+            }
+
+            var taunters = opponents.Where(target => target != null && !target.IsDefeated && target.IsTaunting && !target.IsUntargetable && IsOpponent(picker, target)).ToList();
+            if (taunters.Count == 0)
+            {
+                return picks;
+            }
+
+            var included = picks.ToList();
+            included[Random.Range(0, included.Count)] = taunters[Random.Range(0, taunters.Count)];
+            return included;
         }
 
         private static bool IsOpponent(ICombatTarget picker, ICombatTarget target)

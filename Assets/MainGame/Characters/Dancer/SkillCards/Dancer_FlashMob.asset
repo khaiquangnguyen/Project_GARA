@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: dancer_flash_mob
   displayName: Flash Mob
-  description: Two bars of four notes; each cleared bar heals the Dancer. Hit every note and the whole party joins in, healing everyone.
+  description: Two bars of four notes; each cleared bar heals the Dancer for 4 HP. Then the allies join in and everyone dances through a bar of eight notes; clearing it heals the whole party for 4 HP. Hit every note and the whole party is healed for another 2 HP.
   icon: {fileID: 21300000, guid: 93baf545ce849416a97884164e5ef972, type: 3}
   targetMode: 3
   multiTargetCount: 2
@@ -22,6 +22,10 @@ MonoBehaviour:
   finaleTargeting: 0
   alliesJoinFinale: 1
   allyDanceDuration: 1
+  allyDanceFromBar: 2
+  allyDanceDelay: 0.5
+  movesOnBeats: 1
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
   mpCost: 0
@@ -41,47 +45,91 @@ MonoBehaviour:
       time: 0
       holdDuration: 0
     - input:
-        id: 4
+        id: 2
       kind: 0
-      time: 0.4
+      time: 0.3
       holdDuration: 0
     - input:
         id: 3
       kind: 0
-      time: 0.8
+      time: 0.6
       holdDuration: 0
     - input:
-        id: 2
+        id: 4
       kind: 0
-      time: 1.2
+      time: 0.9
       holdDuration: 0
     move: {fileID: 11400000, guid: d75deaed033a4abd89d12309d6b360a9, type: 2}
     effects:
     - rid: 609404922736673060
   - notes:
     - input:
-        id: 2
+        id: 4
       kind: 0
-      time: 1.8
+      time: 1.7
       holdDuration: 0
     - input:
         id: 3
       kind: 0
-      time: 2.2
+      time: 2
       holdDuration: 0
     - input:
-        id: 4
+        id: 2
       kind: 0
-      time: 2.6
+      time: 2.3
       holdDuration: 0
     - input:
         id: 1
       kind: 0
-      time: 3
+      time: 2.6
       holdDuration: 0
     move: {fileID: 11400000, guid: 402e8de2e7304f1cb28bf344911be6e0, type: 2}
     effects:
     - rid: 609404922736673061
+  - notes:
+    - input:
+        id: 1
+      kind: 0
+      time: 3.9
+      holdDuration: 0
+    - input:
+        id: 2
+      kind: 0
+      time: 4.3
+      holdDuration: 0
+    - input:
+        id: 3
+      kind: 0
+      time: 4.7
+      holdDuration: 0
+    - input:
+        id: 4
+      kind: 0
+      time: 5.1
+      holdDuration: 0
+    - input:
+        id: 4
+      kind: 0
+      time: 5.5
+      holdDuration: 0
+    - input:
+        id: 3
+      kind: 0
+      time: 5.9
+      holdDuration: 0
+    - input:
+        id: 2
+      kind: 0
+      time: 6.3
+      holdDuration: 0
+    - input:
+        id: 1
+      kind: 0
+      time: 6.7
+      holdDuration: 0
+    move: {fileID: 11400000, guid: d75deaed033a4abd89d12309d6b360a9, type: 2}
+    effects:
+    - rid: 609404922736673062
   finaleEffects:
   - rid: 609404922736673059
   references:
@@ -90,15 +138,20 @@ MonoBehaviour:
     - rid: 609404922736673059
       type: {class: AllNotesHitRequiredForHeal, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        heal: 15
+        heal: 2
         selfOnly: 0
     - rid: 609404922736673060
       type: {class: AllNotesHitRequiredForHeal, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        heal: 10
+        heal: 4
         selfOnly: 1
     - rid: 609404922736673061
       type: {class: AllNotesHitRequiredForHeal, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        heal: 10
+        heal: 4
         selfOnly: 1
+    - rid: 609404922736673062
+      type: {class: AllNotesHitRequiredForHeal, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
+      data:
+        heal: 4
+        selfOnly: 0

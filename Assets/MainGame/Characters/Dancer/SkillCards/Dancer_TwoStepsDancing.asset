@@ -14,18 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: dancer_two_steps_dancing
   displayName: Two Steps Dancing
-  description: Two bars of three notes, each bar striking a different foe (both strike the same one if it's the last). Hit every note for a finale on one of them at random.
+  description: 
   icon: {fileID: 21300000, guid: 343de0ba1e287411a962f5f2f75f41cc, type: 3}
   targetMode: 5
   multiTargetCount: 2
   stepTargeting: 1
-  finaleTargeting: 1
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  movesOnBeats: 1
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 1
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: dfb5187b50e964755b6f9d270fb53f1c, type: 2}
   finalePositionMode: 0
@@ -34,19 +43,24 @@ MonoBehaviour:
   bars:
   - notes:
     - input:
-        id: 2
+        id: 1
       kind: 0
       time: 0
       holdDuration: 0
     - input:
+        id: 2
+      kind: 0
+      time: 0.3
+      holdDuration: 0
+    - input:
         id: 3
       kind: 0
-      time: 0.25
+      time: 0.6
       holdDuration: 0
     - input:
         id: 4
       kind: 0
-      time: 0.5
+      time: 0.9
       holdDuration: 0
     move: {fileID: 11400000, guid: b0a9c0ba48944adfb8c33c717583b063, type: 2}
     effects:
@@ -55,7 +69,7 @@ MonoBehaviour:
     - input:
         id: 4
       kind: 0
-      time: 1.25
+      time: 1.2
       holdDuration: 0
     - input:
         id: 3
@@ -65,7 +79,12 @@ MonoBehaviour:
     - input:
         id: 2
       kind: 0
-      time: 1.75
+      time: 1.8
+      holdDuration: 0
+    - input:
+        id: 1
+      kind: 0
+      time: 2.1
       holdDuration: 0
     move: {fileID: 11400000, guid: c9719d9785d243209997c50ff460ec41, type: 2}
     effects:
@@ -78,12 +97,12 @@ MonoBehaviour:
     - rid: 609404922736672922
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 15
+        damage: 2
     - rid: 609404922736672923
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 15
+        damage: 2
     - rid: 609404922736672933
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 20
+        damage: 2

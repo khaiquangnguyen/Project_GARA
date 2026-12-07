@@ -44,6 +44,8 @@ namespace GARA.Combat
                 _actor = savedActor;
                 _actorExecutor = savedExecutor;
                 _aiActionInProgress = savedAiAction;
+                ResetSortingOrder(defender);
+                ResetSortingOrder(_actor);
                 AnnounceActiveActor(_actor, true);
                 RefreshSkillCardSlots(_actor);
             }

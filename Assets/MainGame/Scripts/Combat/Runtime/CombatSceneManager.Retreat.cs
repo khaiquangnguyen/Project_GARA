@@ -89,6 +89,14 @@ namespace GARA.Combat
         // until allyDanceDuration (from now) runs out.
         private void BringAlliesBackToDance(CombatParticipant actor, float duration)
         {
+            var endTime = Time.time + duration;
+            BringAlliesBackToDance(actor, () => Time.time < endTime);
+        }
+
+        // The allies walk back in, unfaded, and dance (a random dance clip
+        // each time one ends) for as long as keepDancing holds.
+        private void BringAlliesBackToDance(CombatParticipant actor, System.Func<bool> keepDancing)
+        {
             var allies = _retreated.Where(ally => ally != actor && ally.faction == actor.faction && !ally.IsDefeated).ToList();
             foreach (var ally in allies)
             {
@@ -98,23 +106,24 @@ namespace GARA.Combat
                 var executor = _executors[ally];
                 executor.ReturnFromRetreat();
                 _finaleDancersPending++;
-                StartCoroutine(DanceUntil(executor, Time.time + duration));
+                StartCoroutine(DanceWhile(executor, keepDancing));
             }
         }
 
-        // Random clips back to back once arrived, cut off at endTime.
-        private IEnumerator DanceUntil(AttackExecutor executor, float endTime)
+        // Dance clips back to back once arrived, cut off when keepDancing
+        // stops holding.
+        private IEnumerator DanceWhile(AttackExecutor executor, System.Func<bool> keepDancing)
         {
-            yield return new WaitUntil(() => !executor.IsBusy || Time.time >= endTime);
-            while (Time.time < endTime && !executor.Participant.IsDefeated)
+            yield return new WaitUntil(() => !executor.IsBusy || !keepDancing());
+            while (keepDancing() && !executor.Participant.IsDefeated)
             {
-                executor.PlayRandomEmote();
+                executor.PlayDance();
                 if (!executor.IsBusy)
                 {
                     break;
                 }
 
-                yield return new WaitUntil(() => !executor.IsBusy || Time.time >= endTime);
+                yield return new WaitUntil(() => !executor.IsBusy || !keepDancing());
             }
 
             executor.StopEmote();
@@ -136,7 +145,7 @@ namespace GARA.Combat
 
             foreach (var participant in returning)
             {
-                SetSortingOrder(participant, 0);
+                ResetSortingOrder(participant);
             }
 
             _retreated.Clear();
@@ -153,7 +162,7 @@ namespace GARA.Combat
                     _executors[participant].SnapToStandardPosition();
                 }
 
-                SetSortingOrder(participant, 0);
+                ResetSortingOrder(participant);
             }
 
             _retreated.Clear();

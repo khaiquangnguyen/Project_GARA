@@ -56,6 +56,26 @@ namespace GARA.Characters
         [Min(0f)]
         public float allyDanceDuration = 1f;
 
+        [Tooltip("Live cards: the bar (0-based) at whose start the allies come back and dance, until the card ends, instead of only for the finale. -1: the finale (allyDanceDuration).")]
+        [BoxGroup(FinaleGroup)]
+        [ShowIf(nameof(alliesJoinFinale))]
+        [Min(-1)]
+        public int allyDanceFromBar = -1;
+
+        [Tooltip("Seconds after allyDanceFromBar's bar is up (the bar before it done) that the allies come back on stage.")]
+        [BoxGroup(FinaleGroup)]
+        [ShowIf(nameof(alliesJoinFinale))]
+        [Min(0f)]
+        public float allyDanceDelay;
+
+        [Tooltip("Live rhythm cards: the user plays one of its clips named after beatClip, picked at random, on each note's beat. This is animation only; the bar's own move still lands after the bar. Bars of one note with a move of their own are left alone, since that move already plays on the note.")]
+        [ShowIf(nameof(IsLive))]
+        public bool movesOnBeats;
+
+        [Tooltip("What the beat clips' names contain (e.g. \"atk\").")]
+        [ShowIf(nameof(movesOnBeats))]
+        public string beatClip = "atk";
+
         [Tooltip("Live cards: each step snaps in front of its target instead of walking there — for steps too fast to walk between.")]
         [ShowIf(nameof(IsLive))]
         public bool teleportBetweenSteps;
@@ -66,7 +86,16 @@ namespace GARA.Characters
 
         public int apCost;
 
+        [Tooltip("Costs X: playing it spends all of the user's AP (at least 1, and at least apCost), and the card scales with the AP spent (see ISkillInputHost.XAp).")]
+        public bool costsX;
+
         public int mpCost;
+
+        // The least AP the user needs to play it.
+        public int MinApToPlay => costsX ? Mathf.Max(1, apCost) : apCost;
+
+        // AP playing it would spend out of availableAp.
+        public int ApToSpend(int availableAp) => costsX ? availableAp : apCost;
 
         [Tooltip("MoveInFrontOfEnemy stands at animationSpec's range; StayAtOriginalPosition returns to the actor's own spot first. On a live card this covers its bars; the finale uses finalePositionMode.")]
         public ActionPositionMode positionMode;
@@ -76,6 +105,9 @@ namespace GARA.Characters
         public SkillEffectDefinition[] effects = Array.Empty<SkillEffectDefinition>();
 
         public bool refundOnAbort;
+
+        [Tooltip("Plays the moment it's chosen, on its whole target pool (e.g. Self), with no target picking.")]
+        public bool skipsTargetSelection;
 
         [Tooltip("Optional. Once played, this card turns into that one in its user's hand, in the same slot (e.g. Good Cop <-> Bad Cop). The user needs a state for it too; it's left out of the pool while this card is in it.")]
         public SkillCardDefinition turnsInto;

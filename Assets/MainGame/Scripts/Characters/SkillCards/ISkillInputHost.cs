@@ -27,6 +27,10 @@ namespace GARA.Characters
         // False when the AI plays the card, so the session decides itself.
         bool IsPlayerControlled { get; }
 
+        // AP spent on a costs-X card (see SkillCardDefinition.costsX); 0 when
+        // the card isn't one, or was played without paying (debug, AI).
+        int XAp { get; }
+
         // A session running one QTE per step of steps (see QteSteps).
         ISkillInputSession CreateQteStepsSession(QteSteps steps);
     }

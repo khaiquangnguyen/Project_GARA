@@ -190,10 +190,19 @@ namespace GARA.Combat
             OnAttackStateFinished();
         }
 
-        // Plays one of this character's clips at random, outside any state —
-        // a placeholder dance until real dance clips exist — then idles.
-        // Never death, hit or idle. Busy while it plays.
-        public void PlayRandomEmote()
+        // Dances once, outside any state, then idles: one of this
+        // character's "dance" clips (dance-1, dance-2, ...) at random, or,
+        // with none, any clip but death, hit, idle or parry as a stand-in. Busy
+        // while it plays.
+        public void PlayDance()
+        {
+            PlayDance(null);
+        }
+
+        // Like PlayDance, but picking among this character's clips whose
+        // names contain clipKeyword (e.g. "atk") when it has any. Cuts any
+        // dance already playing.
+        public void PlayDance(string clipKeyword)
         {
             var skeleton = _participant.SceneRoot.GetComponentInChildren<SkeletonAnimation>();
             if (IsDead || skeleton == null || skeleton.Skeleton == null)
@@ -202,13 +211,23 @@ namespace GARA.Combat
             }
 
             var clips = new List<string>();
+            var standIns = new List<string>();
             foreach (var animation in skeleton.Skeleton.Data.Animations)
             {
                 var clip = animation.Name.ToLowerInvariant();
-                if (!clip.Contains("death") && !clip.Contains("hit") && !clip.Contains("idle"))
+                if (clip.Contains(string.IsNullOrEmpty(clipKeyword) ? "dance" : clipKeyword.ToLowerInvariant()))
                 {
                     clips.Add(animation.Name);
                 }
+                else if (!clip.Contains("death") && !clip.Contains("hit") && !clip.Contains("idle") && !clip.Contains("parry"))
+                {
+                    standIns.Add(animation.Name);
+                }
+            }
+
+            if (clips.Count == 0)
+            {
+                clips = standIns;
             }
 
             if (clips.Count == 0)
@@ -216,12 +235,21 @@ namespace GARA.Combat
                 return;
             }
 
+            if (_emote != null)
+            {
+                _emote.Complete -= OnEmoteComplete;
+                _emote = null;
+            }
+
             _isBusy = true;
             _emote = skeleton.AnimationState.SetAnimation(0, clips[UnityEngine.Random.Range(0, clips.Count)], false);
             _emote.Complete += OnEmoteComplete;
         }
 
-        // Cuts a PlayRandomEmote short and idles; no-op when none is playing.
+        // True while a PlayDance clip is playing.
+        public bool IsEmoting => _emote != null;
+
+        // Cuts a PlayDance short and idles; no-op when none is playing.
         public void StopEmote()
         {
             if (_emote == null)
@@ -423,6 +451,18 @@ namespace GARA.Combat
             MoveTo(_moveBackwardState, destination);
         }
 
+        // Dashes to destination with the move-in (the same move it makes up
+        // to a foe before a swing), then idles there. Busy until it arrives.
+        public void DashTo(Vector3 destination)
+        {
+            if (Vector3.Distance(_participant.SceneTransform.position, destination) <= AlreadyAtDestinationDistance)
+            {
+                return;
+            }
+
+            MoveTo(_moveForwardState, destination);
+        }
+
         // Walks back from a retreat spot to the standard combat position.
         public void ReturnFromRetreat()
         {
@@ -431,6 +471,13 @@ namespace GARA.Combat
 
         // Safety rail: puts the character straight back at its standard
         // combat position, cutting short any move in progress.
+        // Moves the spot this character returns to (e.g. a mirror figure that has
+        // jumped out of its mirror).
+        public void SetStandardPosition(Vector3 position)
+        {
+            _standardPosition = position;
+        }
+
         public void SnapToStandardPosition()
         {
             _isBusy = false;

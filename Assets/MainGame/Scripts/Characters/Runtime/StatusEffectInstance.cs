@@ -24,7 +24,10 @@ namespace GARA.Characters
         ActingAgain,
         CallingCut,
         ShowingByExample,
-        Unfocused
+        Unfocused,
+        Rush,
+        Marked,
+        Rehearsed
     }
 
     // One active status inflicted on a participant. Deliberately data-only and
@@ -38,6 +41,10 @@ namespace GARA.Characters
         public bool permanent;
         public bool skipsTurn;
         public int damagePerSkippedTurn;
+
+        // HP restored at the start of each of the owner's turns while it lasts
+        // (see CombatParticipant.TickStatuses).
+        public int healPerTurn;
         public int bonusDamageTakenPerHit;
         public float incomingDamageMultiplier = 1f;
         public float speedMultiplier = 1f;
@@ -108,6 +115,11 @@ namespace GARA.Characters
 
         // Poses as one of its opponents rather than one of its own side.
         public bool posesAsOpponent;
+
+        // The owner's next card is replayed by a mirror figure of the owner once
+        // it resolves (Mirror Practice); used up when that card starts (see
+        // CombatParticipant.TakeDoublesNextCard).
+        public bool doublesNextCard;
 
         public string sourceId;
 

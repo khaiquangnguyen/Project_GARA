@@ -58,7 +58,7 @@ namespace GARA.Combat
             _standInRoot = instance;
             _performer = standIn;
             _performerExecutor = executor;
-            SetSortingOrder(standIn, 1);
+            SetSortingOrder(standIn, ActingSortingOrder);
 
             if (replay.Mode == FormReplayMode.AssumeForm)
             {

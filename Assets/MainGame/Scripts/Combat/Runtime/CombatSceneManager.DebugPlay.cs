@@ -111,8 +111,15 @@ namespace GARA.Combat
             _debugPlaying = false;
             skillCardInputHost.SetAutoPlay(AutoPlayMode.Off);
 
+            var performer = _actor;
             _actor = _debugSavedActor;
             _actorExecutor = _debugSavedExecutor;
+            ResetSortingOrder(performer);
+            if (_actor != null)
+            {
+                ResetSortingOrder(_actor);
+            }
+
             _debugSavedActor = null;
             _debugSavedExecutor = null;
             if (_actor != null)

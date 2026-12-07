@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.MasterchefPassive
   passiveId: masterchef
   displayName: Masterchef
-  description: Healing or newly buffing allies, and hitting or newly debuffing enemies, fills satiety. A full bar grants a Masterchef stack (a random stat up) and feeds whoever filled it - Well Fed for an ally (+20% speed, -20% damage taken), Food Coma for an enemy (-20% speed, -20% damage dealt), for 2 turns.
+  description: Healing or newly buffing allies, and hitting or newly debuffing enemies, fills satiety. A full bar grants a Masterchef stack (a random stat up) and feeds whoever filled it - Well Fed for an ally (restores 5 HP per turn), Food Coma for an enemy (-20% speed, -20% damage dealt), for 2 turns.
   icon: {fileID: 0}
   satietyCapacity: 100
   satietyPerHeal: 15
@@ -34,5 +34,4 @@ MonoBehaviour:
   foodComaSpeedMultiplier: 0.8
   foodComaDamageDealtMultiplier: 0.8
   wellFedTurns: 2
-  wellFedSpeedMultiplier: 1.2
-  wellFedDamageTakenMultiplier: 0.8
+  wellFedHealPerTurn: 5

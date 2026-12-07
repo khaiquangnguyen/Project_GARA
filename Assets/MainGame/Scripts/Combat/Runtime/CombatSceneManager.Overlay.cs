@@ -388,7 +388,7 @@ namespace GARA.Combat
 
         private static bool CanAfford(CombatParticipant actor, SkillCardDefinition card)
         {
-            return actor.currentAp >= card.apCost && actor.currentMp >= card.mpCost && card.CanUse(actor);
+            return actor.currentAp >= card.MinApToPlay && actor.currentMp >= card.mpCost && card.CanUse(actor);
         }
 
         // -1 highlights none.

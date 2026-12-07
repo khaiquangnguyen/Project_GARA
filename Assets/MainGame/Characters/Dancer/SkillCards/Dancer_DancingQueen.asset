@@ -14,18 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: dancer_dancing_queen
   displayName: Dancing Queen
-  description: 'Twelve fast notes, each a strike on a random foe, hitting harder every four notes. Hit them all to tire every foe she struck: 25% slower and 25% weaker through their next turn.'
+  description: 
   icon: {fileID: 8301727546360207315, guid: 983103a9046fa4d769d9c44177b38885, type: 3}
   targetMode: 1
   multiTargetCount: 2
   stepTargeting: 2
   finaleTargeting: 2
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
   teleportBetweenSteps: 1
+  movesOnBeats: 1
+  beatClip: atk
   apCost: 0
+  costsX: 1
   mpCost: 0
   positionMode: 1
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: a4b4c1421c100445e9659d12c2f704bc, type: 2}
   finalePositionMode: 0
@@ -45,7 +54,7 @@ MonoBehaviour:
     - input:
         id: 4
       kind: 0
-      time: 0.25
+      time: 0.3
       holdDuration: 0
     move: {fileID: 11400000, guid: d75deaed033a4abd89d12309d6b360a9, type: 2}
     effects:
@@ -54,7 +63,7 @@ MonoBehaviour:
     - input:
         id: 2
       kind: 0
-      time: 0.5
+      time: 0.6
       holdDuration: 0
     move: {fileID: 11400000, guid: 402e8de2e7304f1cb28bf344911be6e0, type: 2}
     effects:
@@ -63,7 +72,7 @@ MonoBehaviour:
     - input:
         id: 4
       kind: 0
-      time: 0.75
+      time: 0.9
       holdDuration: 0
     move: {fileID: 11400000, guid: c9719d9785d243209997c50ff460ec41, type: 2}
     effects:
@@ -72,7 +81,7 @@ MonoBehaviour:
     - input:
         id: 1
       kind: 0
-      time: 1
+      time: 1.2
       holdDuration: 0
     move: {fileID: 11400000, guid: b0a9c0ba48944adfb8c33c717583b063, type: 2}
     effects:
@@ -81,7 +90,7 @@ MonoBehaviour:
     - input:
         id: 3
       kind: 0
-      time: 1.25
+      time: 1.5
       holdDuration: 0
     move: {fileID: 11400000, guid: d75deaed033a4abd89d12309d6b360a9, type: 2}
     effects:
@@ -90,7 +99,7 @@ MonoBehaviour:
     - input:
         id: 1
       kind: 0
-      time: 1.5
+      time: 1.8
       holdDuration: 0
     move: {fileID: 11400000, guid: 402e8de2e7304f1cb28bf344911be6e0, type: 2}
     effects:
@@ -99,7 +108,7 @@ MonoBehaviour:
     - input:
         id: 3
       kind: 0
-      time: 1.75
+      time: 2.1
       holdDuration: 0
     move: {fileID: 11400000, guid: c9719d9785d243209997c50ff460ec41, type: 2}
     effects:
@@ -108,7 +117,7 @@ MonoBehaviour:
     - input:
         id: 2
       kind: 0
-      time: 2
+      time: 2.4
       holdDuration: 0
     move: {fileID: 11400000, guid: b0a9c0ba48944adfb8c33c717583b063, type: 2}
     effects:
@@ -117,7 +126,7 @@ MonoBehaviour:
     - input:
         id: 1
       kind: 0
-      time: 2.25
+      time: 2.7
       holdDuration: 0
     move: {fileID: 11400000, guid: d75deaed033a4abd89d12309d6b360a9, type: 2}
     effects:
@@ -126,7 +135,7 @@ MonoBehaviour:
     - input:
         id: 4
       kind: 0
-      time: 2.5
+      time: 3
       holdDuration: 0
     move: {fileID: 11400000, guid: 402e8de2e7304f1cb28bf344911be6e0, type: 2}
     effects:
@@ -135,7 +144,7 @@ MonoBehaviour:
     - input:
         id: 3
       kind: 0
-      time: 2.75
+      time: 3.3
       holdDuration: 0
     move: {fileID: 11400000, guid: c9719d9785d243209997c50ff460ec41, type: 2}
     effects:
@@ -148,54 +157,53 @@ MonoBehaviour:
     - rid: 609404922736672965
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 5
+        damage: 1
     - rid: 609404922736672966
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 5
+        damage: 1
     - rid: 609404922736672967
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 5
+        damage: 1
     - rid: 609404922736672968
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 5
+        damage: 1
     - rid: 609404922736672969
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 7
+        damage: 1
     - rid: 609404922736672970
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 7
+        damage: 1
     - rid: 609404922736672971
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 7
+        damage: 1
     - rid: 609404922736672972
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 7
+        damage: 1
     - rid: 609404922736672973
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 10
+        damage: 1
     - rid: 609404922736672974
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 10
+        damage: 1
     - rid: 609404922736672975
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 10
+        damage: 1
     - rid: 609404922736672976
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 10
+        damage: 1
     - rid: 609404922736672986
-      type: {class: AllNotesHitRequiredForTired, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
+      type: {class: AllNotesHitRequiredForSlow, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
         speedReduction: 0.25
-        damageReduction: 0.25
         turns: 2

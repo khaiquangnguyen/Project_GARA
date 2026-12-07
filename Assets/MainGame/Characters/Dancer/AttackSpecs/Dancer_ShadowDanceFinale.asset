@@ -15,7 +15,7 @@ MonoBehaviour:
   skeletonData: {fileID: 11400000, guid: 56e53593a549a482ea10d743e6fef56d, type: 2}
   animationName: special
   range: 1
-  hitFeedback: {fileID: 825474723826213862, guid: 0c4fc01a3eb8411787887b0cf7ae4954, type: 3}
+  hitFeedback: {fileID: 0}
   impactOnEveryHit: 0
   lightEffect: {fileID: 0}
-  perfectAnnouncementDrop: {fileID: 266355466318398288, guid: f4010c18d8da401b8255ebf8a2d3ccb7, type: 3}
+  perfectAnnouncementDrop: {fileID: 0}

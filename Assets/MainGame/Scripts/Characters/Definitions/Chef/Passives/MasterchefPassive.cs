@@ -5,7 +5,8 @@ namespace GARA.Characters.Chef
     // Chef passive: healing or newly buffing allies, and hitting or newly
     // debuffing enemies, fills satiety. A full bar grants a Masterchef stack
     // (a random stat up) and feeds whoever filled it: Well Fed for an ally,
-    // Food Coma for an enemy. Each stack also gives xp; a level-up lets the
+    // Food Coma for an enemy. Well Fed restores HP at the start of each of
+    // the ally's turns while it lasts. Each stack also gives xp; a level-up lets the
     // Chef level up one special (see ChefSkillCard levels).
     [CreateAssetMenu(menuName = "GARA/Characters/Passives/Masterchef", fileName = "MasterchefPassive")]
     public class MasterchefPassive : PassiveDefinition<MasterchefState>
@@ -61,12 +62,12 @@ namespace GARA.Characters.Chef
         [SerializeField] private float foodComaDamageDealtMultiplier = 0.8f;
 
         [Header("Well Fed (ally)")]
+        [Tooltip("Turns of the ally's own; it heals at the start of each.")]
         [Min(1)]
         [SerializeField] private int wellFedTurns = 2;
 
-        [SerializeField] private float wellFedSpeedMultiplier = 1.2f;
-
-        [SerializeField] private float wellFedDamageTakenMultiplier = 0.8f;
+        [Min(1)]
+        [SerializeField] private int wellFedHealPerTurn = 5;
 
         protected override void OnSkillCardResolved(in PassiveContext context, MasterchefState state)
         {
@@ -151,8 +152,7 @@ namespace GARA.Characters.Chef
         {
             return new StatusEffectInstance(StatusEffectKind.WellFed, wellFedTurns, passiveId)
             {
-                speedMultiplier = wellFedSpeedMultiplier,
-                incomingDamageMultiplier = wellFedDamageTakenMultiplier
+                healPerTurn = wellFedHealPerTurn
             };
         }
     }

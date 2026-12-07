@@ -3,13 +3,13 @@ using UnityEngine;
 
 namespace GARA.Characters.Dancer
 {
-    // Dancer passive: each Perfect note adds a stack. Reaching the threshold
+    // Dancer passive: each note hit (any judgement but a miss) adds a stack. Reaching the threshold
     // spends it and grants one extra turn after the current turn ends.
     [CreateAssetMenu(menuName = "GARA/Characters/Passives/Encore", fileName = "EncorePassive")]
     public class EncorePassive : PassiveDefinition<EncoreState>
     {
         [Tooltip("Stacks spent to earn an extra turn. At most one extra turn per turn; leftover stacks carry over.")]
-        [SerializeField] private int stackThreshold = 10;
+        [SerializeField] private int stackThreshold = 30;
 
         public int StackThreshold => stackThreshold;
 
@@ -25,7 +25,7 @@ namespace GARA.Characters.Dancer
                 return;
             }
 
-            state.stacks += report.PerfectCount;
+            state.stacks += report.HitNotes;
 
             if (!state.extraTurnPending && stackThreshold > 0 && state.stacks >= stackThreshold)
             {

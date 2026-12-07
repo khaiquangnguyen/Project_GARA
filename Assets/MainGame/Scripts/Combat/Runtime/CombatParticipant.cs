@@ -419,6 +419,22 @@ namespace GARA.Combat
 
         public bool IsTaunting => _statuses.Exists(status => status.taunts && !status.IsExpired);
 
+        // Uses up one doublesNextCard status (Mirror Practice), if any: true
+        // means the card starting now gets a mirror replay.
+        public bool HasDoublesNextCard => _statuses.Exists(status => status.doublesNextCard && !status.IsExpired);
+
+        public bool TakeDoublesNextCard()
+        {
+            var index = _statuses.FindIndex(status => status.doublesNextCard && !status.IsExpired);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            RemoveStatusAt(index);
+            return true;
+        }
+
         public bool Avoids(ICombatTarget target)
         {
             return _statuses.Exists(status => status.avoids == target && !status.IsExpired);
@@ -725,6 +741,22 @@ namespace GARA.Combat
         // authored duration. Turn-end statuses tick in ConsumeTurnEndStatuses.
         public void TickStatuses()
         {
+            // Per-turn healing first, so a status heals on each of its turns,
+            // the one it runs out on included.
+            var heal = 0;
+            foreach (var status in _statuses)
+            {
+                if (!status.IsExpired)
+                {
+                    heal += status.healPerTurn;
+                }
+            }
+
+            if (heal > 0)
+            {
+                Heal(heal);
+            }
+
             List<StatusEffectInstance> followUps = null;
             for (var i = _statuses.Count - 1; i >= 0; i--)
             {

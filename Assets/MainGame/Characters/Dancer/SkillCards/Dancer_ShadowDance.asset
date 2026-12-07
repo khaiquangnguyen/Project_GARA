@@ -13,27 +13,32 @@ MonoBehaviour:
   m_Name: Dancer_ShadowDance
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: dancer_shadow_dance
-  displayName: Shadow Dance
-  description: Dance as a shadow behind a lit screen. Each cleared bar gives the Dancer an evasion stack that ignores the next hit. Hit every note and she's invulnerable until her next turn.
+  displayName: Mirror Practice
+  description: Self. One bar of 6 notes. Hit every note and a glass pane rises behind the Dancer with a black-and-white figure of the Dancer inside. Once the Dancer's next card ends, the figure breaks out of the glass and replays that card, with the same hits and misses.
   icon: {fileID: 21300000, guid: 683b0b7dc510b4bf59e0925a8091b328, type: 3}
-  targetMode: 3
+  targetMode: 12
   multiTargetCount: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  movesOnBeats: 1
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 0
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 1
+  turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
-  shadowScreen: {fileID: 1446365595617209592, guid: 58d046a27c77f421c8b8e1cc06394f47, type: 3}
+  shadowScreen: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: 8bda6358900f423ea2006ae5694cafe3, type: 2}
   finalePositionMode: 0
-  finaleDelay: 0.5
+  finaleDelay: 0
   perfectEffects: []
   bars:
   - notes:
@@ -42,58 +47,38 @@ MonoBehaviour:
       kind: 0
       time: 0
       holdDuration: 0
-    move: {fileID: 11400000, guid: b0a9c0ba48944adfb8c33c717583b063, type: 2}
-    effects:
-    - rid: 609404912810066071
-  - notes:
+    - input:
+        id: 2
+      kind: 0
+      time: 0.3
+      holdDuration: 0
     - input:
         id: 3
       kind: 0
-      time: 0.5
+      time: 0.6
       holdDuration: 0
-    move: {fileID: 11400000, guid: c9719d9785d243209997c50ff460ec41, type: 2}
-    effects:
-    - rid: 609404912810066072
-  - notes:
     - input:
-        id: 1
+        id: 4
       kind: 0
-      time: 1
+      time: 0.9
       holdDuration: 0
-    move: {fileID: 11400000, guid: b0a9c0ba48944adfb8c33c717583b063, type: 2}
-    effects:
-    - rid: 609404912810066073
-  - notes:
     - input:
         id: 3
+      kind: 0
+      time: 1.2
+      holdDuration: 0
+    - input:
+        id: 2
       kind: 0
       time: 1.5
       holdDuration: 0
-    move: {fileID: 11400000, guid: c9719d9785d243209997c50ff460ec41, type: 2}
+    move: {fileID: 11400000, guid: 8bda6358900f423ea2006ae5694cafe3, type: 2}
     effects:
-    - rid: 609404912810066074
-  finaleEffects:
-  - rid: 609404912810066075
+    - rid: 609404912810066075
+  finaleEffects: []
   references:
     version: 2
     RefIds:
-    - rid: 609404912810066071
-      type: {class: AllNotesHitRequiredForEvasion, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
-      data:
-        stacks: 1
-    - rid: 609404912810066072
-      type: {class: AllNotesHitRequiredForEvasion, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
-      data:
-        stacks: 1
-    - rid: 609404912810066073
-      type: {class: AllNotesHitRequiredForEvasion, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
-      data:
-        stacks: 1
-    - rid: 609404912810066074
-      type: {class: AllNotesHitRequiredForEvasion, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
-      data:
-        stacks: 1
     - rid: 609404912810066075
-      type: {class: AllNotesHitRequiredForInvulnerable, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
-      data:
-        turns: 1
+      type: {class: AllNotesHitRequiredForRehearsal, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
+      data: {}
