@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6540164db668443ab8d05c1975f6ab79, type: 3}
   m_Name: InputSetVisualSpec
   m_EditorClassIdentifier: GARA.InputSets::GARA.InputSets.InputSetVisualSpec
-  tokenSpacing: 1.4
+  tokenSpacing: 1.13
   tokenIcons:
   - token:
       id: 1
@@ -30,9 +30,9 @@ MonoBehaviour:
       id: 4
     sprite: {fileID: -2701988762691334674, guid: c8abfbe9807411d4fb78b0ccbe211234, type: 3}
     rotationDegrees: -90
-  pendingColor: {r: 1, g: 1, b: 1, a: 0.35}
+  pendingColor: {r: 0.36, g: 0.36, b: 0.42, a: 1}
   currentColor: {r: 1, g: 1, b: 1, a: 1}
-  acceptedColor: {r: 0.3, g: 1, b: 0.3, a: 1}
+  acceptedColor: {r: 0.98, g: 0.42, b: 0.5, a: 1}
   timerNormalColor: {r: 1, g: 1, b: 1, a: 1}
   timerWarningColor: {r: 1, g: 0, b: 0, a: 1}
   timerWarningThreshold: 0.25

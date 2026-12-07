@@ -26,15 +26,15 @@ namespace GARA.Characters
 
         protected abstract void OnSkillCardResolved(in PassiveContext context, TState state);
 
-        public sealed override void OnParticipantDefeated(in PassiveContext context, ICombatTarget defeated, PassiveRuntimeState state)
+        public sealed override void OnParticipantDefeated(in PassiveContext context, ICombatTarget defeated, ICombatTarget killer, PassiveRuntimeState state)
         {
             if (state is TState typed)
             {
-                OnParticipantDefeated(in context, defeated, typed);
+                OnParticipantDefeated(in context, defeated, killer, typed);
             }
         }
 
-        protected virtual void OnParticipantDefeated(in PassiveContext context, ICombatTarget defeated, TState state)
+        protected virtual void OnParticipantDefeated(in PassiveContext context, ICombatTarget defeated, ICombatTarget killer, TState state)
         {
         }
 
@@ -98,6 +98,18 @@ namespace GARA.Characters
         {
         }
 
+        public sealed override void OnHitBlocked(ICombatTarget self, ICombatTarget attacker, StatusEffectInstance shield, PassiveRuntimeState state)
+        {
+            if (state is TState typed)
+            {
+                OnHitBlocked(self, attacker, shield, typed);
+            }
+        }
+
+        protected virtual void OnHitBlocked(ICombatTarget self, ICombatTarget attacker, StatusEffectInstance shield, TState state)
+        {
+        }
+
         public sealed override void OnSkillPerfectlyParried(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card, PassiveRuntimeState state)
         {
             if (state is TState typed)
@@ -109,6 +121,32 @@ namespace GARA.Characters
         protected virtual void OnSkillPerfectlyParried(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card, TState state)
         {
         }
+
+        public sealed override bool ForcesHarmlessReplay(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card, PassiveRuntimeState state)
+        {
+            return state is TState typed && ForcesHarmlessReplay(self, attacker, card, typed);
+        }
+
+        protected virtual bool ForcesHarmlessReplay(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card, TState state) => false;
+
+        public sealed override void OnSkillHitNotParried(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card, PassiveRuntimeState state)
+        {
+            if (state is TState typed)
+            {
+                OnSkillHitNotParried(self, attacker, card, typed);
+            }
+        }
+
+        protected virtual void OnSkillHitNotParried(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card, TState state)
+        {
+        }
+
+        public sealed override float GetParryWindowBonus(ICombatTarget self, SkillCardDefinition card, PassiveRuntimeState state)
+        {
+            return state is TState typed ? GetParryWindowBonus(self, card, typed) : 0f;
+        }
+
+        protected virtual float GetParryWindowBonus(ICombatTarget self, SkillCardDefinition card, TState state) => 0f;
 
         public sealed override void OnStatusApplied(ICombatTarget self, ICombatTarget target, StatusEffectInstance status, PassiveRuntimeState state)
         {
@@ -151,6 +189,18 @@ namespace GARA.Characters
         {
         }
 
+        public sealed override void OnTurnStarted(ICombatTarget self, PassiveRuntimeState state)
+        {
+            if (state is TState typed)
+            {
+                OnTurnStarted(self, typed);
+            }
+        }
+
+        protected virtual void OnTurnStarted(ICombatTarget self, TState state)
+        {
+        }
+
         public sealed override void OnBattleStarted(in PassiveContext context, PassiveRuntimeState state)
         {
             if (state is TState typed)
@@ -170,11 +220,54 @@ namespace GARA.Characters
 
         protected virtual IValueRangeRoller GetRangeRoller(TState state) => null;
 
+        public sealed override bool TryGetCounter(PassiveRuntimeState state, out int value)
+        {
+            if (state is TState typed)
+            {
+                return TryGetCounter(typed, out value);
+            }
+
+            value = 0;
+            return false;
+        }
+
+        protected virtual bool TryGetCounter(TState state, out int value)
+        {
+            value = 0;
+            return false;
+        }
+
+        public sealed override bool CanUseAction(ICombatTarget self, PassiveRuntimeState state)
+        {
+            return state is TState typed && CanUseAction(self, typed);
+        }
+
+        protected virtual bool CanUseAction(ICombatTarget self, TState state) => false;
+
+        public sealed override void UseAction(in PassiveContext context, PassiveRuntimeState state)
+        {
+            if (state is TState typed)
+            {
+                UseAction(in context, typed);
+            }
+        }
+
+        protected virtual void UseAction(in PassiveContext context, TState state)
+        {
+        }
+
         public sealed override bool TryConsumeExtraTurn(PassiveRuntimeState state)
         {
             return state is TState typed && TryConsumeExtraTurn(typed);
         }
 
         protected virtual bool TryConsumeExtraTurn(TState state) => false;
+
+        public sealed override float GetDamageMultiplierAgainst(ICombatTarget self, ICombatTarget target, PassiveRuntimeState state)
+        {
+            return state is TState typed ? GetDamageMultiplierAgainst(self, target, typed) : 1f;
+        }
+
+        protected virtual float GetDamageMultiplierAgainst(ICombatTarget self, ICombatTarget target, TState state) => 1f;
     }
 }

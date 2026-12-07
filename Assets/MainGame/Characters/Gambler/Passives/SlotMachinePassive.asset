@@ -14,10 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Gambler::GARA.Characters.Gambler.SlotMachinePassive
   passiveId: slot_machine
   displayName: Slot Machine
-  description: 'Every card pulls the lever: each of 3 reels pays its symbol''s reward. All 3 on one symbol hits the jackpot instead.'
+  description: 'Starts each battle with 10 coins. Cards bank more (up to 10), and every foe the Gambler defeats pays
+    4 coins plus any bounty on it. On your turn, press R to go all-in on the slot
+    machine: each of 3 reels pays its symbol''s reward, and 3 of a kind hits the
+    jackpot instead. Bigger pots pay more and match more often (1+: x1, 3+: x1.5,
+    6+: x2.5, 10: x4).'
   icon: {fileID: 0}
   reelCount: 3
-  spinOnAbort: 0
+  maxCoins: 10
+  startingCoins: 10
+  coinsPerKill: 4
+  coinsOnAbort: 0
+  betTiers:
+  - minCoins: 1
+    payoutMultiplier: 1
+    matchChance: 0
+  - minCoins: 3
+    payoutMultiplier: 1.5
+    matchChance: 0.15
+  - minCoins: 6
+    payoutMultiplier: 2.5
+    matchChance: 0.3
+  - minCoins: 10
+    payoutMultiplier: 4
+    matchChance: 0.5
   symbols:
   - symbolName: Cherry
     icon: {fileID: 0}

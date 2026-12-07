@@ -29,7 +29,8 @@ namespace GARA.Combat
                 yield break;
             }
 
-            if (!TryPickEnemySkillCard(actor, out var card, out var targets))
+            if (!TryPickForcedSkillCard(actor, out var card, out var targets)
+                && !TryPickEnemySkillCard(actor, out card, out targets))
             {
                 Debug.LogWarning($"[{nameof(CombatSceneManager)}] {actor.definition.displayName} has no usable skill card this turn — ending turn.", this);
                 EndCombatPhase();
@@ -38,11 +39,57 @@ namespace GARA.Combat
 
             // Same path as a player's card, minus the cost.
             _aiActionInProgress = true;
+            _aiActionCard = card;
             _parriedEveryHit.Clear();
             StartSkillCard(card, targets);
             yield return new WaitUntil(() => _phaseActionState == PhaseActionState.Regular);
-            NotifyPerfectParries(actor, card);
+            var parriers = NotifyPerfectParries(actor, card);
+            yield return PlayShowByExampleCounters(actor, card, parriers);
+            yield return PlayReenactment(actor, card, targets, parriers);
             EndCombatPhase();
+        }
+
+        // An Act Again status (see StatusEffectInstance.ActAgain) makes the
+        // actor replay its card with the forced target among the picks,
+        // whoever else taunts. Used up either way.
+        private bool TryPickForcedSkillCard(CombatParticipant actor, out SkillCardDefinition card, out IReadOnlyList<ICombatTarget> targets)
+        {
+            card = null;
+            targets = null;
+            var forced = actor.TakeStatuses(status => status.forcedCard != null).LastOrDefault();
+            if (forced == null || !(forced.forcedTarget is CombatParticipant forcedTarget) || forcedTarget.IsDefeated)
+            {
+                return false;
+            }
+
+            card = forced.forcedCard;
+            targets = PicksIncluding(actor, card, forcedTarget);
+            return true;
+        }
+
+        // actor's usual picks for card, with target always among them
+        // (the only one for a single-target card), taunts or not.
+        private List<ICombatTarget> PicksIncluding(CombatParticipant actor, SkillCardDefinition card, CombatParticipant target)
+        {
+            if (card.targetMode.IsSingle())
+            {
+                return new List<ICombatTarget> { target };
+            }
+
+            var picks = TryResolveEnemyTargets(actor, card, out var resolved) ? resolved.ToList() : new List<ICombatTarget>();
+            if (!picks.Contains(target))
+            {
+                if (picks.Count > 0 && !card.targetMode.IsAll())
+                {
+                    picks[0] = target;
+                }
+                else
+                {
+                    picks.Insert(0, target);
+                }
+            }
+
+            return picks;
         }
 
         // Collects every loadout card that has at least one valid target
@@ -52,7 +99,7 @@ namespace GARA.Combat
             var candidates = new List<(SkillCardDefinition card, IReadOnlyList<ICombatTarget> targets)>();
             foreach (var candidate in actor.SkillCards)
             {
-                if (candidate != null && TryResolveEnemyTargets(actor, candidate, out var candidateTargets))
+                if (candidate != null && candidate.CanUse(actor) && TryResolveEnemyTargets(actor, candidate, out var candidateTargets))
                 {
                     candidates.Add((candidate, candidateTargets));
                 }

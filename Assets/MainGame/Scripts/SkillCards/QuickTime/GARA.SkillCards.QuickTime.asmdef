@@ -1,0 +1,21 @@
+{
+  "name": "GARA.SkillCards.QuickTime",
+  "rootNamespace": "GARA.SkillCards.QuickTime",
+  "references": [
+    "GARA.Characters",
+    "GARA.Input",
+    "GARA.InputSets",
+    "Unity.TextMeshPro",
+    "NaughtyAttributes.Core",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

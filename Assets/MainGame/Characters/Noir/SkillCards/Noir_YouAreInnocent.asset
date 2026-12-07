@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 390ec546ba458469e9c10bd4d971a611, type: 3}
+  m_Name: Noir_YouAreInnocent
+  m_EditorClassIdentifier: GARA.Characters::GARA.Characters.SkillCardDefinition
+  cardId: noir_you_are_innocent
+  displayName: You Are Innocent
+  description: No damage. Clears every clue off one foe and scatters them at random onto the other foes.
+  icon: {fileID: 0}
+  targetMode: 0
+  multiTargetCount: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  teleportBetweenSteps: 0
+  apCost: 0
+  mpCost: 0
+  parriesToRecord: 1
+  positionMode: 0
+  effects:
+  - {fileID: 11400000, guid: b7dde7b86ea8b4172ad44ef47bae9caf, type: 2}
+  refundOnAbort: 0
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
+  endDelay: 0.3
+  animationSpec: {fileID: 11400000, guid: e73f93ffeee634f30ad5432a44dd9558, type: 2}
+  finalePositionMode: 0
+  finaleDelay: 0.5
+  perfectEffects: []

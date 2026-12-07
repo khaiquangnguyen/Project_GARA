@@ -10,11 +10,11 @@ namespace GARA.Characters.Gambler
         [SerializeField]
         private SkillPerformanceTiering specialTiering = SkillPerformanceTiering.Default;
 
-        [Tooltip("The timing prompt every card plays. A single-roll card cheats its game on a hit; a per-press card plays one press per hit.")]
+        [Tooltip("The keys every card decides with: take another, stand, and A/D to put time back on the bar.")]
         [SerializeField]
-        private Qte qte = Qte.Default;
+        private GambleDecisionInput decisionInput = new GambleDecisionInput();
 
-        [Tooltip("Seconds the roll is shown before the card's move plays.")]
+        [Tooltip("Seconds the final hand is shown before the card's move plays.")]
         [Min(0f)]
         [SerializeField]
         private float outcomeRevealSeconds = 1.2f;
@@ -23,7 +23,7 @@ namespace GARA.Characters.Gambler
 
         public float OutcomeRevealSeconds => outcomeRevealSeconds;
 
-        public Qte Qte => qte;
+        public GambleDecisionInput DecisionInput => decisionInput;
 
         private void OnValidate()
         {

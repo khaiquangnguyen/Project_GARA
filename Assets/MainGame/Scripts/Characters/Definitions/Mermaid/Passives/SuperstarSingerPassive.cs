@@ -64,6 +64,7 @@ namespace GARA.Characters.Mermaid
 
             state.ClearCharm(target);
             target.ApplyStatus(StatusEffectInstance.Charm(singer.Faction, charmedTurns, passiveId));
+            FanbasePassive.RefillFans(singer);
         }
 
         protected override void OnSkillCardResolved(in PassiveContext context, SuperstarSingerState state)

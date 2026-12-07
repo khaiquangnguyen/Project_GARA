@@ -1,3 +1,5 @@
+using System;
+
 namespace GARA.Characters
 {
     // Mutable runtime state for one PassiveDefinition on one participant.
@@ -6,6 +8,14 @@ namespace GARA.Characters
     public abstract class PassiveRuntimeState
     {
         public PassiveDefinition Definition { get; internal set; }
+
+        // Raised when what PassiveDefinition.TryGetCounter reports changes.
+        public event Action CounterChanged;
+
+        protected void RaiseCounterChanged()
+        {
+            CounterChanged?.Invoke();
+        }
 
         public virtual void Reset()
         {

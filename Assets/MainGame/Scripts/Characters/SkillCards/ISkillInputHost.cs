@@ -14,7 +14,20 @@ namespace GARA.Characters
         // The character using the card.
         CharacterDefinition Actor { get; }
 
+        // The actor's live passives; null outside a battle.
+        PassiveRuntimeSet Passives { get; }
+
+        // The actor's card levels; null outside a battle.
+        SkillCardMastery CardMastery { get; }
+
+        // True while the card's moves are playing out (a swing, a projectile
+        // in flight), e.g. to hold a decision timer.
+        bool IsPerforming { get; }
+
         // False when the AI plays the card, so the session decides itself.
         bool IsPlayerControlled { get; }
+
+        // A session running one QTE per step of steps (see QteSteps).
+        ISkillInputSession CreateQteStepsSession(QteSteps steps);
     }
 }

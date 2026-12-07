@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a83326225074b42bceb8502c1b4639a, type: 3}
+  m_Name: Gambler_RouletteRevolver
+  m_EditorClassIdentifier: GARA.Characters.Gambler::GARA.Characters.Gambler.PerPressGambleSkillCard
+  cardId: gambler_roulette_revolver
+  displayName: Roulette Revolver
+  description: 
+  icon: {fileID: 0}
+  targetMode: 0
+  multiTargetCount: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  teleportBetweenSteps: 0
+  apCost: 0
+  mpCost: 0
+  positionMode: 0
+  effects: []
+  refundOnAbort: 0
+  turnsInto: {fileID: 0}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
+  endDelay: 0.5
+  animationSpec: {fileID: 11400000, guid: e7d7052afb0a143b59e524ceafb7a62a, type: 2}
+  finalePositionMode: 0
+  finaleDelay: 0.5
+  perfectEffects: []
+  game:
+    rid: 609404912810067001
+  rollEffects:
+  - rid: 609404912810067002
+  decisionSeconds: 5
+  refillTimerOnPress: 1
+  moreLabel: Pull
+  coinsEarned: 1
+  showOutcome: 1
+  maxPresses: 0
+  spendsSlotCoins: 0
+  stopsOnLanded: 1
+  coinsPerWhiff: 1
+  references:
+    version: 2
+    RefIds:
+    - rid: 609404912810067001
+      type: {class: RouletteBarrageGame, ns: GARA.Characters.Gambler, asm: GARA.Characters.Gambler}
+      data:
+        shots: 6
+        chambers: 6
+        loaded: 1
+        spinEachPull: 0
+    - rid: 609404912810067002
+      type: {class: GambleStrikeDamage, ns: GARA.Characters.Gambler, asm: GARA.Characters.Gambler}
+      data:
+        damage: 20
+        whiffDamage: 2

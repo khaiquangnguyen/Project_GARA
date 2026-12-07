@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Noir::GARA.Characters.Noir.NoirPassive
   passiveId: noir
   displayName: Noir
-  description: Noir's cards stack clues on the opponents they hit. Enough clues noirify an opponent; every clue fills the Case File, and a full Case File or a noirified defeat opens the Noir World.
+  description: Noir's cards plant clues on foes, and every clue makes Noir's skills deal 5% more damage to that foe. Every 6 clues make a foe a Suspect for 2 of its turns; it deals 25% less damage and avoids targeting Noir. Three Suspects fill the Case File. A full Case File, a defeated Suspect, or a Suspect defeating one of Noir's side opens the Noir World.
   icon: {fileID: 0}
-  cluesOnOk: 1
-  cluesOnGood: 1
-  cluesOnPerfect: 2
-  noirifyThreshold: 3
-  caseFileCapacity: 8
+  damageBonusPerClue: 0.05
+  noirifyThreshold: 6
+  suspectTurns: 2
+  suspectDamageReduction: 0.25
+  caseFileCapacity: 3
   worldDurationTurns: 6

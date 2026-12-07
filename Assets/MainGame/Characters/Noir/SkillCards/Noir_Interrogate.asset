@@ -9,22 +9,33 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 390ec546ba458469e9c10bd4d971a611, type: 3}
+  m_Script: {fileID: 11500000, guid: 6e9fae8226f9f4e86a2ae4a9dccc2a4c, type: 3}
   m_Name: Noir_Interrogate
-  m_EditorClassIdentifier: GARA.Characters::GARA.Characters.SkillCardDefinition
+  m_EditorClassIdentifier: GARA.Characters.Noir::GARA.Characters.Noir.RepeatTargetSkillCard
   cardId: noir_interrogate
   displayName: Interrogate
-  description: A hard question to one foe.
+  description: Plants 2 clues on one foe, and deals 20 damage if it's already a Suspect. Played on the same foe as the last Interrogate, it turns into Case Closed.
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  teleportBetweenSteps: 0
   apCost: 0
   mpCost: 0
+  parriesToRecord: 1
   positionMode: 1
   effects:
   - {fileID: 11400000, guid: 968d5c2bb5f9c43c098c3b48a2cc0d10, type: 2}
+  - {fileID: 11400000, guid: 0d042b2fba8974ce2aded793915700bd, type: 2}
   refundOnAbort: 0
+  turnsInto: {fileID: 11400000, guid: 9e95e1ba85558448cba0175cdd585f4d, type: 2}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
   endDelay: 0.3
   animationSpec: {fileID: 11400000, guid: d0abd8f71ecb54a5f82b361dc3df36a2, type: 2}
   finalePositionMode: 0
+  finaleDelay: 0.5
   perfectEffects: []

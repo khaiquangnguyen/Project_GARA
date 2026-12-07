@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 390ec546ba458469e9c10bd4d971a611, type: 3}
+  m_Name: Noir_Decoy
+  m_EditorClassIdentifier: GARA.Characters::GARA.Characters.SkillCardDefinition
+  cardId: noir_decoy
+  displayName: Decoy
+  description: Noir gains 2 shields. Each blocks one hit.
+  icon: {fileID: 0}
+  targetMode: 12
+  multiTargetCount: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  teleportBetweenSteps: 0
+  apCost: 0
+  mpCost: 0
+  parriesToRecord: 1
+  positionMode: 0
+  effects:
+  - {fileID: 11400000, guid: 6b1391f66fef481e95d5dd9cdf953525, type: 2}
+  refundOnAbort: 0
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
+  endDelay: 0.3
+  animationSpec: {fileID: 11400000, guid: 8d0408378a234fd59e79078f03da8672, type: 2}
+  finalePositionMode: 0
+  finaleDelay: 0.5
+  perfectEffects: []

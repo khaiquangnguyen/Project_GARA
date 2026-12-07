@@ -1,11 +1,15 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace GARA.Characters.Gambler
 {
-    // Gambler passive: every card the Gambler finishes pulls the lever on the
-    // slot machine arm. Each reel pays out its symbol's reward; all reels on
-    // one symbol hit the jackpot and pay its jackpot reward instead.
+    // Gambler passive: every card the Gambler finishes banks its coins
+    // (GamblerSkillCard.coinsEarned), and so does every foe it defeats
+    // (coinsPerKill + any bounty on the foe). On its own turn, between cards, the
+    // Gambler can go all-in (PassiveAction) to spin the reels; the bigger the
+    // pot, the better its bet tier pays. Each reel pays its symbol's reward;
+    // all reels on one symbol pay its jackpot reward instead.
     [CreateAssetMenu(menuName = "GARA/Characters/Passives/Slot Machine", fileName = "SlotMachinePassive")]
     public class SlotMachinePassive : PassiveDefinition<SlotMachineState>
     {
@@ -13,8 +17,30 @@ namespace GARA.Characters.Gambler
         [Min(2)]
         [SerializeField] private int reelCount = 3;
 
-        [Tooltip("Whether an aborted card still pulls the lever.")]
-        [SerializeField] private bool spinOnAbort;
+        [Tooltip("Most coins the Gambler can bank.")]
+        [Min(1)]
+        [SerializeField] private int maxCoins = 10;
+
+        [Tooltip("Coins banked when the battle starts.")]
+        [Min(0)]
+        [SerializeField] private int startingCoins = 10;
+
+        [Tooltip("Coins for every foe the Gambler defeats, on top of any bounty on it.")]
+        [Min(0)]
+        [SerializeField] private int coinsPerKill = 4;
+
+        [Tooltip("Whether an aborted card still earns its coins.")]
+        [FormerlySerializedAs("spinOnAbort")]
+        [SerializeField] private bool coinsOnAbort;
+
+        [Tooltip("A spin uses the highest tier its pot reaches; below the lowest, it can't spin.")]
+        [SerializeField] private SlotBetTier[] betTiers =
+        {
+            new SlotBetTier { minCoins = 1, payoutMultiplier = 1f, matchChance = 0f },
+            new SlotBetTier { minCoins = 3, payoutMultiplier = 1.5f, matchChance = 0.15f },
+            new SlotBetTier { minCoins = 6, payoutMultiplier = 2.5f, matchChance = 0.3f },
+            new SlotBetTier { minCoins = 10, payoutMultiplier = 4f, matchChance = 0.5f }
+        };
 
         [SerializeField] private SlotSymbol[] symbols =
         {
@@ -46,38 +72,87 @@ namespace GARA.Characters.Gambler
 
         private readonly IGambleRandom _rng = new UnityGambleRandom();
 
+        public int MaxCoins => maxCoins;
+
+        protected override void OnBattleStarted(in PassiveContext context, SlotMachineState state)
+        {
+            state.AddCoins(startingCoins);
+        }
+
         protected override void OnSkillCardResolved(in PassiveContext context, SlotMachineState state)
         {
-            if (context.Self == null || context.Self.IsDefeated || (context.Performance.WasAborted && !spinOnAbort))
+            if (context.Card is GamblerSkillCard card && (!context.Performance.WasAborted || coinsOnAbort))
             {
-                return;
+                state.AddCoins(card.coinsEarned);
             }
+        }
 
-            var spin = Spin();
+        // A foe the Gambler defeats pays coinsPerKill plus its bounty; any
+        // other defeat just clears the bounty.
+        protected override void OnParticipantDefeated(in PassiveContext context, ICombatTarget defeated, ICombatTarget killer, SlotMachineState state)
+        {
+            var bounty = state.TakeBounty(defeated);
+            if (killer == context.Self && defeated.Faction != context.Self.Faction)
+            {
+                state.AddCoins(coinsPerKill + bounty);
+            }
+        }
+
+        protected override bool TryGetCounter(SlotMachineState state, out int value)
+        {
+            value = state.Coins;
+            return true;
+        }
+
+        protected override bool CanUseAction(ICombatTarget self, SlotMachineState state)
+        {
+            return self != null && !self.IsDefeated && TierFor(state.Coins) != null;
+        }
+
+        protected override void UseAction(in PassiveContext context, SlotMachineState state)
+        {
+            var tier = TierFor(state.Coins);
+            var spin = Spin(tier.matchChance);
             if (spin == null)
             {
                 return;
             }
 
+            var bet = state.TakeAllCoins();
             var jackpot = IsJackpot(spin);
             state.Record(spin, jackpot);
-            GambleEvents.RaiseSlotSpun(context.Self, spin, jackpot);
-            Debug.Log($"[{nameof(SlotMachinePassive)}] {string.Join(" | ", Array.ConvertAll(spin, symbol => symbol.symbolName))}{(jackpot ? " — JACKPOT!" : "")}");
+            GambleEvents.RaiseSlotSpun(context.Self, spin, jackpot, bet);
+            Debug.Log($"[{nameof(SlotMachinePassive)}] {bet} coin(s), x{tier.payoutMultiplier}: {string.Join(" | ", Array.ConvertAll(spin, symbol => symbol.symbolName))}{(jackpot ? " — JACKPOT!" : "")}");
 
             if (jackpot)
             {
-                spin[0].jackpotReward?.Apply(context);
+                spin[0].jackpotReward?.Apply(context, tier.payoutMultiplier);
                 return;
             }
 
             foreach (var symbol in spin)
             {
-                symbol.reward?.Apply(context);
+                symbol.reward?.Apply(context, tier.payoutMultiplier);
             }
         }
 
+        // The highest tier the pot reaches; null below the lowest.
+        private SlotBetTier TierFor(int coins)
+        {
+            SlotBetTier best = null;
+            foreach (var tier in betTiers)
+            {
+                if (tier != null && coins >= tier.minCoins && (best == null || tier.minCoins > best.minCoins))
+                {
+                    best = tier;
+                }
+            }
+
+            return best;
+        }
+
         // Null when there's nothing to land on.
-        private SlotSymbol[] Spin()
+        private SlotSymbol[] Spin(float matchChance)
         {
             var totalWeight = 0;
             foreach (var symbol in symbols)
@@ -93,7 +168,7 @@ namespace GARA.Characters.Gambler
             var spin = new SlotSymbol[reelCount];
             for (var reel = 0; reel < reelCount; reel++)
             {
-                spin[reel] = Pick(_rng.Range(0, totalWeight));
+                spin[reel] = reel > 0 && _rng.Value01() < matchChance ? spin[0] : Pick(_rng.Range(0, totalWeight));
             }
 
             return spin;
@@ -140,6 +215,11 @@ namespace GARA.Characters.Gambler
                 {
                     Debug.LogWarning($"{name}: slot symbol '{symbol.symbolName}' is missing its reward or jackpot reward.", this);
                 }
+            }
+
+            if (TierFor(maxCoins) == null)
+            {
+                Debug.LogWarning($"{name}: no bet tier is reachable within {maxCoins} coins — the Gambler can never spin.", this);
             }
         }
     }

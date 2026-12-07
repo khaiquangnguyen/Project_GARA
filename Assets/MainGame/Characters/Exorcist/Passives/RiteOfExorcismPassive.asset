@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Exorcist::GARA.Characters.Exorcist.RiteOfExorcismPassive
   passiveId: rite_of_exorcism
   displayName: Rite of Exorcism
-  description: 'Every dance input hit brands the target with a Seal. At max Seals it''s exorcised: stunned, and takes extra damage until it''s back on its feet.'
+  description: 'Every negative status a foe gains or has extended, from anyone, brands it with a Seal; some cards also seal directly. At 6 Seals it''s exorcised: stunned for 1 turn, and takes 50% more damage until it''s back on its feet.'
   icon: {fileID: 0}
   maxSeals: 6
   stunTurns: 1

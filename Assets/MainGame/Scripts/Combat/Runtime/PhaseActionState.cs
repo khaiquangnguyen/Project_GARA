@@ -8,13 +8,15 @@ namespace GARA.Combat
     // use: input while its minigame is running, resolving while
     // its animation/effects play out — both gate input handling back to a
     // no-op until the flow returns to Regular. SkillCardOffer is a passive's
-    // card offer awaiting an answer as the turn starts.
+    // card offer awaiting an answer as the turn starts; SkillCardUpgrade a
+    // level-up pick of which card to level.
     public enum PhaseActionState
     {
         Regular,
         SkillCardTargeting,
         SkillCardInput,
         SkillCardResolving,
-        SkillCardOffer
+        SkillCardOffer,
+        SkillCardUpgrade
     }
 }

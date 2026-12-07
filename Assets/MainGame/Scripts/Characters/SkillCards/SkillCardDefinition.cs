@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NaughtyAttributes;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -67,10 +68,6 @@ namespace GARA.Characters
 
         public int mpCost;
 
-        [Tooltip("Filmmaker: perfect parries of this skill needed to record a copy of it.")]
-        [Min(1)]
-        public int parriesToRecord = 1;
-
         [Tooltip("MoveInFrontOfEnemy stands at animationSpec's range; StayAtOriginalPosition returns to the actor's own spot first. On a live card this covers its bars; the finale uses finalePositionMode.")]
         public ActionPositionMode positionMode;
 
@@ -79,6 +76,9 @@ namespace GARA.Characters
         public SkillEffectDefinition[] effects = Array.Empty<SkillEffectDefinition>();
 
         public bool refundOnAbort;
+
+        [Tooltip("Optional. Once played, this card turns into that one in its user's hand, in the same slot (e.g. Good Cop <-> Bad Cop). The user needs a state for it too; it's left out of the pool while this card is in it.")]
+        public SkillCardDefinition turnsInto;
 
         [Tooltip("Optional. Prefab (EncoreSpotlightEffect at its root) whose beams sweep onto the targets the moment the card is used, flaring on its finale's hit (or when it ends).")]
         public GameObject spotlight;
@@ -136,9 +136,45 @@ namespace GARA.Characters
         // FormReplaySkillCard).
         public virtual bool IsOneTimeUse => false;
 
+        // What this card turns into once user plays it on targets, or null to
+        // stay as it is. Subclasses can make the flip conditional (e.g.
+        // Interrogate only on a repeat target).
+        public virtual SkillCardDefinition TurnsIntoAfter(ICombatTarget user, IReadOnlyList<ICombatTarget> targets) => turnsInto;
+
+        // The one character user must pick with this card while it's
+        // pickable (e.g. Catch on the stalked foe), or null to pick freely.
+        public virtual ICombatTarget GetForcedTarget(ICombatTarget user) => null;
+
+        // False while user can't play the card, beyond AP/MP (e.g. Coins
+        // Throw with no coins banked).
+        public virtual bool CanUse(ICombatTarget user) => true;
+
         // True when every "hit" event of the card's clips lands an impact,
         // whatever the spec's own impactOnEveryHit says.
         public virtual bool ImpactOnEveryHit => false;
+
+        // Highest level a SkillCardMastery pick can raise it to; 1 = none.
+        public virtual int MaxLevel => 1;
+
+        // What reaching level adds (level 2 and up), for the level-up pick.
+        public virtual string LevelDescription(int level) => string.Empty;
+
+        // This card as QTE steps, for a copy played by QTE (the Mimic's; see
+        // QteSteps). By default one step: its move, resolving its effects.
+        public virtual QteSteps PerfectSteps()
+        {
+            var resolved = new List<ISkillEffect>();
+            foreach (var effect in effects)
+            {
+                if (effect != null)
+                {
+                    resolved.Add(new ResolveSkillEffect(effect));
+                }
+            }
+
+            var step = new SkillStep(animationSpec, new SkillPerformance(1f, SkillPerformanceTier.Perfect, false, null), resolved, false, 0);
+            return new QteSteps(new SkillStep?[] { step }, null);
+        }
 
         // Completes the moment it begins.
         private class InstantSkillInputSession : ISkillInputSession

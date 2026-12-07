@@ -1,12 +1,14 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace GARA.Characters.Mimic
 {
-    // Mimic passive: after every card but the first, it takes a stance.
-    // The same card as last time = Method Acting (Defense up); a different
-    // one = Range Acting (Attack up). One stance at a time, until the next
-    // card. Also copies the opponents' skills at battle start as its hand.
+    // Mimic passive: copies its opponents' skills at battle start as its
+    // hand (played by QTE). Each copy leaves it in that card's form until its
+    // next card: friendly form if the form's character fights on its side,
+    // foe form otherwise. Disguised, it may draw cards aimed at the side it
+    // poses as (see StatusEffectInstance.Form).
     [CreateAssetMenu(menuName = "GARA/Characters/Passives/Aspiring Actor", fileName = "AspiringActorPassive")]
     public class AspiringActorPassive : PassiveDefinition<AspiringActorState>
     {
@@ -14,14 +16,9 @@ namespace GARA.Characters.Mimic
         [Min(1)]
         [SerializeField] private int maxCopies = 6;
 
-        [Header("Stances")]
-        [Tooltip("Method Acting: fraction of base Defense added.")]
-        [Min(0f)]
-        [SerializeField] private float methodActingDefenseIncrease = 0.5f;
-
-        [Tooltip("Range Acting: fraction of base Attack added.")]
-        [Min(0f)]
-        [SerializeField] private float rangeActingAttackIncrease = 0.5f;
+        [Tooltip("Chance a card aimed at a friendly of whoever it poses as picks the Mimic instead.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float redirectChance = 0.3f;
 
         protected override void OnBattleStarted(in PassiveContext context, AspiringActorState state)
         {
@@ -46,7 +43,7 @@ namespace GARA.Characters.Mimic
                         continue;
                     }
 
-                    var copy = FormReplaySkillCard.Create(card, opponent.Definition, FormReplayMode.AssumeForm, oneTimeUse: false);
+                    var copy = FormReplaySkillCard.Create(card, opponent.Definition, FormReplayMode.AssumeForm, oneTimeUse: false, playsByQte: true);
                     if (copy != null)
                     {
                         state.copies.Add(copy);
@@ -64,35 +61,21 @@ namespace GARA.Characters.Mimic
                 return;
             }
 
-            // The first card of the battle leaves it unspecialized.
-            var previous = state.lastCard;
-            state.lastCard = context.Card;
-            if (previous == null)
+            // Its own cards drop the disguise.
+            self.TakeStatuses(IsForm);
+            if (!(context.Card is FormReplaySkillCard replay) || replay.Form == null)
             {
                 return;
             }
 
-            self.TakeStatuses(IsStance);
-            self.ApplyStatus(previous == context.Card ? CreateMethodActing() : CreateRangeActing());
+            var form = replay.Form;
+            var friendly = context.Battle.Allies.Any(ally => !ally.IsDefeated && ally.Definition == form);
+            self.ApplyStatus(StatusEffectInstance.Form(!friendly, redirectChance, passiveId));
         }
 
-        private static bool IsStance(StatusEffectInstance status)
+        private static bool IsForm(StatusEffectInstance status)
         {
-            return status.kind is StatusEffectKind.MethodActing or StatusEffectKind.RangeActing;
-        }
-
-        private StatusEffectInstance CreateMethodActing()
-        {
-            var stance = StatusEffectInstance.Permanent(StatusEffectKind.MethodActing, passiveId);
-            stance.defenseMultiplier = 1f + methodActingDefenseIncrease;
-            return stance;
-        }
-
-        private StatusEffectInstance CreateRangeActing()
-        {
-            var stance = StatusEffectInstance.Permanent(StatusEffectKind.RangeActing, passiveId);
-            stance.attackMultiplier = 1f + rangeActingAttackIncrease;
-            return stance;
+            return status.kind is StatusEffectKind.FriendlyForm or StatusEffectKind.FoeForm;
         }
     }
 }

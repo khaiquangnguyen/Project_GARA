@@ -27,5 +27,7 @@ namespace GARA.Combat
             _battle.AllParticipants.Where(p => p.Allegiance != _self.Allegiance);
 
         public NoirWorld NoirWorld => _battle.NoirWorld;
+
+        public SkillCardHistory CardHistory => _battle.CardHistory;
     }
 }

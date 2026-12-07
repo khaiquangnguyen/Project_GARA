@@ -21,6 +21,14 @@ namespace GARA.Characters.Gambler
             return this;
         }
 
+        // What this effect applies on press (0-based) of a per-press card;
+        // landed = that press's roll landed. Null = nothing; a press with
+        // nothing to apply whiffs.
+        public virtual ISkillEffect ForPress(int press, bool landed)
+        {
+            return landed ? ForStrike(press) : null;
+        }
+
         protected static GambleOutcome OutcomeOf(in SkillEffectContext context)
         {
             return context.Performance.TryGetDetails<GambleReport>(out var report) ? report.Outcome : null;

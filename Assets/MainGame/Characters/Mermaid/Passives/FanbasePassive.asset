@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0d71ff74ce84750ac14690bd0d93302, type: 3}
+  m_Name: FanbasePassive
+  m_EditorClassIdentifier: GARA.Characters.Mermaid::GARA.Characters.Mermaid.FanbasePassive
+  passiveId: fanbase
+  displayName: Fanbase
+  description: Gains a fan at the start of each of her turns, up to 6. Fully charming a foe brings every fan back. Some cards spend fans for extra effects.
+  icon: {fileID: 0}
+  maxFans: 6
+  fansPerTurn: 1
+  startingFans: 0

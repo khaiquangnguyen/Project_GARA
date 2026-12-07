@@ -9,7 +9,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9cba95dd0725d40289722a5abdd9658e, type: 3}
+  m_Script: {fileID: 11500000, guid: 4af14d865fdd74329ab482c00b5284e1, type: 3}
   m_Name: Noir_InterrogateDamage
-  m_EditorClassIdentifier: GARA.Characters::GARA.Characters.FlatDamageSkillEffect
-  damage: 12
+  m_EditorClassIdentifier: GARA.Characters.Noir::GARA.Characters.Noir.SuspectBonusDamageSkillEffect
+  damage: 0
+  suspectBonusDamage: 20

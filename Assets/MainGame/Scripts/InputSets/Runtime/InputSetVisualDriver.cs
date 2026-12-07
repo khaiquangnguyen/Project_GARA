@@ -32,6 +32,10 @@ namespace GARA.InputSets
         [SerializeField]
         private Transform rowAnchor;
 
+        [Tooltip("Optional. Shown only while a set collection is being presented.")]
+        [SerializeField]
+        private GameObject background;
+
         [Tooltip("Optional. Time left in the current set; hidden when the set has no time limit.")]
         [SerializeField]
         private InputSetTimerView setTimer;
@@ -109,6 +113,7 @@ namespace GARA.InputSets
             }
 
             SetTimersVisible(false);
+            SetBackgroundVisible(false);
         }
 
         private void OnDestroy()
@@ -131,6 +136,7 @@ namespace GARA.InputSets
             }
 
             _boundRunner = runner;
+            SetBackgroundVisible(true);
             _boundRunner.SetStarted += HandleSetStarted;
             _boundRunner.InputAccepted += HandleInputAccepted;
             _boundRunner.SetFailed += HandleSetFailed;
@@ -202,6 +208,15 @@ namespace GARA.InputSets
             _rowSetIndex = -1;
             _acceptedCount = 0;
             SetTimersVisible(false);
+            SetBackgroundVisible(false);
+        }
+
+        private void SetBackgroundVisible(bool visible)
+        {
+            if (background != null)
+            {
+                background.SetActive(visible);
+            }
         }
 
         private void HandleSetStarted(int setIndex, int attempt)

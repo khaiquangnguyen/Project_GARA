@@ -14,7 +14,8 @@
     "GARA.SkillCards.Rhythm",
     "GARA.InputSets",
     "GARA.Input",
-    "DistantLands.Lumen.Runtime"
+    "DistantLands.Lumen.Runtime",
+    "GARA.SkillCards.QuickTime"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

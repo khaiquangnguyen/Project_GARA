@@ -71,7 +71,14 @@ namespace GARA.SkillCards.InputSets
             var sets = Array.ConvertAll(steps, step => step.set);
             _collection = InputSetCollectionDefinition.CreateRuntime(sets, totalTimeLimit, RetryPolicyFor(host.Actor));
             var player = host.GetDriver<InputSetCollectionPlayer>();
-            return new InputSetLiveSkillInputSession(player, this, TieringFor(host.Actor), ScoreModelFor(host.Actor));
+            return new InputSetLiveSkillInputSession(player, this, FinaleEffectsFor(host), TieringFor(host.Actor), ScoreModelFor(host.Actor));
+        }
+
+        // The finale effects this use runs, e.g. plus its user's card-level
+        // upgrades.
+        protected virtual InputSetStepEffect[] FinaleEffectsFor(ISkillInputHost host)
+        {
+            return finaleEffects;
         }
 
         // Report covers one step's set or the whole run.

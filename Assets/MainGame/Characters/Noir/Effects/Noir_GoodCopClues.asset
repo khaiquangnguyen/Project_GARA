@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b287e78a747345ccaefbc937fd1da55, type: 3}
+  m_Name: Noir_GoodCopClues
+  m_EditorClassIdentifier: GARA.Characters.Noir::GARA.Characters.Noir.AddCluesSkillEffect
+  clues: 1
+  comboAfter:
+  - {fileID: 11400000, guid: 91a8028c0480a49b4a8b8f9309d5c080, type: 2}
+  - {fileID: 11400000, guid: 8f2c178895baf422382c44018a95d676, type: 2}
+  comboClues: 2

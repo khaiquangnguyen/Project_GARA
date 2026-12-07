@@ -4,8 +4,8 @@ using UnityEngine.Serialization;
 
 namespace GARA.Characters
 {
-    // Persistent, player-owned character. Serialized via Easy Save 3 as a
-    // plain object — references its definition by ID, never by direct
+    // Persistent, player-owned character. Serialized as a plain
+    // object — references its definition by ID, never by direct
     // prefab/component reference, so save data survives asset moves/renames.
     [Serializable]
     public class ManagedCharacter
@@ -32,6 +32,9 @@ namespace GARA.Characters
         // maxCombatSkillCards (see CharacterDefinition.ResolveCombatLoadout).
         // Empty means "use the definition's default loadout".
         public List<string> equippedSkillCardIds = new();
+
+        // Card xp, levels and picks (e.g. the Chef's specials).
+        public SkillCardMastery cardMastery = new();
 
         public ManagedCharacter(string instanceId, string definitionId)
         {

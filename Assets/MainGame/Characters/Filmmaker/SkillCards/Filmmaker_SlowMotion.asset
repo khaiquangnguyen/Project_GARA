@@ -14,38 +14,56 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Filmmaker::GARA.Characters.Filmmaker.FilmmakerSkillCard
   cardId: filmmaker_slow_motion
   displayName: Slow Motion
-  description: No damage. Two codes that record one foe twice each.
+  description: Two QTEs. Each hit slows every foe (25% less Speed); hitting both slows them for longer.
   icon: {fileID: 0}
-  targetMode: 0
+  targetMode: 1
   multiTargetCount: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  teleportBetweenSteps: 0
   apCost: 0
   mpCost: 0
   positionMode: 0
   effects: []
   refundOnAbort: 0
+  turnsInto: {fileID: 0}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: 6b364bfe9038d4bdbb6bfdc532eb913a, type: 2}
   finalePositionMode: 0
+  finaleDelay: 0.5
   perfectEffects: []
-  steps:
-  - set:
-      inputs:
-      - id: 3
-      - id: 3
-      - id: 1
-      timeLimit: 4
-    move: {fileID: 11400000, guid: b535cc43068ca475a938c28de4a81d6c, type: 2}
+  takes:
+  - move: {fileID: 11400000, guid: b535cc43068ca475a938c28de4a81d6c, type: 2}
     effects:
-  - set:
-      inputs:
-      - id: 4
-      - id: 2
-      - id: 4
-      timeLimit: 4
-    move: {fileID: 11400000, guid: eb5c1396b20e44e2c9c326d97195ea65, type: 2}
+    - rid: 609405012549304354
+  - move: {fileID: 11400000, guid: eb5c1396b20e44e2c9c326d97195ea65, type: 2}
     effects:
-  totalTimeLimit: 0
-  finaleEffects: []
+    - rid: 609405012549304355
+  overrideQte: 0
+  qte:
+    token:
+      id: 3
+    sweepSeconds: 1.2
+    windowDegrees: 40
+    windowStartMin: 120
+    windowStartMax: 280
+    secondsBetween: 0.25
+    overlapInterval: 0
+    aiSuccessChance: 0.5
   references:
     version: 2
     RefIds:
+    - rid: 609405012549304354
+      type: {class: SlowTargets, ns: GARA.Characters.Filmmaker, asm: GARA.Characters.Filmmaker}
+      data:
+        speedReduction: 0.25
+        turns: 2
+    - rid: 609405012549304355
+      type: {class: SlowTargets, ns: GARA.Characters.Filmmaker, asm: GARA.Characters.Filmmaker}
+      data:
+        speedReduction: 0.25
+        turns: 2

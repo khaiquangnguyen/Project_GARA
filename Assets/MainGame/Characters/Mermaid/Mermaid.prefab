@@ -159,7 +159,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fdafd2c822bdd4b0b94e953c43b2e176, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.MermaidGoldenScaleState
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.MermaidGlamorScaleState
   skillCard: {fileID: 11400000, guid: 24c9298dfb7840049809a7f5e2228b3c, type: 2}
 --- !u!114 &4909674306760253772
 MonoBehaviour:
@@ -577,8 +577,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: mermaid
   displayName: Mermaid
-  portrait: {fileID: -855298285791758126, guid: 7850844cc519947e5b27019ff0aab7e1, type: 3}
+  portrait: {fileID: -7315936834944489181, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  queuedPortrait: {fileID: 7637897194198747750, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
   faction: 0
+  roles: 0300000004000000i
   baseStats:
     maxHp: 100
     maxMp: 50
@@ -593,6 +595,7 @@ MonoBehaviour:
   maxCombatSkillCards: 6
   passives:
   - {fileID: 11400000, guid: a9ec2d9736635402998fd673469bc1db, type: 2}
+  - {fileID: 11400000, guid: 4a9605abec1b4e619bc17d1c85ece818, type: 2}
   hpHeartAnchor: {fileID: 0}
   statusBarAnchor: {fileID: 0}
   specialTiering:

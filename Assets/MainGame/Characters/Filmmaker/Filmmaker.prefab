@@ -14,9 +14,11 @@ GameObject:
   - component: {fileID: 8135769160124919445}
   - component: {fileID: 8115682968760053704}
   - component: {fileID: 701774666510319452}
-  - component: {fileID: 1319751709138429160}
-  - component: {fileID: 8468890232419711402}
   - component: {fileID: 5690544876691215161}
+  - component: {fileID: 7695727043397649514}
+  - component: {fileID: 380541366238389318}
+  - component: {fileID: 9000493563913424027}
+  - component: {fileID: 6668854965230552569}
   m_Layer: 0
   m_Name: States
   m_TagString: Untagged
@@ -53,6 +55,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.IdleState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: idle
+  alternateClips: []
   loop: 1
 --- !u!114 &4343542595800764247
 MonoBehaviour:
@@ -68,6 +71,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.HitState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: hit
+  alternateClips: []
   loop: 0
 --- !u!114 &8135769160124919445
 MonoBehaviour:
@@ -83,6 +87,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DeathState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: death
+  alternateClips: []
   loop: 0
 --- !u!114 &8115682968760053704
 MonoBehaviour:
@@ -98,6 +103,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ParryState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: parry-1
+  alternateClips: []
   loop: 0
 --- !u!114 &701774666510319452
 MonoBehaviour:
@@ -113,33 +119,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.JumpState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: idle
+  alternateClips: []
   loop: 1
---- !u!114 &1319751709138429160
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 525333047013397211}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cca7c252f8d5043aab9960eb8aa1840e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.FilmmakerCloseUpState
-  skillCard: {fileID: 11400000, guid: 8365ae7f4bb5b43dd9f9ff9727f03296, type: 2}
---- !u!114 &8468890232419711402
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 525333047013397211}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7cdc1315291aa46c78c6bbc1c650238e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.FilmmakerWideShotState
-  skillCard: {fileID: 11400000, guid: 36d729aa99a1f46d09c0317fc7e15e36, type: 2}
 --- !u!114 &5690544876691215161
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -153,6 +134,58 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.FilmmakerSlowMotionState
   skillCard: {fileID: 11400000, guid: 2fa5825306ea04c1bb366fd1eb04759e, type: 2}
+--- !u!114 &7695727043397649514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edaa9a3adf140418f8ec787c4467857a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.FilmmakerActAgainState
+  skillCard: {fileID: 11400000, guid: e07fa2b1ac05840359515001666f8f0b, type: 2}
+--- !u!114 &380541366238389318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94b8f9872b8a743d79e61c87bd321529, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.FilmmakerCutState
+  skillCard: {fileID: 11400000, guid: f99b03de8d89f4a7d9f251b27745b1d3, type: 2}
+--- !u!114 &9000493563913424027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f9a5531ce56a4158840048349158e10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.FilmmakerShowByExampleState
+  skillCard: {fileID: 11400000, guid: 6d0bd8c9357b04550a4afccf805035a4, type: 2}
+--- !u!114 &6668854965230552569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 040efffac0e90429a9b0da8937d4e244, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.FilmmakerFocusFocusState
+  skillCard: {fileID: 11400000, guid: 721beb2fef3554ec0971bfa77d94a8c5, type: 2}
 --- !u!1 &7753796104726555178
 GameObject:
   m_ObjectHideFlags: 0
@@ -530,8 +563,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: filmmaker
   displayName: Filmmaker
-  portrait: {fileID: -855298285791758126, guid: 7850844cc519947e5b27019ff0aab7e1, type: 3}
+  portrait: {fileID: -7315936834944489181, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  queuedPortrait: {fileID: 7637897194198747750, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
   faction: 0
+  roles: 0300000005000000i
   baseStats:
     maxHp: 100
     maxMp: 50
@@ -546,20 +581,20 @@ MonoBehaviour:
   maxCombatSkillCards: 6
   passives:
   - {fileID: 11400000, guid: 8a16c45840ad640f693ff01daba9167b, type: 2}
-  palate:
-    canBeFed: 0
-    favoriteFlavors: 0
+  - {fileID: 11400000, guid: 0472b2f1ac6f84f4e9f4ddfd20ac3d4b, type: 2}
   hpHeartAnchor: {fileID: 0}
+  statusBarAnchor: {fileID: 0}
   specialTiering:
     okThreshold: 0.35
     goodThreshold: 0.65
     perfectThreshold: 0.9
-  specialScoreModel:
-    firstTryWeight: 0
-    gateByCompletion: 1
-    speedReferenceSeconds: 0
-    speedWeight: 0
-  specialRetryPolicy:
-    resetTimerOnRetry: 1
-    maxAttemptsPerSet: 2
-    onExhausted: 0
+  qte:
+    token:
+      id: 3
+    sweepSeconds: 1.2
+    windowDegrees: 40
+    windowStartMin: 120
+    windowStartMax: 280
+    secondsBetween: 0.25
+    overlapInterval: 0
+    aiSuccessChance: 0.5

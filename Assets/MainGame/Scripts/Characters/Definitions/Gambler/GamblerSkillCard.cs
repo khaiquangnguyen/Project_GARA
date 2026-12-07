@@ -5,34 +5,43 @@ using UnityEngine;
 
 namespace GARA.Characters.Gambler
 {
-    // Hitting the QTE cheats the card's game; the roll gates which effects
-    // land on the card's move (animationSpec).
+    // Deals a hand (an IHandGame), then the player decides: take another
+    // press or stand. The final hand gates which effects land on the card's
+    // move (animationSpec).
     [CreateAssetMenu(menuName = "GARA/Characters/Gambler/Gamble Card", fileName = "GambleCard")]
     public class GamblerSkillCard : SkillCardDefinition
     {
         private const string GambleGroup = "Gamble";
-        private const string QteGroup = "QTE";
 
         [BoxGroup(GambleGroup)]
         [SerializeReference]
         [SubclassPicker]
         public GamblingGame game;
 
-        [Tooltip("Gated on the roll; the triggered ones apply on the move's hit. None triggered = the move doesn't play.")]
+        [Tooltip("Gated on the final hand; the triggered ones apply on the move's hit. None triggered = the move doesn't play.")]
         [SerializeReference]
         [SubclassPicker]
         public GambleEffect[] rollEffects = Array.Empty<GambleEffect>();
 
-        [Tooltip("Show the roll on GambleOutcomeView and hold the Gambler's reveal pause before striking.")]
+        [Tooltip("Seconds the timer bar takes to drain; alternating A/D puts some back.")]
+        [BoxGroup(GambleGroup)]
+        [Min(0.1f)]
+        public float decisionSeconds = 5f;
+
+        [Tooltip("Each press refills the timer bar, so the player always has the full time for the next one.")]
+        [BoxGroup(GambleGroup)]
+        public bool refillTimerOnPress;
+
+        [Tooltip("What taking another press is called on the prompt (Hit, Throw, Pull...).")]
+        [BoxGroup(GambleGroup)]
+        public string moreLabel = "More";
+
+        [Tooltip("Coins banked for the Slot Machine passive when this card resolves.")]
+        [Min(0)]
+        public int coinsEarned = 1;
+
+        [Tooltip("Show the hand on GambleOutcomeView and hold the Gambler's reveal pause before striking.")]
         public bool showOutcome = true;
-
-        [Tooltip("Play this card's own QTE instead of the Gambler's shared one.")]
-        [BoxGroup(QteGroup)]
-        public bool overrideQte;
-
-        [BoxGroup(QteGroup)]
-        [ShowIf(nameof(overrideQte))]
-        public Qte qte = Qte.Default;
 
         protected override bool HasCardEffects => false;
 
@@ -40,10 +49,10 @@ namespace GARA.Characters.Gambler
 
         public override ISkillInputSession CreateInputSession(ISkillInputHost host)
         {
-            return new GamblerLiveSkillInputSession(host.GetDriver<QtePlayer>(), QteFor(host), host.IsPlayerControlled, host.CoroutineRunner, this, TieringOf(host), RevealSecondsOf(host));
+            return new GambleHandLiveSkillInputSession(DecisionFor(host), this, TieringOf(host), RevealSecondsOf(host));
         }
 
-        // How many times the move plays for this roll; 0 = it doesn't.
+        // How many times the move plays for this hand; 0 = it doesn't.
         public virtual int StrikesFor(GambleOutcome outcome)
         {
             return 1;
@@ -51,15 +60,10 @@ namespace GARA.Characters.Gambler
 
         public virtual float SecondsBetweenStrikes => 0f;
 
-        // This card's QTE if it declares one, else the Gambler's.
-        protected Qte QteFor(ISkillInputHost host)
+        internal GambleDecision DecisionFor(ISkillInputHost host)
         {
-            if (overrideQte)
-            {
-                return qte;
-            }
-
-            return host.Actor is Gambler gambler ? gambler.Qte : Qte.Default;
+            var input = host.Actor is Gambler gambler ? gambler.DecisionInput : new GambleDecisionInput();
+            return new GambleDecision(input, host.CoroutineRunner, host.IsPlayerControlled, this, () => host.IsPerforming);
         }
 
         protected static SkillPerformanceTiering TieringOf(ISkillInputHost host)
@@ -87,6 +91,11 @@ namespace GARA.Characters.Gambler
             if (game == null)
             {
                 return;
+            }
+
+            if (GetType() == typeof(GamblerSkillCard) && !(game is IHandGame))
+            {
+                Debug.LogWarning($"{name}: GamblerSkillCard needs an {nameof(IHandGame)} game.", this);
             }
 
             foreach (var effect in rollEffects)

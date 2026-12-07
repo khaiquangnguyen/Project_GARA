@@ -12,9 +12,13 @@ namespace GARA.Combat
     // step's effects on its hit. Bar steps play at the card's positionMode;
     // the finale plays animationSpec at finalePositionMode and drops the spec's announcement onto each target so
     // it lands on the finale's hit frame. Each hit plays its spec's
-    // feedback prefab on the actor.
+    // feedback prefab on the actor, and flies its projectile (if any) to each
+    // target first, the effects landing on arrival.
     public partial class CombatSceneManager
     {
+        // Spec projectiles still flying; resolving waits for them.
+        private int _projectilesInFlight;
+
         private void BeginLiveSkillCard(SkillCardDefinition card, IReadOnlyList<ICombatTarget> targets, ILiveSkillInputSession session)
         {
             var battleQuery = _battle.QueryFor(_actor);
@@ -22,6 +26,7 @@ namespace GARA.Combat
             var executor = _performerExecutor;
             var state = PerformerStateOf(card);
             var stepsLanded = 0;
+            var cut = false;
             var finalePending = false;
             var stepPicks = new Dictionary<int, IReadOnlyList<ICombatTarget>>();
             var struck = new List<ICombatTarget>();
@@ -127,8 +132,15 @@ namespace GARA.Combat
                 var teleport = card.teleportBetweenSteps && !step.isFinale;
                 executor.PlayAction(state, stepTargets, positionMode, spec: step.animation, beforeAttack: BeforeAttack, teleport: teleport, onImpact: () =>
                 {
-                    if (step.whiffs)
+                    if (step.whiffs || cut)
                     {
+                        return;
+                    }
+
+                    if (IsHitCut(actor))
+                    {
+                        cut = true;
+                        StartCoroutine(InterruptNextFrame(executor));
                         return;
                     }
 
@@ -139,7 +151,15 @@ namespace GARA.Combat
                         executor.PlayHitFeedback(finale.LightEffect);
                     }
 
-                    ApplyStepEffects();
+                    if (move != null && move.Projectile != null)
+                    {
+                        LaunchProjectiles(move);
+                    }
+                    else
+                    {
+                        ApplyStepEffects();
+                    }
+
                     LandDrops();
                     if (step.isFinale && spotlight != null)
                     {
@@ -151,6 +171,38 @@ namespace GARA.Combat
                         shadowScreen.Hit();
                     }
                 });
+
+                // One projectile per target; the step's effects land once the
+                // last one arrives.
+                void LaunchProjectiles(AttackAnimationSpec move)
+                {
+                    var from = executor.Participant.SceneTransform;
+                    var inFlight = 0;
+                    foreach (var target in stepTargets)
+                    {
+                        if (from == null || !(target is CombatParticipant { SceneTransform: { } to }))
+                        {
+                            continue;
+                        }
+
+                        var lift = Vector3.up * move.ProjectileHeight;
+                        inFlight++;
+                        _projectilesInFlight++;
+                        ProjectileFlight.Launch(move, from.position + lift, to.position + lift, () =>
+                        {
+                            _projectilesInFlight = Mathf.Max(0, _projectilesInFlight - 1);
+                            if (--inFlight == 0)
+                            {
+                                ApplyStepEffects();
+                            }
+                        });
+                    }
+
+                    if (inFlight == 0)
+                    {
+                        ApplyStepEffects();
+                    }
+                }
 
                 void ApplyStepEffects()
                 {

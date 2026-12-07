@@ -9,9 +9,9 @@ namespace GARA.Characters.Gambler
         [Min(1)]
         public int amount = 8;
 
-        public override void Apply(in PassiveContext context)
+        public override void Apply(in PassiveContext context, float scale)
         {
-            context.Self.Heal(amount);
+            context.Self.Heal(Scaled(amount, scale));
         }
     }
 }

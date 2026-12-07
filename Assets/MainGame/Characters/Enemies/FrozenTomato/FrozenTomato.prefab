@@ -82,6 +82,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.IdleState
   skeletonRendererRef: {fileID: 3134209029974725100}
   animationName: idle
+  alternateClips: []
   loop: 1
 --- !u!114 &8728835523697270279
 MonoBehaviour:
@@ -97,6 +98,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.HitState
   skeletonRendererRef: {fileID: 3134209029974725100}
   animationName: hit
+  alternateClips: []
   loop: 0
 --- !u!114 &4525627942790522944
 MonoBehaviour:
@@ -112,6 +114,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DeathState
   skeletonRendererRef: {fileID: 3134209029974725100}
   animationName: death
+  alternateClips: []
   loop: 0
 --- !u!114 &4193828577790402808
 MonoBehaviour:
@@ -205,8 +208,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: frozen_tomato
   displayName: Frozen Tomato
-  portrait: {fileID: -5099292496197868168, guid: dabbe5e2e9d5846fc93356f3ca3bc7df, type: 3}
+  portrait: {fileID: 1885388401397962335, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  queuedPortrait: {fileID: -8361201975023157306, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
   faction: 1
+  roles: 
   baseStats:
     maxHp: 40
     maxMp: 0
@@ -220,10 +225,8 @@ MonoBehaviour:
   defaultState: {fileID: 8427294588567716401}
   maxCombatSkillCards: 6
   passives: []
-  palate:
-    canBeFed: 0
-    favoriteFlavors: 0
   hpHeartAnchor: {fileID: 1267899089328944600}
+  statusBarAnchor: {fileID: 0}
 --- !u!114 &1118167080659379036
 MonoBehaviour:
   m_ObjectHideFlags: 0

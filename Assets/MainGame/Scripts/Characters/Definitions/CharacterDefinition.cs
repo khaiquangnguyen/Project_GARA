@@ -20,7 +20,13 @@ namespace GARA.Characters
 
         public Sprite portrait;
 
+        [Tooltip("Optional. Turn-order icon while waiting for its turn; falls back to the portrait.")]
+        public Sprite queuedPortrait;
+
         public FactionTag faction;
+
+        [Tooltip("Role tags shown for this character (e.g. Damage Dealer, Tank).")]
+        public CharacterRole[] roles = Array.Empty<CharacterRole>();
 
         [Header("Stats")]
         public BaseStatValues baseStats;
@@ -45,6 +51,8 @@ namespace GARA.Characters
         // Every card this character can know: the card of each skill-card
         // state under it, in hierarchy order. The full pool, not what's usable
         // in a battle — combat reads the participant's resolved loadout.
+        // A card an earlier one turns into is only its other face, so it's
+        // left out (the earlier card is the one it starts as).
         public IReadOnlyList<SkillCardDefinition> SkillCards
         {
             get
@@ -52,7 +60,7 @@ namespace GARA.Characters
                 var cards = new List<SkillCardDefinition>();
                 foreach (var state in GetComponentsInChildren<CharacterState>(true))
                 {
-                    if (state.SkillCard != null)
+                    if (state.SkillCard != null && !IsOtherFaceOf(state.SkillCard, cards))
                     {
                         cards.Add(state.SkillCard);
                     }
@@ -60,6 +68,19 @@ namespace GARA.Characters
 
                 return cards;
             }
+        }
+
+        private static bool IsOtherFaceOf(SkillCardDefinition card, List<SkillCardDefinition> cards)
+        {
+            foreach (var other in cards)
+            {
+                if (other.turnsInto == card)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         [Header("Passives")]

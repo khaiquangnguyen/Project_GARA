@@ -12,6 +12,7 @@ namespace GARA.Characters
         [SerializeField] private CharacterDefinition form;
         [SerializeField] private FormReplayMode mode;
         [SerializeField] private bool oneTimeUse;
+        [SerializeField] private bool playsByQte;
 
         public SkillCardDefinition SourceCard => sourceCard;
         public CharacterDefinition Form => form;
@@ -19,10 +20,14 @@ namespace GARA.Characters
 
         public override bool IsOneTimeUse => oneTimeUse;
 
+        // Played as a QTE run over the source's steps (the Mimic's copies of
+        // enemy cards).
+        public bool PlaysByQte => playsByQte;
+
         public override bool ImpactOnEveryHit => sourceCard != null && sourceCard.ImpactOnEveryHit;
 
         // Null when form has no state playing sourceCard.
-        public static FormReplaySkillCard Create(SkillCardDefinition sourceCard, CharacterDefinition form, FormReplayMode mode, bool oneTimeUse)
+        public static FormReplaySkillCard Create(SkillCardDefinition sourceCard, CharacterDefinition form, FormReplayMode mode, bool oneTimeUse, bool playsByQte = false)
         {
             if (sourceCard == null || form == null || form.FindSkillCardState(sourceCard) == null)
             {
@@ -36,6 +41,7 @@ namespace GARA.Characters
             card.form = form;
             card.mode = mode;
             card.oneTimeUse = oneTimeUse;
+            card.playsByQte = playsByQte;
 
             card.cardId = $"replay_{sourceCard.cardId}";
             card.displayName = oneTimeUse ? $"Replay: {sourceCard.displayName}" : sourceCard.displayName;
@@ -60,7 +66,9 @@ namespace GARA.Characters
 
         public override ISkillInputSession CreateInputSession(ISkillInputHost host)
         {
-            return sourceCard.CreateInputSession(host);
+            return playsByQte
+                ? host.CreateQteStepsSession(sourceCard.PerfectSteps())
+                : sourceCard.CreateInputSession(host);
         }
     }
 }

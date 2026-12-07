@@ -29,9 +29,37 @@ namespace GARA.Characters
         [SerializeField]
         private bool impactOnEveryHit;
 
+        [Header("Projectile")]
+        [Tooltip("Prefab flown from the attacker to each target on this move's hit in a live card; the hit's effects land when it arrives. Unset = they land at once.")]
+        [SerializeField]
+        private GameObject projectile;
+
+        [Min(0.05f)]
+        [SerializeField]
+        private float projectileSeconds = 0.3f;
+
+        [Tooltip("Peak height of the flight above the straight line; 0 = straight (a bullet).")]
+        [Min(0f)]
+        [SerializeField]
+        private float projectileArc;
+
+        [Tooltip("Flips per second, squashing the sprite like a tossed coin; 0 = none.")]
+        [Min(0f)]
+        [SerializeField]
+        private float projectileFlipsPerSecond;
+
+        [Tooltip("Height above both characters' feet the flight runs at.")]
+        [SerializeField]
+        private float projectileHeight = 1f;
+
         public string AnimationName => animationName;
         public float Range => range;
         public GameObject HitFeedback => hitFeedback;
         public bool ImpactOnEveryHit => impactOnEveryHit;
+        public GameObject Projectile => projectile;
+        public float ProjectileSeconds => projectileSeconds;
+        public float ProjectileArc => projectileArc;
+        public float ProjectileFlipsPerSecond => projectileFlipsPerSecond;
+        public float ProjectileHeight => projectileHeight;
     }
 }

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f6a7849a345b40e2af35c14c446f235, type: 3}
+  m_Name: Noir_Backstab
+  m_EditorClassIdentifier: GARA.Characters.Noir::GARA.Characters.Noir.FollowUpSkillCard
+  cardId: noir_backstab
+  displayName: Backstab
+  description: Aimed at Distract's target. Hits it for 15, doubled if it hasn't targeted Noir since Distract. Then turns back into Distract.
+  icon: {fileID: 0}
+  targetMode: 0
+  multiTargetCount: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  teleportBetweenSteps: 0
+  apCost: 0
+  mpCost: 0
+  parriesToRecord: 1
+  positionMode: 1
+  effects:
+  - {fileID: 11400000, guid: 223c78a665e174e66990fae7b265335a, type: 2}
+  refundOnAbort: 0
+  turnsInto: {fileID: 11400000, guid: f78ace1c3439c46118417ad2b1f2776f, type: 2}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
+  endDelay: 0.3
+  animationSpec: {fileID: 11400000, guid: 913de92ab095c4a76858a54a00368bd6, type: 2}
+  finalePositionMode: 0
+  finaleDelay: 0.5
+  perfectEffects: []
+  needsInvisibility: 0

@@ -26,6 +26,15 @@ namespace GARA.Rhythm
         [SerializeField]
         private Transform approachCircle;
 
+        [Header("Next Note (optional)")]
+        [Tooltip("Note sprite while this is the next note to hit; empty keeps the prefab's.")]
+        [SerializeField]
+        private Sprite nextNoteSprite;
+
+        [Tooltip("Approach circle sprite while this is the next note to hit; empty keeps the prefab's.")]
+        [SerializeField]
+        private Sprite nextApproachCircleSprite;
+
         [Tooltip("Played once when this note is hit (any judgement but Miss). Must end by disabling the note, which returns it to the pool.")]
         [SerializeField]
         private MMF_Player hitFeedback;
@@ -41,6 +50,10 @@ namespace GARA.Rhythm
         private Color _baseColor;
         private Vector3 _driftVelocity;
         private bool _stopAtTarget;
+        private SpriteRenderer _approachCircleRenderer;
+        private Sprite _baseSprite;
+        private Sprite _baseApproachCircleSprite;
+        private bool _isNext;
 
         private void Reset()
         {
@@ -64,6 +77,12 @@ namespace GARA.Rhythm
             _approachCircleBaseScale = approachCircle.localScale;
             _baseScale = transform.localScale;
             _baseColor = spriteRenderer.color;
+            _baseSprite = spriteRenderer.sprite;
+            _approachCircleRenderer = approachCircle.GetComponent<SpriteRenderer>();
+            if (_approachCircleRenderer != null)
+            {
+                _baseApproachCircleSprite = _approachCircleRenderer.sprite;
+            }
 
             if (hitFeedback == null)
             {
@@ -106,6 +125,24 @@ namespace GARA.Rhythm
             spriteRenderer.sprite = sprite;
         }
 
+        /// <summary>Marks this as the next note to hit (or not), swapping to the next-note sprites.</summary>
+        public void SetNext(bool isNext)
+        {
+            if (isNext == _isNext)
+            {
+                return;
+            }
+
+            _isNext = isNext;
+            spriteRenderer.sprite = isNext && nextNoteSprite != null ? nextNoteSprite : _baseSprite;
+            if (_approachCircleRenderer != null)
+            {
+                _approachCircleRenderer.sprite = isNext && nextApproachCircleSprite != null
+                    ? nextApproachCircleSprite
+                    : _baseApproachCircleSprite;
+            }
+        }
+
         /// <summary>Call right after taking this note from the pool (and activating it). Resets everything a previous use's feedbacks may have changed.</summary>
         public void Place(Vector3 spawnPosition, Vector3 targetPosition, Quaternion rotation)
         {
@@ -116,6 +153,8 @@ namespace GARA.Rhythm
             transform.SetPositionAndRotation(spawnPosition, rotation);
             transform.localScale = _baseScale;
             spriteRenderer.color = _baseColor;
+            _isNext = true;
+            SetNext(false);
             approachCircle.localScale = _approachCircleBaseScale;
             approachCircle.gameObject.SetActive(true);
         }
@@ -124,11 +163,12 @@ namespace GARA.Rhythm
         /// 0 = at spawn, 1 = at target. Values beyond 1 are allowed so a note can drift past the target before it's judged a miss.
         /// <paramref name="approachCircleScale"/> multiplies the approach circle's authored scale.
         /// </summary>
-        public void SetProgress(float t, float approachCircleScale)
+        public void SetProgress(float t, float approachCircleScale, bool showApproachCircle)
         {
             transform.position = Vector3.LerpUnclamped(_spawnPosition, _targetPosition, t);
 
             approachCircle.localScale = _approachCircleBaseScale * approachCircleScale;
+            approachCircle.gameObject.SetActive(showApproachCircle);
         }
 
         /// <summary><paramref name="approachVelocity"/> is world units/sec; pass the note's approach velocity so an early hit finishes its travel seamlessly.</summary>

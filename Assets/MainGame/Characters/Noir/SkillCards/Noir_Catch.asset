@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f6a7849a345b40e2af35c14c446f235, type: 3}
+  m_Name: Noir_Catch
+  m_EditorClassIdentifier: GARA.Characters.Noir::GARA.Characters.Noir.CatchSkillCard
+  cardId: noir_catch
+  displayName: Catch
+  description: 'Only while Noir is still invisible: hits the stalked foe for 20, +5 per clue on it, and plants 2 clues. Then turns back into Stalk.'
+  icon: {fileID: 0}
+  targetMode: 0
+  multiTargetCount: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  teleportBetweenSteps: 0
+  apCost: 0
+  mpCost: 0
+  parriesToRecord: 1
+  positionMode: 1
+  effects:
+  - {fileID: 11400000, guid: ae6499745f8854aaf99860c719466ebe, type: 2}
+  - {fileID: 11400000, guid: 49c09326d0a224627bba6de30d69350e, type: 2}
+  refundOnAbort: 0
+  turnsInto: {fileID: 11400000, guid: 2f7a770a20a27414299905e1b93d991d, type: 2}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
+  endDelay: 0.3
+  animationSpec: {fileID: 11400000, guid: 8b826c3efdcaa4f5eac38c09494a796b, type: 2}
+  finalePositionMode: 0
+  finaleDelay: 0.5
+  perfectEffects: []
+  needsInvisibility: 1

@@ -14,5 +14,8 @@ namespace GARA.Characters
 
         // Battle-wide, shared by every participant's query.
         NoirWorld NoirWorld { get; }
+
+        // Every card played this battle, in order.
+        SkillCardHistory CardHistory { get; }
     }
 }

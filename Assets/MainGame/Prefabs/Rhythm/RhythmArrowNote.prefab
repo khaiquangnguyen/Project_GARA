@@ -111,6 +111,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spriteRenderer: {fileID: 100000000000003}
   approachCircle: {fileID: 2366940194202044912}
+  nextNoteSprite: {fileID: 2218130856579479764, guid: c8abfbe9807411d4fb78b0ccbe211234, type: 3}
+  nextApproachCircleSprite: {fileID: -3075475221476630587, guid: c8abfbe9807411d4fb78b0ccbe211234, type: 3}
   hitFeedback: {fileID: 4152788608525643063}
   missFeedback: {fileID: 3389255879586027224}
 --- !u!1 &645982557995361853
@@ -194,7 +196,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 42
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -3075475221476630587, guid: c8abfbe9807411d4fb78b0ccbe211234, type: 3}
+  m_Sprite: {fileID: -391010691462863707, guid: c8abfbe9807411d4fb78b0ccbe211234, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

@@ -62,6 +62,7 @@ namespace GARA.Combat
         private InputAction _useSkill;
         private InputAction _skillLeft;
         private InputAction _skillRight;
+        private InputAction _passiveAction;
 
         private CombatParticipant _actor;
         private AttackExecutor _actorExecutor;
@@ -85,6 +86,7 @@ namespace GARA.Combat
             _useSkill = map.FindAction("UseSkill");
             _skillLeft = map.FindAction("SkillLeft");
             _skillRight = map.FindAction("SkillRight");
+            _passiveAction = map.FindAction("PassiveAction");
             _parry = map.FindAction("Parry");
             _jump = map.FindAction("Jump");
         }
@@ -98,6 +100,7 @@ namespace GARA.Combat
             _useSkill.performed += OnUseSkill;
             _skillLeft.performed += OnSkillLeft;
             _skillRight.performed += OnSkillRight;
+            _passiveAction.performed += OnPassiveAction;
 
             EnableParry();
             EnableJump();
@@ -116,6 +119,7 @@ namespace GARA.Combat
             _useSkill.performed -= OnUseSkill;
             _skillLeft.performed -= OnSkillLeft;
             _skillRight.performed -= OnSkillRight;
+            _passiveAction.performed -= OnPassiveAction;
 
             DisableParry();
             DisableJump();
@@ -165,6 +169,7 @@ namespace GARA.Combat
 
             ClearTargetPicking();
             EndSkillCardOffer();
+            EndSkillCardUpgrade();
             HideTargetDisplays();
             EndPerformance();
             SnapRetreatedBack();
@@ -184,7 +189,8 @@ namespace GARA.Combat
                 RefreshTargetPreview();
             }
 
-            NotifyPassivesOfDefeat(participant);
+            // Defeated fires mid-hit, so the damage source is the killer.
+            NotifyPassivesOfDefeat(participant, CombatParticipant.DamageSource);
 
             RaiseTurnOrderChanged();
         }
@@ -210,13 +216,13 @@ namespace GARA.Combat
         private void RaiseTurnOrderChanged()
         {
             var upcoming = _battle.GetUpcomingQueue(TurnOrderDisplaySlotCount);
-            var portraits = new Sprite[upcoming.Count];
+            var definitions = new CharacterDefinition[upcoming.Count];
             for (var i = 0; i < upcoming.Count; i++)
             {
-                portraits[i] = upcoming[i].definition.portrait;
+                definitions[i] = upcoming[i].definition;
             }
 
-            RefreshTurnOrder(portraits);
+            RefreshTurnOrder(definitions);
         }
 
         // ---- Skill card selection ----
@@ -233,7 +239,8 @@ namespace GARA.Combat
         public IReadOnlyList<SkillCardDefinition> CurrentSkillCards =>
             _actor != null ? _actor.SkillCards : Array.Empty<SkillCardDefinition>();
 
-        // Index into CurrentSkillCards, or -1 when there's nothing to highlight.
+        // Hand slot (see CombatParticipant.HandSlotCount), or -1 when there's
+        // nothing to highlight.
         public int HighlightedSkillCardIndex => _highlightedCardIndex;
 
         public bool HighlightSkillCard(int index)
@@ -242,21 +249,27 @@ namespace GARA.Combat
         }
 
         // Moves the highlight by step (e.g. -1/+1), wrapping around at
-        // either end of the loadout.
+        // either end of the hand.
         public bool MoveSkillCardHighlight(int step)
         {
-            if (!CanAct())
+            return CanAct() && StepCardHighlight(step);
+        }
+
+        // Skips empty hand slots.
+        private bool StepCardHighlight(int step)
+        {
+            const int count = CombatParticipant.HandSlotCount;
+            var index = _highlightedCardIndex;
+            for (var i = 0; i < count; i++)
             {
-                return false;
+                index = ((index + step) % count + count) % count;
+                if (SetCardHighlight(index))
+                {
+                    return true;
+                }
             }
 
-            var count = _actor.SkillCards.Count;
-            if (count == 0)
-            {
-                return false;
-            }
-
-            return SetCardHighlight(((_highlightedCardIndex + step) % count + count) % count);
+            return false;
         }
 
         // Highlights the card too, so a direct use and a highlight-then-use
@@ -406,11 +419,7 @@ namespace GARA.Combat
         private void ResetCardHighlight()
         {
             _highlightedCardIndex = -1;
-            if (_actor.SkillCards.Count > 0)
-            {
-                SetCardHighlight(0);
-            }
-            else
+            if (!StepCardHighlight(1))
             {
                 HighlightSkillCardSlot(-1);
                 HighlightedSkillCardChanged?.Invoke(-1, null);
@@ -426,6 +435,11 @@ namespace GARA.Combat
                 return;
             }
 
+            if (MoveSkillCardUpgradeChoice(-1))
+            {
+                return;
+            }
+
             MoveSkillCardHighlight(-1);
         }
 
@@ -434,6 +448,11 @@ namespace GARA.Combat
             if (IsOfferingSkillCard)
             {
                 MoveSkillCardOfferChoice(1);
+                return;
+            }
+
+            if (MoveSkillCardUpgradeChoice(1))
+            {
                 return;
             }
 
@@ -452,6 +471,11 @@ namespace GARA.Combat
             if (IsOfferingSkillCard)
             {
                 ConfirmSkillCardOffer();
+                return;
+            }
+
+            if (ConfirmSkillCardUpgrade())
+            {
                 return;
             }
 
@@ -486,10 +510,27 @@ namespace GARA.Combat
                 return;
             }
 
+            if (DeferSkillCardUpgrade())
+            {
+                return;
+            }
+
             if (IsPickingSkillCardTargets && !UndoSkillCardTarget())
             {
                 CancelSkillCardTargeting();
             }
+        }
+
+        // R uses the actor's passive action (e.g. the Gambler's slot
+        // machine) — free, and only between cards.
+        private void OnPassiveAction(InputAction.CallbackContext ctx)
+        {
+            UsePassiveAction();
+        }
+
+        public bool UsePassiveAction()
+        {
+            return CanAct() && _actor.TryUsePassiveAction(_battle.QueryFor(_actor));
         }
 
         // Space ends the phase.
@@ -523,7 +564,7 @@ namespace GARA.Combat
                 return false;
             }
 
-            if (_actor.currentAp < card.apCost || _actor.currentMp < card.mpCost)
+            if (!CanAfford(_actor, card))
             {
                 return false;
             }
@@ -567,6 +608,12 @@ namespace GARA.Combat
         // once _phaseActionState is back to Regular.
         private void StartSkillCard(SkillCardDefinition card, IReadOnlyList<ICombatTarget> targets)
         {
+            if (card.targetMode.GetPool() == TargetPool.Friendlies && !card.targetMode.IsAll())
+            {
+                targets = TargetRestrictions.DrawFriendlyTargeting<ICombatTarget>(_actor, targets, LivingWhere(_ => true));
+            }
+
+            _battle.CardHistory.Record(_actor, card, targets);
             _actor.EndInteractionBoundStatuses();
             AnnounceActiveActor(_actor, false);
             AnnounceTargetingForSkillCard(_actor, targets);
@@ -582,6 +629,11 @@ namespace GARA.Combat
             else
             {
                 _actor.LastUsedSkillCard = card;
+                var next = card.TurnsIntoAfter(_actor, targets);
+                if (next != null && _actor.ReplaceSkillCard(card, next))
+                {
+                    RefreshHand();
+                }
             }
 
             _phaseActionState = PhaseActionState.SkillCardInput;
@@ -589,6 +641,9 @@ namespace GARA.Combat
 
             skillCardInputHost.Actor = _actor.definition;
             skillCardInputHost.IsPlayerControlled = _actor.IsPlayerControlled;
+            skillCardInputHost.Passives = _actor.Passives;
+            skillCardInputHost.CardMastery = _actor.CardMastery;
+            skillCardInputHost.PerformingCheck = () => (_performerExecutor != null && _performerExecutor.IsBusy) || _projectilesInFlight > 0;
             _activeSession = card.CreateInputSession(skillCardInputHost);
             if (_activeSession is ILiveSkillInputSession liveSession)
             {
@@ -677,7 +732,7 @@ namespace GARA.Combat
             }
 
             yield return ReturnRetreated();
-            yield return new WaitUntil(() => !_actorExecutor.IsBusy && _finaleDancersPending <= 0);
+            yield return new WaitUntil(() => !_actorExecutor.IsBusy && _finaleDancersPending <= 0 && _projectilesInFlight <= 0);
             _finaleDancersPending = 0;
             RefreshHand();
             _phaseActionState = PhaseActionState.Regular;
@@ -697,7 +752,6 @@ namespace GARA.Combat
             SetSortingOrder(_actor, 1);
             AnnounceActiveActor(_actor, true);
             ToggleTurnAnnouncement(_actor.IsPlayerControlled);
-            RefreshSkillCardSlots(_actor);
             RefreshStatusBarVisibility();
 
             // Timed modifiers (see TimedStatModifierSkillEffect) tick down
@@ -714,6 +768,11 @@ namespace GARA.Combat
             // Statuses tick at the start of the actor's own phase. A still
             // stunned actor skips it, taking only the stun's tick damage.
             _actor.TickStatuses();
+            _actor.Passives.NotifyTurnStarted(_actor);
+
+            // After the passives, which may swap cards in hand (e.g. Catch
+            // back to Stalk).
+            RefreshSkillCardSlots(_actor);
 
             if (_actor.IsStunned)
             {
@@ -723,16 +782,18 @@ namespace GARA.Combat
             }
 
             _offeredSkillCards.Clear();
+            _upgradesDeferredThisTurn = false;
             if (!_actor.IsPlayerControlled)
             {
                 ResolveAiSkillCardOffers();
+                ResolveAiSkillCardUpgrades();
                 _phaseActive = false;
                 StartCoroutine(PerformAiTurn(_actor, _actorExecutor));
                 return;
             }
 
             _phaseActive = true;
-            if (!TryOfferNextSkillCard())
+            if (!TryOfferNextSkillCard() && !TryStartSkillCardUpgrade())
             {
                 ResetCardHighlight();
             }
@@ -762,12 +823,13 @@ namespace GARA.Combat
 
             _phaseActive = false;
             _aiActionInProgress = false;
+            _aiActionCard = null;
             targetSelector.EndSelection();
             AnnounceTargetingClearedForEnemies(_actor);
             AnnounceActiveActor(_actor, false);
             SetSortingOrder(_actor, 0);
 
-            _actor.ConsumeCharmedTurn();
+            _actor.ConsumeTurnEndStatuses();
 
             // An extra turn (e.g. Dancer's Encore) holds the cursor so the
             // same actor starts a fresh phase.
@@ -892,6 +954,13 @@ namespace GARA.Combat
 
             pool = TargetRestrictions.Pickable(actor, pool, mode.GetPool() == TargetPool.Enemies, out var narrowedByTaunt);
             allowRepeats |= narrowedByTaunt;
+
+            var forced = card.GetForcedTarget(actor);
+            if (forced != null && pool.Exists(participant => participant == forced))
+            {
+                return pool.FindAll(participant => participant == forced);
+            }
+
             return pool;
         }
 

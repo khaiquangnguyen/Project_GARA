@@ -27,12 +27,77 @@ namespace GARA.Characters
                 }
 
                 var state = passive.CreateRuntimeState();
+                state.CounterChanged += RaiseCounterChanged;
                 _statesByDefinition[passive] = state;
                 _passives.Add(passive);
             }
         }
 
         public IReadOnlyList<PassiveDefinition> Passives => _passives;
+
+        public event Action CounterChanged;
+
+        public bool LetsPartyParry
+        {
+            get
+            {
+                foreach (var passive in _passives)
+                {
+                    if (passive.LetsPartyParry)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
+        // The first passive's counter, if any passive shows one.
+        public bool TryGetCounter(out int value)
+        {
+            foreach (var passive in _passives)
+            {
+                if (passive.TryGetCounter(_statesByDefinition[passive], out value))
+                {
+                    return true;
+                }
+            }
+
+            value = 0;
+            return false;
+        }
+
+        // Uses the first passive whose action is available right now.
+        public bool TryUseAction(in PassiveContext context)
+        {
+            foreach (var passive in _passives)
+            {
+                var state = _statesByDefinition[passive];
+                if (!passive.CanUseAction(context.Self, state))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    passive.UseAction(in context, state);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogException(ex);
+                }
+
+                return true;
+            }
+
+            return false;
+        }
+
+        private void RaiseCounterChanged()
+        {
+            CounterChanged?.Invoke();
+        }
 
         public PassiveRuntimeState GetState(PassiveDefinition passive)
         {
@@ -42,6 +107,22 @@ namespace GARA.Characters
         public TState GetState<TState>(PassiveDefinition passive) where TState : PassiveRuntimeState
         {
             return GetState(passive) as TState;
+        }
+
+        // The first state of type TState, whichever passive owns it.
+        public bool TryGetState<TState>(out TState state) where TState : PassiveRuntimeState
+        {
+            foreach (var passive in _passives)
+            {
+                if (_statesByDefinition[passive] is TState typed)
+                {
+                    state = typed;
+                    return true;
+                }
+            }
+
+            state = null;
+            return false;
         }
 
         public void NotifySkillCardResolved(in PassiveContext context)
@@ -60,14 +141,14 @@ namespace GARA.Characters
             }
         }
 
-        public void NotifyParticipantDefeated(in PassiveContext context, ICombatTarget defeated)
+        public void NotifyParticipantDefeated(in PassiveContext context, ICombatTarget defeated, ICombatTarget killer)
         {
             foreach (var passive in _passives)
             {
                 var state = _statesByDefinition[passive];
                 try
                 {
-                    passive.OnParticipantDefeated(in context, defeated, state);
+                    passive.OnParticipantDefeated(in context, defeated, killer, state);
                 }
                 catch (Exception ex)
                 {
@@ -156,6 +237,22 @@ namespace GARA.Characters
             }
         }
 
+        public void NotifyHitBlocked(ICombatTarget self, ICombatTarget attacker, StatusEffectInstance shield)
+        {
+            foreach (var passive in _passives)
+            {
+                var state = _statesByDefinition[passive];
+                try
+                {
+                    passive.OnHitBlocked(self, attacker, shield, state);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogException(ex);
+                }
+            }
+        }
+
         public void NotifySkillPerfectlyParried(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card)
         {
             foreach (var passive in _passives)
@@ -210,6 +307,22 @@ namespace GARA.Characters
             }
         }
 
+        public void NotifyTurnStarted(ICombatTarget self)
+        {
+            foreach (var passive in _passives)
+            {
+                var state = _statesByDefinition[passive];
+                try
+                {
+                    passive.OnTurnStarted(self, state);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogException(ex);
+                }
+            }
+        }
+
         public void NotifyBattleStarted(in PassiveContext context)
         {
             foreach (var passive in _passives)
@@ -224,6 +337,81 @@ namespace GARA.Characters
                     Debug.LogException(ex);
                 }
             }
+        }
+
+        public void NotifySkillHitNotParried(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card)
+        {
+            foreach (var passive in _passives)
+            {
+                var state = _statesByDefinition[passive];
+                try
+                {
+                    passive.OnSkillHitNotParried(self, attacker, card, state);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogException(ex);
+                }
+            }
+        }
+
+        // Asks passives in order; the first that forces the replay uses it.
+        public bool ForcesHarmlessReplay(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card)
+        {
+            foreach (var passive in _passives)
+            {
+                try
+                {
+                    if (passive.ForcesHarmlessReplay(self, attacker, card, _statesByDefinition[passive]))
+                    {
+                        return true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogException(ex);
+                }
+            }
+
+            return false;
+        }
+
+        // Sum of every passive's parry window bonus against card, in seconds.
+        public float ParryWindowBonus(ICombatTarget self, SkillCardDefinition card)
+        {
+            var bonus = 0f;
+            foreach (var passive in _passives)
+            {
+                try
+                {
+                    bonus += passive.GetParryWindowBonus(self, card, _statesByDefinition[passive]);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogException(ex);
+                }
+            }
+
+            return bonus;
+        }
+
+        // Product of every passive's damage multiplier against target.
+        public float DamageMultiplierAgainst(ICombatTarget self, ICombatTarget target)
+        {
+            var multiplier = 1f;
+            foreach (var passive in _passives)
+            {
+                try
+                {
+                    multiplier *= passive.GetDamageMultiplierAgainst(self, target, _statesByDefinition[passive]);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogException(ex);
+                }
+            }
+
+            return multiplier;
         }
 
         public bool TryGetRangeRoller(out IValueRangeRoller roller)

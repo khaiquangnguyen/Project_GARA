@@ -579,8 +579,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: exorcist
   displayName: Exorcist
-  portrait: {fileID: -855298285791758126, guid: 7850844cc519947e5b27019ff0aab7e1, type: 3}
+  portrait: {fileID: -7315936834944489181, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  queuedPortrait: {fileID: 7637897194198747750, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
   faction: 0
+  roles: 0600000009000000i
   baseStats:
     maxHp: 100
     maxMp: 50
@@ -595,9 +597,6 @@ MonoBehaviour:
   maxCombatSkillCards: 6
   passives:
   - {fileID: 11400000, guid: 4591f7d211eed4c7ab05e96dd9a9645e, type: 2}
-  palate:
-    canBeFed: 0
-    favoriteFlavors: 0
   hpHeartAnchor: {fileID: 0}
   statusBarAnchor: {fileID: 0}
   specialTiering:

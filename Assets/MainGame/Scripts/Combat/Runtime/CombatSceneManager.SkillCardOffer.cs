@@ -4,8 +4,8 @@ using GARA.Characters;
 
 namespace GARA.Combat
 {
-    // Card offers from the actor's passives (e.g. the Filmmaker's recorded
-    // skills), answered one at a time before a player's turn opens. A/D pick
+    // Card offers from the actor's passives, answered one at a time before
+    // a player's turn opens. A/D pick
     // a choice, Enter confirms, Esc skips. AI actors only ever take a free
     // slot.
     public partial class CombatSceneManager
@@ -70,7 +70,7 @@ namespace GARA.Combat
             _actor.Passives.ResolveSkillCardOffer(_actor, in offer, choice);
             RefreshHand();
 
-            if (!TryOfferNextSkillCard())
+            if (!TryOfferNextSkillCard() && !TryStartSkillCardUpgrade())
             {
                 ResetCardHighlight();
             }

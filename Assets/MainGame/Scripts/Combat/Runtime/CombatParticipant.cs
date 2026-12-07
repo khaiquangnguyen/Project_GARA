@@ -42,6 +42,15 @@ namespace GARA.Combat
         // around each effect it applies.
         public static CombatParticipant DamageSource { get; set; }
 
+        // Set while this character replays a card harmlessly (Reenact): its
+        // hits still meet parries but deal no damage, and apply no statuses.
+        public bool IsReenacting { get; set; }
+
+        // Parry reactions (e.g. a charm per parry) still apply mid-replay.
+        private static bool _reactingToParry;
+
+        private static bool IsHarmless => DamageSource != null && DamageSource.IsReenacting && !_reactingToParry;
+
         public float OutgoingDamageMultiplier
         {
             get
@@ -106,7 +115,14 @@ namespace GARA.Combat
         // the shared asset.
         private PassiveRuntimeSet _passives;
 
-        public PassiveRuntimeSet Passives => _passives ??= new PassiveRuntimeSet(definition != null ? definition.Passives : null);
+        public PassiveRuntimeSet Passives => _passives ??= CreatePassives();
+
+        private PassiveRuntimeSet CreatePassives()
+        {
+            var passives = new PassiveRuntimeSet(definition != null ? definition.Passives : null);
+            passives.CounterChanged += () => PassiveCounterChanged?.Invoke(this);
+            return passives;
+        }
 
         // The skill cards brought into this battle — resolved once at battle
         // start from the definition's pool (see
@@ -115,6 +131,10 @@ namespace GARA.Combat
         private List<SkillCardDefinition> _skillCards = new();
 
         public IReadOnlyList<SkillCardDefinition> SkillCards => _skillCards;
+
+        private SkillCardMastery _battleCardMastery;
+
+        public SkillCardMastery CardMastery => source != null ? source.cardMastery : _battleCardMastery ??= new SkillCardMastery();
 
         // Set as each card starts; one-time cards aren't recorded.
         public SkillCardDefinition LastUsedSkillCard { get; set; }
@@ -129,7 +149,46 @@ namespace GARA.Combat
 
         public bool RemoveSkillCard(SkillCardDefinition card)
         {
+            var index = Array.IndexOf(_extraSkillCards, card);
+            if (card != null && index >= 0)
+            {
+                _extraSkillCards[index] = null;
+                return true;
+            }
+
             return _skillCards.Remove(card);
+        }
+
+        // Hand slots: the loadout's first LoadoutSlotCount cards, then the
+        // extra slots a passive fills (e.g. the Filmmaker's recordings).
+        public const int LoadoutSlotCount = 6;
+        public const int ExtraSlotCount = 2;
+        public const int HandSlotCount = LoadoutSlotCount + ExtraSlotCount;
+
+        private readonly SkillCardDefinition[] _extraSkillCards = new SkillCardDefinition[ExtraSlotCount];
+
+        // ExtraSlotCount entries; null for an empty slot.
+        public IReadOnlyList<SkillCardDefinition> ExtraSkillCards => _extraSkillCards;
+
+        public void SetExtraSkillCard(int slot, SkillCardDefinition card)
+        {
+            if (slot >= 0 && slot < ExtraSlotCount)
+            {
+                _extraSkillCards[slot] = card;
+            }
+        }
+
+        // Swaps card for replacement in the same hand slot.
+        public bool ReplaceSkillCard(SkillCardDefinition card, SkillCardDefinition replacement)
+        {
+            var index = _skillCards.IndexOf(card);
+            if (index < 0 || replacement == null)
+            {
+                return false;
+            }
+
+            _skillCards[index] = replacement;
+            return true;
         }
 
         // Active statuses (e.g. food coma). Mirrors _timedModifiers' shape
@@ -151,6 +210,9 @@ namespace GARA.Combat
 
         // Raised after every change to currentMp, so MP displays can follow.
         public static event Action<CombatParticipant> MpChanged;
+
+        // Raised when a passive's status-bar counter changes (e.g. fans).
+        public static event Action<CombatParticipant> PassiveCounterChanged;
 
         public static CombatParticipant FromManagedCharacter(ManagedCharacter character, CharacterDefinition definition, FactionTag faction)
         {
@@ -208,16 +270,13 @@ namespace GARA.Combat
             };
         }
 
+        // index is a hand slot (see HandSlotCount).
         public bool TryGetSkillCard(int index, out SkillCardDefinition card)
         {
-            if (index >= 0 && index < _skillCards.Count)
-            {
-                card = _skillCards[index];
-                return true;
-            }
-
-            card = null;
-            return false;
+            card = index >= 0 && index < LoadoutSlotCount && index < _skillCards.Count ? _skillCards[index]
+                : index >= LoadoutSlotCount && index < HandSlotCount ? _extraSkillCards[index - LoadoutSlotCount]
+                : null;
+            return card != null;
         }
 
         // Returns a copy of the baseline with every active timed modifier
@@ -297,16 +356,29 @@ namespace GARA.Combat
             if (IsParrying)
             {
                 MMEventManager.TriggerEvent(new ParrySuccessStateEvent(SceneRoot));
-                ParrySucceeded?.Invoke(this);
-                if (source != null && source != this)
+                _reactingToParry = true;
+                try
                 {
-                    Passives.NotifyParried(this, source);
+                    ParrySucceeded?.Invoke(this);
+                    if (source != null && source != this)
+                    {
+                        Passives.NotifyParried(this, source);
+                    }
+                }
+                finally
+                {
+                    _reactingToParry = false;
                 }
 
                 return;
             }
 
             HitNotParried?.Invoke(this);
+
+            if (IsHarmless)
+            {
+                return;
+            }
 
             if (IsJumping)
             {
@@ -320,13 +392,14 @@ namespace GARA.Combat
                 return;
             }
 
-            if (amount > 0 && TryConsumeStack(status => status.blocksNextHit))
+            if (amount > 0 && TryConsumeStack(status => status.blocksNextHit, out var shield))
             {
                 MMEventManager.TriggerEvent(new InvulnerableBlockStateEvent(SceneRoot));
+                Passives.NotifyHitBlocked(this, source != this ? source : null, shield);
                 return;
             }
 
-            if (amount > 0 && TryConsumeStack(status => status.evadesNextHit))
+            if (amount > 0 && TryConsumeStack(status => status.evadesNextHit, out _))
             {
                 MMEventManager.TriggerEvent(new EvadeSuccessStateEvent(SceneRoot));
                 return;
@@ -346,6 +419,11 @@ namespace GARA.Combat
 
         public bool IsTaunting => _statuses.Exists(status => status.taunts && !status.IsExpired);
 
+        public bool Avoids(ICombatTarget target)
+        {
+            return _statuses.Exists(status => status.avoids == target && !status.IsExpired);
+        }
+
         // Drops every status that ends once this character acts, is hurt or
         // gains another status (e.g. invisible).
         public void EndInteractionBoundStatuses()
@@ -363,17 +441,39 @@ namespace GARA.Combat
 
         public int EvasionStacks => _statuses.Count(status => status.evadesNextHit && !status.IsExpired);
 
-        // Uses up one matching stack (e.g. evasion, shield), if any.
-        private bool TryConsumeStack(Predicate<StatusEffectInstance> match)
+        // Uses up one matching stack (e.g. evasion, shield), if any — the one
+        // that would expire soonest, permanent ones last.
+        private bool TryConsumeStack(Predicate<StatusEffectInstance> match, out StatusEffectInstance consumed)
         {
-            var index = _statuses.FindIndex(status => match(status) && !status.IsExpired);
+            var index = -1;
+            for (var i = 0; i < _statuses.Count; i++)
+            {
+                var status = _statuses[i];
+                if (!match(status) || status.IsExpired)
+                {
+                    continue;
+                }
+
+                if (index < 0 || ExpiresSooner(status, _statuses[index]))
+                {
+                    index = i;
+                }
+            }
+
             if (index < 0)
             {
+                consumed = null;
                 return false;
             }
 
+            consumed = _statuses[index];
             RemoveStatusAt(index);
             return true;
+        }
+
+        private static bool ExpiresSooner(StatusEffectInstance status, StatusEffectInstance other)
+        {
+            return !status.permanent && (other.permanent || status.remainingTurns < other.remainingTurns);
         }
 
         // Applies every active status's incoming-damage shaping: multipliers
@@ -387,7 +487,10 @@ namespace GARA.Combat
                 return amount;
             }
 
-            var result = amount * (DamageSource?.OutgoingDamageMultiplier ?? 1f);
+            var source = DamageSource;
+            var result = source != null
+                ? amount * source.OutgoingDamageMultiplier * source.Passives.DamageMultiplierAgainst(source, this)
+                : amount;
             var flatBonus = 0;
             foreach (var status in _statuses)
             {
@@ -430,6 +533,23 @@ namespace GARA.Combat
             if (source != null)
             {
                 source.Passives.NotifyHealed(source, this, restored);
+            }
+        }
+
+        public void Execute()
+        {
+            if (IsHarmless)
+            {
+                return;
+            }
+
+            var source = DamageSource;
+            var dealt = currentHp;
+            ApplyDamageCore(dealt);
+            if (source != null && source != this && dealt > 0)
+            {
+                source.Passives.NotifyHitLanded(source, this, dealt);
+                Passives.NotifyHitTaken(this, source, dealt);
             }
         }
 
@@ -499,6 +619,11 @@ namespace GARA.Combat
 
         public void ApplyStatus(StatusEffectInstance status)
         {
+            if (IsHarmless || IsBlockedFromApplying(status))
+            {
+                return;
+            }
+
             if (!status.endsOnInteraction)
             {
                 EndInteractionBoundStatuses();
@@ -529,6 +654,16 @@ namespace GARA.Combat
             }
         }
 
+        // The hitter can't apply regular statuses (Focus!Focus!), on anyone;
+        // special ones (a charm, Food Coma, ...) still go through.
+        private bool IsBlockedFromApplying(StatusEffectInstance status)
+        {
+            var source = DamageSource;
+            return source != null
+                   && status.kind.IsRegular()
+                   && source._statuses.Exists(active => active.blocksApplyingStatuses && !active.IsExpired);
+        }
+
         public bool HasStatus(StatusEffectKind kind)
         {
             return _statuses.Exists(status => status.kind == kind && !status.IsExpired);
@@ -548,6 +683,29 @@ namespace GARA.Combat
             return taken;
         }
 
+        public IReadOnlyList<StatusEffectInstance> Statuses => _statuses.FindAll(status => !status.IsExpired);
+
+        public bool RemoveStatusStack(StatusEffectKind kind)
+        {
+            var index = _statuses.FindIndex(status => status.kind == kind && !status.IsExpired);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            var status = _statuses[index];
+            if (kind.ExtendsOnReapply() && !status.permanent && status.remainingTurns > 1)
+            {
+                status.remainingTurns--;
+            }
+            else
+            {
+                RemoveStatusAt(index);
+            }
+
+            return true;
+        }
+
         // Raises StatusEndedStateEvent once the last status of its kind goes.
         private void RemoveStatusAt(int index)
         {
@@ -564,9 +722,10 @@ namespace GARA.Combat
         // entries. Skip statuses are ticked separately by ConsumeSkippedTurn,
         // from inside
         // the turn-skip itself, so the count of skipped turns is exactly the
-        // authored duration. Charms likewise tick in ConsumeCharmedTurn.
+        // authored duration. Turn-end statuses tick in ConsumeTurnEndStatuses.
         public void TickStatuses()
         {
+            List<StatusEffectInstance> followUps = null;
             for (var i = _statuses.Count - 1; i >= 0; i--)
             {
                 if (_statuses[i].skipsTurn || _statuses[i].CountsDownAtTurnEnd)
@@ -577,14 +736,28 @@ namespace GARA.Combat
                 _statuses[i].remainingTurns--;
                 if (_statuses[i].IsExpired)
                 {
+                    if (_statuses[i].thenApplies != null)
+                    {
+                        (followUps ??= new List<StatusEffectInstance>()).Add(_statuses[i].thenApplies);
+                    }
+
                     RemoveStatusAt(i);
+                }
+            }
+
+            // Applied after the pass, so they start counting from the next tick.
+            if (followUps != null && !IsDefeated)
+            {
+                foreach (var followUp in followUps)
+                {
+                    ApplyStatus(followUp);
                 }
             }
         }
 
-        // Burns one turn of every charm, at the end of a turn taken charmed,
-        // so a charm lasts exactly its authored number of turns.
-        public void ConsumeCharmedTurn()
+        // Burns one turn of every turn-end status (charms, suspect) as the
+        // owner's turn ends, so each covers exactly its authored turns.
+        public void ConsumeTurnEndStatuses()
         {
             for (var i = _statuses.Count - 1; i >= 0; i--)
             {
@@ -740,20 +913,40 @@ namespace GARA.Combat
             Passives.NotifySkillCardResolved(new PassiveContext(battle, this, card, targets, performance));
         }
 
+        // A passive's free action (e.g. the Gambler's slot machine); its
+        // damage counts as this participant's.
+        public bool TryUsePassiveAction(IBattleQuery battle)
+        {
+            DamageSource = this;
+            try
+            {
+                return Passives.TryUseAction(new PassiveContext(battle, this, null, null, default));
+            }
+            finally
+            {
+                DamageSource = null;
+            }
+        }
+
         FactionTag ICombatTarget.Faction => Allegiance;
         bool ICombatTarget.IsDefeated => IsDefeated;
         StatBlock ICombatTarget.CurrentStats => GetCurrentStats();
         void ICombatTarget.ApplyDamage(int amount) => ApplyDamage(amount);
+        int ICombatTarget.CurrentHp => currentHp;
         void ICombatTarget.Heal(int amount) => Heal(amount);
         PassiveRuntimeSet ICombatTarget.Passives => Passives;
         void ICombatTarget.ApplyStatus(StatusEffectInstance status) => ApplyStatus(status);
         bool ICombatTarget.HasStatus(StatusEffectKind kind) => HasStatus(kind);
         bool ICombatTarget.IsUntargetable => IsUntargetable;
         bool ICombatTarget.IsTaunting => IsTaunting;
+        bool ICombatTarget.Avoids(ICombatTarget target) => Avoids(target);
         CharacterDefinition ICombatTarget.Definition => definition;
         IReadOnlyList<SkillCardDefinition> ICombatTarget.SkillCards => SkillCards;
         SkillCardDefinition ICombatTarget.LastUsedSkillCard => LastUsedSkillCard;
         void ICombatTarget.AddSkillCard(SkillCardDefinition card) => AddSkillCard(card);
         bool ICombatTarget.RemoveSkillCard(SkillCardDefinition card) => RemoveSkillCard(card);
+        IReadOnlyList<SkillCardDefinition> ICombatTarget.ExtraSkillCards => ExtraSkillCards;
+        void ICombatTarget.SetExtraSkillCard(int slot, SkillCardDefinition card) => SetExtraSkillCard(slot, card);
+        bool ICombatTarget.ReplaceSkillCard(SkillCardDefinition card, SkillCardDefinition replacement) => ReplaceSkillCard(card, replacement);
     }
 }

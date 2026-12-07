@@ -14,9 +14,9 @@ namespace GARA.Characters.Gambler
         [Min(1)]
         public int turns = 2;
 
-        public override void Apply(in PassiveContext context)
+        public override void Apply(in PassiveContext context, float scale)
         {
-            context.Self.ApplyStatus(new StatusEffectInstance(StatusEffectKind.Powered, turns, "slot machine") { outgoingDamageMultiplier = 1f + damageIncrease });
+            context.Self.ApplyStatus(new StatusEffectInstance(StatusEffectKind.Powered, turns, "slot machine") { outgoingDamageMultiplier = 1f + damageIncrease * scale });
         }
     }
 }

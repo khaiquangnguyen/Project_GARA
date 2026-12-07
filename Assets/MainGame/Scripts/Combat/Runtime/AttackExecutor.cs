@@ -176,6 +176,20 @@ namespace GARA.Combat
             EnterDefaultState();
         }
 
+        // Cuts the attack swinging now short: back to idle, and the action
+        // finishes at once.
+        public void InterruptAction()
+        {
+            if (!_isBusy || _activeState == null || _activeState != _pendingAttackState)
+            {
+                return;
+            }
+
+            _activeState.Finished -= _activeStateFinishedHandler;
+            EnterDefaultState();
+            OnAttackStateFinished();
+        }
+
         // Plays one of this character's clips at random, outside any state —
         // a placeholder dance until real dance clips exist — then idles.
         // Never death, hit or idle. Busy while it plays.

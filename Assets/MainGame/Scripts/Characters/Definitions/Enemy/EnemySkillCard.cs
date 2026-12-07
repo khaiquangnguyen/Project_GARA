@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GARA.Characters;
 using UnityEngine;
 
@@ -19,6 +20,22 @@ namespace GARA.Characters.Enemy
 
         // Every hit of an enemy's clip lands, multi-hit or not.
         public override bool ImpactOnEveryHit => true;
+
+        // One QTE: a hit plays the whole move with every hit effect.
+        public override QteSteps PerfectSteps()
+        {
+            var effects = new List<ISkillEffect>();
+            foreach (var effect in hitEffects)
+            {
+                if (effect != null)
+                {
+                    effects.Add(effect);
+                }
+            }
+
+            var step = new SkillStep(animationSpec, new SkillPerformance(1f, SkillPerformanceTier.Perfect, false, null), effects, false, 0);
+            return new QteSteps(new SkillStep?[] { step }, null);
+        }
 
         public override ISkillInputSession CreateInputSession(ISkillInputHost host)
         {

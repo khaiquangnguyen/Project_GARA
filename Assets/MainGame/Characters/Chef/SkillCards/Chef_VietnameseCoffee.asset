@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37549959a5edd4375999a81c56d24b7b, type: 3}
+  m_Name: Chef_VietnameseCoffee
+  m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
+  cardId: chef_vietnamese_coffee
+  displayName: Vietnamese Coffee
+  description: "3 input sets, 3 s each. Pick one ally; clear the last set to pour. The ally deals 50% more damage on its next turn, then 50% less on the turn after (the crash)."
+  icon: {fileID: 0}
+  targetMode: 2
+  multiTargetCount: 2
+  apCost: 0
+  mpCost: 0
+  positionMode: 0
+  effects: []
+  refundOnAbort: 0
+  endDelay: 0.5
+  animationSpec: {fileID: 11400000, guid: 3b9b1a31303e4b79a6ea8f12583c5b33, type: 2}
+  finalePositionMode: 0
+  perfectEffects: []
+  steps:
+  - set:
+      inputs:
+      - id: 2
+      - id: 1
+      - id: 2
+      timeLimit: 3
+    move: {fileID: 0}
+    effects: []
+  - set:
+      inputs:
+      - id: 3
+      - id: 4
+      - id: 3
+      timeLimit: 3
+    move: {fileID: 0}
+    effects: []
+  - set:
+      inputs:
+      - id: 1
+      - id: 3
+      - id: 2
+      - id: 4
+      timeLimit: 3
+    move: {fileID: 11400000, guid: 3b9b1a31303e4b79a6ea8f12583c5b33, type: 2}
+    effects:
+    - rid: 609404912810067402
+  totalTimeLimit: 0
+  finaleEffects: []
+  keyStepIndex: -1
+  levels: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 609404912810067402
+      type: {class: VietnameseCoffee, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
+      data:
+        damageIncrease: 0.5
+        crashDamageReduction: 0.5

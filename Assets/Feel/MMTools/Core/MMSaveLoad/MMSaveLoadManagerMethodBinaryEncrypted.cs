@@ -6,6 +6,7 @@ using System.Text;
 using System.Security.Cryptography;
 using System.Runtime.Serialization.Formatters.Binary;
 
+#pragma warning disable SYSLIB0011 // BinaryFormatter is obsolete; kept for Feel save compatibility
 namespace MoreMountains.Tools
 {
 	/// <summary>
@@ -58,3 +59,4 @@ namespace MoreMountains.Tools
 		}
 	}
 }
+#pragma warning restore SYSLIB0011

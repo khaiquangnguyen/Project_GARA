@@ -21,6 +21,8 @@ namespace GARA.Combat
 
         public NoirWorld NoirWorld { get; } = new();
 
+        public SkillCardHistory CardHistory { get; } = new();
+
         public TurnOrderGroup CurrentGroup { get; private set; }
         public TurnOrderGroup NextGroup { get; private set; }
 

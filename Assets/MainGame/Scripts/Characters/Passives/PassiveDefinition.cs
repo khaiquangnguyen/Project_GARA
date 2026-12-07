@@ -20,11 +20,16 @@ namespace GARA.Characters
 
         public abstract PassiveRuntimeState CreateRuntimeState();
 
+        // True lets every member of the owner's party parry, even once the
+        // owner is defeated; without one, nobody in that party can.
+        public virtual bool LetsPartyParry => false;
+
         public abstract void OnSkillCardResolved(in PassiveContext context, PassiveRuntimeState state);
 
         // Any participant on either side (never the owner itself) was just
-        // defeated. context.Card is null.
-        public virtual void OnParticipantDefeated(in PassiveContext context, ICombatTarget defeated, PassiveRuntimeState state)
+        // defeated; killer is whose skill dealt the blow, or null.
+        // context.Card is null.
+        public virtual void OnParticipantDefeated(in PassiveContext context, ICombatTarget defeated, ICombatTarget killer, PassiveRuntimeState state)
         {
         }
 
@@ -55,10 +60,28 @@ namespace GARA.Characters
         {
         }
 
+        // A blocking stack (see StatusEffectInstance.blocksNextHit) of the
+        // owner's was just used up on attacker's hit; attacker may be null.
+        public virtual void OnHitBlocked(ICombatTarget self, ICombatTarget attacker, StatusEffectInstance shield, PassiveRuntimeState state)
+        {
+        }
+
         // The owner parried every hit attacker's card aimed at them.
         public virtual void OnSkillPerfectlyParried(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card, PassiveRuntimeState state)
         {
         }
+
+        // The owner perfectly parried attacker's card; true makes attacker
+        // play it again at once, with no damage or statuses.
+        public virtual bool ForcesHarmlessReplay(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card, PassiveRuntimeState state) => false;
+
+        // A hit of attacker's card reached the owner outside a parry window.
+        public virtual void OnSkillHitNotParried(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card, PassiveRuntimeState state)
+        {
+        }
+
+        // Seconds added to the owner's parry window against card.
+        public virtual float GetParryWindowBonus(ICombatTarget self, SkillCardDefinition card, PassiveRuntimeState state) => 0f;
 
         // Any participant (the owner included) just gained or extended a status.
         public virtual void OnStatusApplied(ICombatTarget self, ICombatTarget target, StatusEffectInstance status, PassiveRuntimeState state)
@@ -77,6 +100,11 @@ namespace GARA.Characters
         {
         }
 
+        // The owner's own turn just started, after its statuses ticked.
+        public virtual void OnTurnStarted(ICombatTarget self, PassiveRuntimeState state)
+        {
+        }
+
         // Once, before the battle's first turn. context.Card is null.
         public virtual void OnBattleStarted(in PassiveContext context, PassiveRuntimeState state)
         {
@@ -84,7 +112,25 @@ namespace GARA.Characters
 
         public virtual IValueRangeRoller GetRangeRoller(PassiveRuntimeState state) => null;
 
+        // A number the owner's status bar shows beside HP/MP (e.g. fans).
+        public virtual bool TryGetCounter(PassiveRuntimeState state, out int value)
+        {
+            value = 0;
+            return false;
+        }
+
+        // A free action the owner can take on its own turn (PassiveAction
+        // key) without using a card. context.Card is null.
+        public virtual bool CanUseAction(ICombatTarget self, PassiveRuntimeState state) => false;
+
+        public virtual void UseAction(in PassiveContext context, PassiveRuntimeState state)
+        {
+        }
+
         // Asked once as the owner's turn ends; true grants them another turn.
         public virtual bool TryConsumeExtraTurn(PassiveRuntimeState state) => false;
+
+        // Scales every hit the owner's skills land on target (1 = unchanged).
+        public virtual float GetDamageMultiplierAgainst(ICombatTarget self, ICombatTarget target, PassiveRuntimeState state) => 1f;
     }
 }

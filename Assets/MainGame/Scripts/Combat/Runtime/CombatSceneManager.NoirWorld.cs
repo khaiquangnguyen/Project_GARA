@@ -62,7 +62,7 @@ namespace GARA.Combat
         }
 
         // Every standing participant's passives hear about each defeat.
-        private void NotifyPassivesOfDefeat(CombatParticipant defeated)
+        private void NotifyPassivesOfDefeat(CombatParticipant defeated, CombatParticipant killer)
         {
             foreach (var participant in _battle.AllParticipants)
             {
@@ -72,7 +72,7 @@ namespace GARA.Combat
                 }
 
                 var context = new PassiveContext(_battle.QueryFor(participant), participant, null, null, default);
-                participant.Passives.NotifyParticipantDefeated(in context, defeated);
+                participant.Passives.NotifyParticipantDefeated(in context, defeated, killer);
             }
         }
     }

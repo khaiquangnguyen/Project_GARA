@@ -206,7 +206,7 @@ namespace GARA.Rhythm
             pooled.SetActive(true);
             var view = pooled.GetComponent<RhythmNoteView>();
             view.Place(spawnPoint.position, targetPoint.position, NoteRotationFor(_boundRunner.Definition.Notes[noteIndex].input));
-            view.SetProgress(0f, spec.ApproachCircleScaleAt(0f));
+            view.SetProgress(0f, spec.ApproachCircleScaleAt(0f), spec.IsApproachCircleShownAt(0f));
             _activeNotes[noteIndex] = view;
             PlayFeedback(noteSpawnedFeedback, spawnPoint.position);
         }
@@ -215,11 +215,18 @@ namespace GARA.Rhythm
         {
             var notes = runner.Definition.Notes;
             var travelDuration = spec.TravelDuration;
+            var nextIndex = int.MaxValue;
+            foreach (var noteIndex in _activeNotes.Keys)
+            {
+                nextIndex = Mathf.Min(nextIndex, noteIndex);
+            }
+
             foreach (var pair in _activeNotes)
             {
                 var hitTime = runner.Definition.LeadIn + notes[pair.Key].time;
                 var t = travelDuration > 0f ? 1f - (hitTime - runner.ElapsedTime) / travelDuration : 1f;
-                pair.Value.SetProgress(t, spec.ApproachCircleScaleAt(t));
+                pair.Value.SetProgress(t, spec.ApproachCircleScaleAt(t), spec.IsApproachCircleShownAt(t));
+                pair.Value.SetNext(pair.Key == nextIndex);
             }
         }
 

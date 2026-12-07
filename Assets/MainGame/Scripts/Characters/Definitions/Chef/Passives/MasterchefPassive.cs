@@ -5,7 +5,8 @@ namespace GARA.Characters.Chef
     // Chef passive: healing or newly buffing allies, and hitting or newly
     // debuffing enemies, fills satiety. A full bar grants a Masterchef stack
     // (a random stat up) and feeds whoever filled it: Well Fed for an ally,
-    // Food Coma for an enemy.
+    // Food Coma for an enemy. Each stack also gives xp; a level-up lets the
+    // Chef level up one special (see ChefSkillCard levels).
     [CreateAssetMenu(menuName = "GARA/Characters/Passives/Masterchef", fileName = "MasterchefPassive")]
     public class MasterchefPassive : PassiveDefinition<MasterchefState>
     {
@@ -38,13 +39,26 @@ namespace GARA.Characters.Chef
             new MasterchefStatGain { stat = StatKind.MaxHp, amount = 10f }
         };
 
+        [Header("Specials xp")]
+        [Min(0)]
+        [SerializeField] private int xpPerStack = 10;
+
+        [Tooltip("Xp from level 1 to 2.")]
+        [Min(1)]
+        [SerializeField] private int xpToLevel2 = 30;
+
+        [Tooltip("Extra xp each later level needs.")]
+        [Min(0)]
+        [SerializeField] private int xpGrowthPerLevel = 10;
+
         [Header("Food Coma (enemy)")]
         [Min(1)]
         [SerializeField] private int foodComaTurns = 2;
 
         [SerializeField] private float foodComaSpeedMultiplier = 0.8f;
 
-        [SerializeField] private float foodComaDamageTakenMultiplier = 1.2f;
+        [Tooltip("Scales the damage the enemy's own skills deal.")]
+        [SerializeField] private float foodComaDamageDealtMultiplier = 0.8f;
 
         [Header("Well Fed (ally)")]
         [Min(1)]
@@ -111,10 +125,17 @@ namespace GARA.Characters.Chef
                 self.ApplyTimedModifier(TimedStatModifier.Permanent(gain.stat, gain.amount, passiveId));
             }
 
+            self.CardMastery.AddXp(xpPerStack, XpToNext);
+
             if (!target.IsDefeated)
             {
                 target.ApplyStatus(IsAlly(self, target) ? CreateWellFed() : CreateFoodComa());
             }
+        }
+
+        private int XpToNext(int level)
+        {
+            return xpToLevel2 + (level - 1) * xpGrowthPerLevel;
         }
 
         private StatusEffectInstance CreateFoodComa()
@@ -122,7 +143,7 @@ namespace GARA.Characters.Chef
             return new StatusEffectInstance(StatusEffectKind.FoodComa, foodComaTurns, passiveId)
             {
                 speedMultiplier = foodComaSpeedMultiplier,
-                incomingDamageMultiplier = foodComaDamageTakenMultiplier
+                outgoingDamageMultiplier = foodComaDamageDealtMultiplier
             };
         }
 

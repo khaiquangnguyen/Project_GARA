@@ -15,6 +15,30 @@ namespace GARA.Combat
         private Transform _combatCharactersParent;
         private readonly Dictionary<CombatParticipant, AttackExecutor> _executors = new();
 
+        // Each player slot's character for the rest of the play session, so
+        // progression (e.g. card levels) carries into the next battle. Keyed
+        // by slot and character.
+        private static readonly Dictionary<string, ManagedCharacter> RunCharacters = new();
+
+        // Domain reload is off, so statics would otherwise outlive play mode.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ClearRunCharacters()
+        {
+            RunCharacters.Clear();
+        }
+
+        private static ManagedCharacter RunCharacterFor(int slot, CharacterDefinition definition)
+        {
+            var key = $"{slot}:{definition.characterId}";
+            if (!RunCharacters.TryGetValue(key, out var character))
+            {
+                character = new ManagedCharacter(Guid.NewGuid().ToString(), definition.characterId);
+                RunCharacters[key] = character;
+            }
+
+            return character;
+        }
+
         // Awake, not Start — callers (e.g. RogueRunManager) generate
         // participants from their own Start, and Unity only guarantees
         // Awake-before-any-Start ordering across scripts, not Start order.
@@ -24,8 +48,8 @@ namespace GARA.Combat
         }
 
         // Hardcoded, minimal roster -> participants path — no save/roster
-        // system feeds this yet, so each player gets a fresh ManagedCharacter
-        // built on the spot from its CharacterDefinition. Players spawn on
+        // system feeds this yet, so each player's ManagedCharacter is kept
+        // in memory for the play session (see RunCharacters). Players spawn on
         // the left, enemies on the right — each instantiated from its own
         // CharacterDefinition's prefab (the definition lives on the prefab
         // root, so definition.gameObject is that prefab), placed feet-first
@@ -41,7 +65,7 @@ namespace GARA.Combat
                     continue;
                 }
 
-                var managedCharacter = new ManagedCharacter(Guid.NewGuid().ToString(), definition.characterId);
+                var managedCharacter = RunCharacterFor(i, definition);
                 var participant = CombatParticipant.FromManagedCharacter(managedCharacter, definition, FactionTag.Player);
                 participant.playerControlled = players[i].IsPlayerControlled;
                 _battle.playerParty.Slots[i].occupant = participant;

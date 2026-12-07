@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 242f82f3eb0c6418aaeb1d33e141a5b1, type: 3}
+  m_Name: ReenactPassive
+  m_EditorClassIdentifier: GARA.Characters.Filmmaker::GARA.Characters.Filmmaker.ReenactPassive
+  passiveId: reenact
+  displayName: Reenact
+  description: 'Once per enemy: when the Filmmaker perfectly parries an attack, that enemy is forced to perform it again, with no damage or status effects. The reenacted attack can still be parried and countered, and counters deal their damage.'
+  icon: {fileID: 0}

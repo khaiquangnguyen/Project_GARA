@@ -27,8 +27,8 @@ MonoBehaviour:
   - token:
       id: 4
     direction: 1
-  approachCircleStartScale: 1
-  approachCircleEndScale: 0.3
+  approachCircleStartScale: 1.3
+  approachCircleEndScale: 0.4
   approachCircleEase:
     MMTweenDefinitionType: 0
     MMTweenCurve: 0
@@ -60,6 +60,7 @@ MonoBehaviour:
     ConditionPropertyName: 
     EnumConditionPropertyName: 
     EnumConditions: 0000000000000000000000000000000000000000000000000000000000000000y
+  approachCircleAppearProgress: 0.55
   targetReadyColor: {r: 1, g: 1, b: 1, a: 1}
   perfectColor: {r: 1, g: 0.9215686, b: 0.015686275, a: 1}
   goodColor: {r: 0, g: 1, b: 0, a: 1}

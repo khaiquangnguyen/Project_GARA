@@ -11,6 +11,7 @@ namespace GARA.SkillCards.InputSets
     {
         private readonly InputSetCollectionPlayer _player;
         private readonly LiveInputSetSkillCard _card;
+        private readonly InputSetStepEffect[] _finaleEffects;
         private readonly SkillPerformanceTiering _tiering;
         private readonly InputSetScoreModel _scoreModel;
 
@@ -22,10 +23,11 @@ namespace GARA.SkillCards.InputSets
 
         public AttackAnimationSpec OpeningMove => _card.OpeningMove;
 
-        public InputSetLiveSkillInputSession(InputSetCollectionPlayer player, LiveInputSetSkillCard card, SkillPerformanceTiering tiering, InputSetScoreModel scoreModel)
+        public InputSetLiveSkillInputSession(InputSetCollectionPlayer player, LiveInputSetSkillCard card, InputSetStepEffect[] finaleEffects, SkillPerformanceTiering tiering, InputSetScoreModel scoreModel)
         {
             _player = player;
             _card = card;
+            _finaleEffects = finaleEffects;
             _tiering = tiering;
             _scoreModel = scoreModel;
         }
@@ -93,7 +95,7 @@ namespace GARA.SkillCards.InputSets
             }
 
             var performance = _card.BuildPerformance(report, _tiering, _scoreModel);
-            var triggered = report.WasAborted ? null : Triggered(_card.finaleEffects, report);
+            var triggered = report.WasAborted ? null : Triggered(_finaleEffects, report);
             UnityEngine.Debug.Log($"[{nameof(InputSetLiveSkillInputSession)}] {_card.name}: {report.ClearedSets}/{report.TotalSets} cleared " +
                                   $"({report.FirstTryClears} first try) — {(triggered != null ? "finale" : "no finale")}");
             if (triggered != null)

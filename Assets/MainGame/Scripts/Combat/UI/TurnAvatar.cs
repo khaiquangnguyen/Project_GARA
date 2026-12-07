@@ -2,19 +2,18 @@ using UnityEngine;
 
 namespace GARA.Combat
 {
-    // One turn-order slot's own visual. Owns exactly how a portrait is shown
-    // and how "this is the current turn" vs. "passed/upcoming" is represented —
-    // today that's just alpha (50%/100%) on a SpriteRenderer, but every effect
-    // lives behind this component's API so it can be swapped out (a pulse, an
-    // outline, a scale-up, ...) without CombatSceneManager or anything else
-    // that drives the turn order needing to change.
+    // One turn-order slot's own visual. Owns how "this is the current turn"
+    // vs. "queued" is shown — today the portrait for the current turn and the
+    // queued portrait otherwise — so CombatSceneManager never needs to change
+    // when the effect does.
     [RequireComponent(typeof(SpriteRenderer))]
     public class TurnAvatar : MonoBehaviour
     {
-        private const float InactiveAlpha = 0.5f;
-        private const float CurrentTurnAlpha = 1f;
-
         [SerializeField] private SpriteRenderer spriteRenderer;
+
+        private Sprite _currentPortrait;
+        private Sprite _queuedPortrait;
+        private bool _isCurrent;
 
         private void Reset()
         {
@@ -29,22 +28,25 @@ namespace GARA.Combat
             }
         }
 
-        public void SetPortrait(Sprite portrait)
+        // A null queued portrait falls back to the current one.
+        public void SetPortraits(Sprite current, Sprite queued)
         {
-            spriteRenderer.enabled = portrait != null;
-            spriteRenderer.sprite = portrait;
+            _currentPortrait = current;
+            _queuedPortrait = queued != null ? queued : current;
+            Apply();
         }
 
         public void SetCurrent(bool isCurrent)
         {
-            SetAlpha(isCurrent ? CurrentTurnAlpha : InactiveAlpha);
+            _isCurrent = isCurrent;
+            Apply();
         }
 
-        private void SetAlpha(float alpha)
+        private void Apply()
         {
-            var color = spriteRenderer.color;
-            color.a = alpha;
-            spriteRenderer.color = color;
+            var sprite = _isCurrent ? _currentPortrait : _queuedPortrait;
+            spriteRenderer.enabled = sprite != null;
+            spriteRenderer.sprite = sprite;
         }
     }
 }

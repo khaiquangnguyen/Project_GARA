@@ -15,11 +15,11 @@ namespace GARA.Characters.Gambler
         [Min(1)]
         public int multiTargetCount = 1;
 
-        public override void Apply(in PassiveContext context)
+        public override void Apply(in PassiveContext context, float scale)
         {
             foreach (var target in PassiveEffectRunner.ResolveTargets(context.Battle, context.Self, targetMode, multiTargetCount))
             {
-                target.ApplyDamage(damage);
+                target.ApplyDamage(Scaled(damage, scale));
             }
         }
     }

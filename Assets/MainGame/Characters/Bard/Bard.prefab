@@ -577,8 +577,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: bard
   displayName: Bard
-  portrait: {fileID: -855298285791758126, guid: 7850844cc519947e5b27019ff0aab7e1, type: 3}
+  portrait: {fileID: -7315936834944489181, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  queuedPortrait: {fileID: 7637897194198747750, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
   faction: 0
+  roles: 060000000a000000i
   baseStats:
     maxHp: 100
     maxMp: 50
@@ -593,9 +595,6 @@ MonoBehaviour:
   maxCombatSkillCards: 6
   passives:
   - {fileID: 11400000, guid: 749f4d289bd3d46788c48d1636cfddc5, type: 2}
-  palate:
-    canBeFed: 0
-    favoriteFlavors: 0
   hpHeartAnchor: {fileID: 0}
   statusBarAnchor: {fileID: 0}
   specialTiering:

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using GARA.Characters;
 using GARA.InputSets;
 using GARA.SkillCards.InputSets;
@@ -14,7 +16,40 @@ namespace GARA.Characters.Chef
         [SerializeField]
         private int keyStepIndex = -1;
 
+        [Header("Levels")]
+        [Tooltip("Element 0 is level 2, and so on. The Chef picks one special to level up each time Masterchef levels up.")]
+        [SerializeField]
+        private ChefSpecialLevel[] levels = Array.Empty<ChefSpecialLevel>();
+
         public int KeyStepIndex => keyStepIndex;
+
+        public override int MaxLevel => levels.Length + 1;
+
+        public override string LevelDescription(int level)
+        {
+            var index = level - 2;
+            return index >= 0 && index < levels.Length ? levels[index].description : string.Empty;
+        }
+
+        protected override InputSetStepEffect[] FinaleEffectsFor(ISkillInputHost host)
+        {
+            var level = host.CardMastery?.LevelOf(this) ?? 1;
+            if (level <= 1 || levels.Length == 0)
+            {
+                return finaleEffects;
+            }
+
+            var effects = new List<InputSetStepEffect>(finaleEffects);
+            for (var i = 0; i < level - 1 && i < levels.Length; i++)
+            {
+                if (levels[i]?.finaleEffects != null)
+                {
+                    effects.AddRange(levels[i].finaleEffects);
+                }
+            }
+
+            return effects.ToArray();
+        }
 
         protected override SkillPerformanceTiering TieringFor(CharacterDefinition actor)
         {

@@ -41,7 +41,21 @@ namespace GARA.Characters
         // random out of its living pool — friendlies being Allies plus self,
         // everyone being enemies plus friendlies (see
         // SpecialTargetModeExtensions.PickRandomTargets).
+        // A friendly pick may then land on a disguised character (see
+        // TargetRestrictions.DrawFriendlyTargeting).
         public static IReadOnlyList<ICombatTarget> ResolveTargets(IBattleQuery battle, ICombatTarget self, SpecialTargetMode mode, int multiTargetCount = 1)
+        {
+            var targets = PickTargets(battle, self, mode, multiTargetCount);
+            if (mode.GetPool() != TargetPool.Friendlies || mode.IsAll())
+            {
+                return targets;
+            }
+
+            var everyone = battle.Allies.Concat(battle.Enemies).Append(self);
+            return TargetRestrictions.DrawFriendlyTargeting(self, targets, everyone);
+        }
+
+        private static IReadOnlyList<ICombatTarget> PickTargets(IBattleQuery battle, ICombatTarget self, SpecialTargetMode mode, int multiTargetCount)
         {
             switch (mode)
             {

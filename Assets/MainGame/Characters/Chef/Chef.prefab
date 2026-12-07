@@ -104,8 +104,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e075b9a3e08e2f74fbd651c858ab16ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: spine-unity::Spine.Unity.SkeletonRenderer
-  skeletonDataAsset: {fileID: 11400000, guid: 56e53593a549a482ea10d743e6fef56d, type: 2}
-  initialSkinName: 
+  skeletonDataAsset: {fileID: 11400000, guid: e7590cbd295684704928723122f62a65, type: 2}
+  initialSkinName: default
   initialFlipX: 0
   initialFlipY: 0
   meshSettings:
@@ -147,7 +147,7 @@ MonoBehaviour:
   updateTiming: 1
   threadedAnimation: 2
   animationName: 
-  loop: 0
+  loop: 1
   timeScale: 1
   unscaledTime: 0
 --- !u!1 &5119860378491290426
@@ -164,10 +164,10 @@ GameObject:
   - component: {fileID: 1165024444568223716}
   - component: {fileID: 3975124284949450235}
   - component: {fileID: 1864920420015462010}
-  - component: {fileID: 2736365162217774028}
-  - component: {fileID: 7562444452883853131}
-  - component: {fileID: 7385699171498901947}
-  - component: {fileID: 2201641242375536678}
+  - component: {fileID: 4984351150067257085}
+  - component: {fileID: 432558624749896671}
+  - component: {fileID: 4474558037944702758}
+  - component: {fileID: 3526632188604940939}
   m_Layer: 0
   m_Name: States
   m_TagString: Untagged
@@ -235,7 +235,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DeathState
   skeletonRendererRef: {fileID: 4193280515711190986}
-  animationName: death
+  animationName: hit
   alternateClips: []
   loop: 0
 --- !u!114 &3975124284949450235
@@ -251,7 +251,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ParryState
   skeletonRendererRef: {fileID: 4193280515711190986}
-  animationName: parry-1
+  animationName: parry
   alternateClips: []
   loop: 0
 --- !u!114 &1864920420015462010
@@ -270,7 +270,7 @@ MonoBehaviour:
   animationName: idle
   alternateClips: []
   loop: 1
---- !u!114 &2736365162217774028
+--- !u!114 &4984351150067257085
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -279,11 +279,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 5119860378491290426}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d67745ec0e0d94c07afdda1cc1ab1188, type: 3}
+  m_Script: {fileID: 11500000, guid: 170d6a64b93d45eebd70749d94093278, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DancerFabulousState
-  skillCard: {fileID: 11400000, guid: 29633c1ad05c34eea9233972a660d84c, type: 2}
---- !u!114 &7562444452883853131
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefChineseSpicyHotpotState
+  skillCard: {fileID: 11400000, guid: eba3ac07713548c5870d60248962e367, type: 2}
+--- !u!114 &432558624749896671
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -292,11 +292,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 5119860378491290426}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa6330249b8cb4501995b6d13d589aed, type: 3}
+  m_Script: {fileID: 11500000, guid: 11339048deac4dfea6e32f2e79aa5391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DancerServeState
-  skillCard: {fileID: 11400000, guid: abce34e5495db4700bb6f4f206c3186a, type: 2}
---- !u!114 &7385699171498901947
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefVietnameseCoffeeState
+  skillCard: {fileID: 11400000, guid: 143e7004206a47c088594f2e7ebc8c00, type: 2}
+--- !u!114 &4474558037944702758
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -305,11 +305,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 5119860378491290426}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a7c4afce1aec140c98db353e8996a8dc, type: 3}
+  m_Script: {fileID: 11500000, guid: 057e2aa83ab24a248c8634d9e3bd8093, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DancerShadowDanceState
-  skillCard: {fileID: 11400000, guid: ccac2953c3c7f493d96628b38dbf5415, type: 2}
---- !u!114 &2201641242375536678
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefPhoState
+  skillCard: {fileID: 11400000, guid: 477dd88767784218b39fc0e914bfec4c, type: 2}
+--- !u!114 &3526632188604940939
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -318,10 +318,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 5119860378491290426}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7ff2c63802e854ebdb99b266bda065b0, type: 3}
+  m_Script: {fileID: 11500000, guid: c94200d1fe684b38b9a320262d93eee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DancerSpotlightState
-  skillCard: {fileID: 11400000, guid: 93db455d895f14f8bbfc3b53b388501a, type: 2}
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefStickyRiceState
+  skillCard: {fileID: 11400000, guid: adccde22dd0541709e78c1ae29011cde, type: 2}
 --- !u!1 &8939747361134131134
 GameObject:
   m_ObjectHideFlags: 0
@@ -549,8 +549,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: chef
   displayName: Chef
-  portrait: {fileID: -855298285791758126, guid: 7850844cc519947e5b27019ff0aab7e1, type: 3}
+  portrait: {fileID: -7315936834944489181, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  queuedPortrait: {fileID: 7637897194198747750, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
   faction: 0
+  roles: 06000000070000000800000009000000i
   baseStats:
     maxHp: 100
     maxMp: 50
@@ -565,10 +567,8 @@ MonoBehaviour:
   maxCombatSkillCards: 6
   passives:
   - {fileID: 11400000, guid: b9394474aa7a41989b03790f2c5b3a80, type: 2}
-  palate:
-    canBeFed: 0
-    favoriteFlavors: 0
   hpHeartAnchor: {fileID: 0}
+  statusBarAnchor: {fileID: 0}
   specialTiering:
     okThreshold: 0.35
     goodThreshold: 0.65

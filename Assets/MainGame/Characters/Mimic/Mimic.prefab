@@ -50,6 +50,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.IdleState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: idle
+  alternateClips: []
   loop: 1
 --- !u!114 &4343542595800764247
 MonoBehaviour:
@@ -65,6 +66,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.HitState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: hit
+  alternateClips: []
   loop: 0
 --- !u!114 &8135769160124919445
 MonoBehaviour:
@@ -80,6 +82,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DeathState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: death
+  alternateClips: []
   loop: 0
 --- !u!114 &8115682968760053704
 MonoBehaviour:
@@ -95,6 +98,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ParryState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: parry-1
+  alternateClips: []
   loop: 0
 --- !u!114 &701774666510319452
 MonoBehaviour:
@@ -110,6 +114,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.JumpState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: idle
+  alternateClips: []
   loop: 1
 --- !u!1 &7753796104726555178
 GameObject:
@@ -488,8 +493,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: mimic
   displayName: Mimic
-  portrait: {fileID: -855298285791758126, guid: 7850844cc519947e5b27019ff0aab7e1, type: 3}
+  portrait: {fileID: -7315936834944489181, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  queuedPortrait: {fileID: 7637897194198747750, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
   faction: 0
+  roles: 0a000000i
   baseStats:
     maxHp: 100
     maxMp: 50
@@ -504,7 +511,5 @@ MonoBehaviour:
   maxCombatSkillCards: 6
   passives:
   - {fileID: 11400000, guid: 62b4b1c77afcb48f797ec9b8c847f258, type: 2}
-  palate:
-    canBeFed: 0
-    favoriteFlavors: 0
   hpHeartAnchor: {fileID: 0}
+  statusBarAnchor: {fileID: 0}

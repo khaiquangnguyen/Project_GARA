@@ -19,8 +19,12 @@ namespace GARA.Characters
         WellFed,
         Taunting,
         Invisible,
-        MethodActing,
-        RangeActing
+        FriendlyForm,
+        FoeForm,
+        ActingAgain,
+        CallingCut,
+        ShowingByExample,
+        Unfocused
     }
 
     // One active status inflicted on a participant. Deliberately data-only and
@@ -59,6 +63,10 @@ namespace GARA.Characters
         // taken charmed, not at turn start.
         public FactionTag? charmedTo;
 
+        // Applied to the owner when this runs out on its own (a turn-start
+        // tick), not when it's removed early (cleansed, swapped, ...).
+        public StatusEffectInstance thenApplies;
+
         // Opponents' cards can't pick this character; hit-all cards still land.
         public bool untargetable;
 
@@ -68,6 +76,38 @@ namespace GARA.Characters
 
         // Opponents' target-picking cards must pick this character.
         public bool taunts;
+
+        // This character's target-picking cards skip it while any other
+        // pick is left.
+        public ICombatTarget avoids;
+
+        // Counts down at the end of each of the owner's turns, so it covers
+        // exactly that many of them.
+        public bool ticksAtTurnEnd;
+
+        // While it lasts, each opponent's hit past this many (counted per
+        // opponent) is interrupted along with the rest of its attack; 0 = off.
+        public int cutsAfterHits;
+
+        // The owner's next perfect parry of an AI card plays that card back
+        // at its user, in the user's form; used up then.
+        public bool countersPerfectParry;
+
+        // The owner can't apply statuses while it lasts (see
+        // CombatParticipant.ApplyStatus).
+        public bool blocksApplyingStatuses;
+
+        // On its next turn the owner replays forcedCard on forcedTarget,
+        // whoever else taunts.
+        public SkillCardDefinition forcedCard;
+        public ICombatTarget forcedTarget;
+
+        // While it lasts, a target-picking card played by someone the owner
+        // poses as a friendly of may pick the owner instead (0-1 chance).
+        public float drawsFriendlyTargetingChance;
+
+        // Poses as one of its opponents rather than one of its own side.
+        public bool posesAsOpponent;
 
         public string sourceId;
 
@@ -97,13 +137,63 @@ namespace GARA.Characters
             return invisible;
         }
 
+        // The Mimic's disguise: lasts until it's replaced on its next card.
+        public static StatusEffectInstance Form(bool asOpponent, float redirectChance, string sourceId)
+        {
+            var form = Permanent(asOpponent ? StatusEffectKind.FoeForm : StatusEffectKind.FriendlyForm, sourceId);
+            form.posesAsOpponent = asOpponent;
+            form.drawsFriendlyTargetingChance = redirectChance;
+            return form;
+        }
+
         public static StatusEffectInstance Taunt(int turns, string sourceId)
         {
             return new StatusEffectInstance(StatusEffectKind.Taunting, turns, sourceId) { taunts = true };
         }
 
+        // Shown as Suspect: deals less damage and steers clear of the detective.
+        public static StatusEffectInstance Suspect(ICombatTarget detective, int turns, float damageMultiplier, string sourceId)
+        {
+            return new StatusEffectInstance(StatusEffectKind.Noirified, turns, sourceId)
+            {
+                avoids = detective,
+                outgoingDamageMultiplier = damageMultiplier,
+                ticksAtTurnEnd = true
+            };
+        }
+
+        public static StatusEffectInstance Cut(int hits, int turns, string sourceId)
+        {
+            return new StatusEffectInstance(StatusEffectKind.CallingCut, turns, sourceId) { cutsAfterHits = hits };
+        }
+
+        public static StatusEffectInstance ShowByExample(int turns, string sourceId)
+        {
+            return new StatusEffectInstance(StatusEffectKind.ShowingByExample, turns, sourceId) { countersPerfectParry = true };
+        }
+
+        // Covers the owner's next turn.
+        public static StatusEffectInstance FocusFocus(int turns, string sourceId)
+        {
+            return new StatusEffectInstance(StatusEffectKind.Unfocused, turns, sourceId)
+            {
+                blocksApplyingStatuses = true,
+                ticksAtTurnEnd = true
+            };
+        }
+
+        public static StatusEffectInstance ActAgain(SkillCardDefinition card, ICombatTarget target, string sourceId)
+        {
+            return new StatusEffectInstance(StatusEffectKind.ActingAgain, 1, sourceId)
+            {
+                forcedCard = card,
+                forcedTarget = target,
+                ticksAtTurnEnd = true
+            };
+        }
+
         // Ticks at the end of the owner's turn rather than the start.
-        public bool CountsDownAtTurnEnd => charmedTo.HasValue;
+        public bool CountsDownAtTurnEnd => ticksAtTurnEnd || charmedTo.HasValue;
 
         public bool IsExpired => !permanent && remainingTurns <= 0;
 

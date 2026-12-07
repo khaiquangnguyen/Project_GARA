@@ -17,6 +17,14 @@ GameObject:
   - component: {fileID: 8052791766307730135}
   - component: {fileID: 7260342944103652623}
   - component: {fileID: 4030949229635265044}
+  - component: {fileID: 5925170033527999531}
+  - component: {fileID: 1254819031313805465}
+  - component: {fileID: 7242270781323565578}
+  - component: {fileID: 2884681275373809046}
+  - component: {fileID: 4938307516129863796}
+  - component: {fileID: 2838640648722729273}
+  - component: {fileID: 1974194302534288900}
+  - component: {fileID: 7319204485120934417}
   m_Layer: 0
   m_Name: States
   m_TagString: Untagged
@@ -53,6 +61,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.IdleState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: idle
+  alternateClips: []
   loop: 1
 --- !u!114 &4343542595800764247
 MonoBehaviour:
@@ -68,6 +77,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.HitState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: hit
+  alternateClips: []
   loop: 0
 --- !u!114 &8135769160124919445
 MonoBehaviour:
@@ -83,6 +93,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DeathState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: death
+  alternateClips: []
   loop: 0
 --- !u!114 &8115682968760053704
 MonoBehaviour:
@@ -98,6 +109,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ParryState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: parry-1
+  alternateClips: []
   loop: 0
 --- !u!114 &701774666510319452
 MonoBehaviour:
@@ -113,6 +125,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.JumpState
   skeletonRendererRef: {fileID: 2092571582275687145}
   animationName: idle
+  alternateClips: []
   loop: 1
 --- !u!114 &8052791766307730135
 MonoBehaviour:
@@ -138,7 +151,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3e7575c384d2747239897c7f34f7b499, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirStakeoutState
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirDistractState
   skillCard: {fileID: 11400000, guid: f78ace1c3439c46118417ad2b1f2776f, type: 2}
 --- !u!114 &4030949229635265044
 MonoBehaviour:
@@ -151,8 +164,112 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ae62ceb0548fb427fbbd5ad2bf0b7a20, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirTailState
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirBadCopState
   skillCard: {fileID: 11400000, guid: 91a8028c0480a49b4a8b8f9309d5c080, type: 2}
+--- !u!114 &5925170033527999531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96b1f71d6e48424dbef25c8010611599, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirBetterSafeThanSorryState
+  skillCard: {fileID: 11400000, guid: c6aaacc2586ac48e7ba6589a53a3b5cb, type: 2}
+--- !u!114 &1254819031313805465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 461d0aee232a477f837b4480a26e6f03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirGoodCopState
+  skillCard: {fileID: 11400000, guid: ce85697083f474849a22c75ecf577a24, type: 2}
+--- !u!114 &7242270781323565578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b68de3be01d46ccb4a2a2ab75eb7cc8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirYouAreInnocentState
+  skillCard: {fileID: 11400000, guid: b63b1313d88fc4f1594555e52b3cf1a3, type: 2}
+--- !u!114 &2884681275373809046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec202a11f0878474cb4b776dbbbf027a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirStalkState
+  skillCard: {fileID: 11400000, guid: 2f7a770a20a27414299905e1b93d991d, type: 2}
+--- !u!114 &4938307516129863796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d49868e9593674f609986bdb95422794, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirCatchState
+  skillCard: {fileID: 11400000, guid: 621911c2c505644db947957ab3591122, type: 2}
+--- !u!114 &2838640648722729273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee67e597c1abd4ad28b3541f67ab5811, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirCaseClosedState
+  skillCard: {fileID: 11400000, guid: 9e95e1ba85558448cba0175cdd585f4d, type: 2}
+--- !u!114 &1974194302534288900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5bedf8f8824344ff82294cedcfecea1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirBackstabState
+  skillCard: {fileID: 11400000, guid: aa529b16f9574488685627c2c90b3451, type: 2}
+--- !u!114 &7319204485120934417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525333047013397211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d79bb130f3084c65963e58000c0c53b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.NoirDecoyState
+  skillCard: {fileID: 11400000, guid: 1e61833c0655405fbf0c54e32e10a3f7, type: 2}
 --- !u!1 &7753796104726555178
 GameObject:
   m_ObjectHideFlags: 0
@@ -530,8 +647,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: noir
   displayName: Noir
-  portrait: {fileID: -855298285791758126, guid: 7850844cc519947e5b27019ff0aab7e1, type: 3}
+  portrait: {fileID: -7315936834944489181, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  queuedPortrait: {fileID: 7637897194198747750, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
   faction: 0
+  roles: 0000000001000000i
   baseStats:
     maxHp: 100
     maxMp: 50
@@ -546,7 +665,5 @@ MonoBehaviour:
   maxCombatSkillCards: 6
   passives:
   - {fileID: 11400000, guid: 527c83b9e24d74c79b5849e187532d11, type: 2}
-  palate:
-    canBeFed: 0
-    favoriteFlavors: 0
   hpHeartAnchor: {fileID: 0}
+  statusBarAnchor: {fileID: 0}

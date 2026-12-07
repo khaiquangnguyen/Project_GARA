@@ -135,7 +135,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b8b3712330b644f1ab54bddbdb76d561, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DancerTwinStrikeState
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DancerTwoStepsDancingState
   skillCard: {fileID: 11400000, guid: 1aedb8188f3b241c1b1284e91a9b8539, type: 2}
 --- !u!114 &2762323635188462187
 MonoBehaviour:
@@ -431,8 +431,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: dancer
   displayName: Dancer
-  portrait: {fileID: -855298285791758126, guid: 7850844cc519947e5b27019ff0aab7e1, type: 3}
+  portrait: {fileID: -7315936834944489181, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  queuedPortrait: {fileID: 7637897194198747750, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
   faction: 0
+  roles: 00000000i
   baseStats:
     maxHp: 100
     maxMp: 50
@@ -447,10 +449,8 @@ MonoBehaviour:
   maxCombatSkillCards: 6
   passives:
   - {fileID: 11400000, guid: 715b78b53f9a14bc8b74e63919b4da0e, type: 2}
-  palate:
-    canBeFed: 0
-    favoriteFlavors: 0
   hpHeartAnchor: {fileID: 0}
+  statusBarAnchor: {fileID: 0}
   specialTiering:
     okThreshold: 0.35
     goodThreshold: 0.65

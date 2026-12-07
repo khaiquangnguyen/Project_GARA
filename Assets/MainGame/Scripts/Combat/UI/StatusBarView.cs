@@ -48,6 +48,9 @@ namespace GARA.Combat
         [SerializeField] private Gauge hp = new();
         [SerializeField] private Gauge mp = new();
 
+        [Tooltip("A passive's number (e.g. the Mermaid's fans); hidden when none.")]
+        [SerializeField] private TMP_Text counter;
+
         [Tooltip("On, the fills empty from the number end toward the icons.")]
         [SerializeField] private bool drainTowardIcons = true;
 
@@ -65,6 +68,20 @@ namespace GARA.Combat
         public void SetMp(int current, int max)
         {
             mp.Set(current, max, drainTowardIcons);
+        }
+
+        public void SetCounter(int? value)
+        {
+            if (counter == null)
+            {
+                return;
+            }
+
+            counter.gameObject.SetActive(value.HasValue);
+            if (value.HasValue)
+            {
+                counter.SetText("{0}", value.Value);
+            }
         }
     }
 }

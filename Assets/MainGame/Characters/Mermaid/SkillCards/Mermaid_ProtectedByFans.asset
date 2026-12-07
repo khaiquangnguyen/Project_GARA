@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Mermaid_ProtectedByFans
   m_EditorClassIdentifier: GARA.Characters.Mermaid::GARA.Characters.Mermaid.MermaidSkillCard
   cardId: mermaid_protected_by_fans
-  displayName: Protected by Fans
-  description: No damage. Hit every note to gain 4 shields - each blocks one hit.
+  displayName: Surrounded by Fans
+  description: No damage. Hit every note to gain 4 shields - each blocks one hit - and every fan also blocks one hit until her next turn (a block spends that fan).
   icon: {fileID: 0}
   targetMode: 12
   multiTargetCount: 2
@@ -54,6 +54,7 @@ MonoBehaviour:
     effects: []
   finaleEffects:
   - rid: 609404922736672807
+  - rid: 609404922736672808
   references:
     version: 2
     RefIds:
@@ -62,3 +63,7 @@ MonoBehaviour:
       data:
         gate: 2
         stacks: 4
+    - rid: 609404922736672808
+      type: {class: FansShieldSelf, ns: GARA.Characters.Mermaid, asm: GARA.Characters.Mermaid}
+      data:
+        gate: 2

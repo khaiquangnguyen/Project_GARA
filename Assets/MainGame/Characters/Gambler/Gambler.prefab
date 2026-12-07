@@ -18,7 +18,6 @@ GameObject:
   - component: {fileID: 132441261096690328}
   - component: {fileID: 8609759192445773032}
   - component: {fileID: 7719384412093517765}
-  - component: {fileID: 5695780498843054112}
   - component: {fileID: 369497775675598092}
   m_Layer: 0
   m_Name: States
@@ -172,21 +171,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b097f06f5b345e69ea875106fe1db90, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.GamblerRouletteMagDumpState
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.GamblerRouletteRevolverState
   skillCard: {fileID: 11400000, guid: 21fb7f61e11f45b7b86601eccab4c7fd, type: 2}
---- !u!114 &5695780498843054112
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1424849482280128526}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0c4681e4be8c94ffc8c501ad3a463393, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.GamblerCritRouletteState
-  skillCard: {fileID: 11400000, guid: 2a6697678a92c4996b75027c0ad4fc4a, type: 2}
 --- !u!114 &369497775675598092
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -198,7 +184,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 77f3a5b9f066c42449266e4137714f97, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.GamblerCoinThrowState
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.GamblerCoinsThrowState
   skillCard: {fileID: 11400000, guid: 150ce17766b254e74977f1138ca600b9, type: 2}
 --- !u!1 &5586921312400213813
 GameObject:
@@ -427,8 +413,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: gambler
   displayName: Gambler
-  portrait: {fileID: -855298285791758126, guid: 7850844cc519947e5b27019ff0aab7e1, type: 3}
+  portrait: {fileID: -7315936834944489181, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  queuedPortrait: {fileID: 7637897194198747750, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
   faction: 0
+  roles: 0000000002000000i
   baseStats:
     maxHp: 100
     maxMp: 50
@@ -441,25 +429,106 @@ MonoBehaviour:
   allowedEquipmentSlots: 
   defaultState: {fileID: 846184373085390317}
   maxCombatSkillCards: 6
-  passives: []
-  palate:
-    canBeFed: 0
-    favoriteFlavors: 0
+  passives:
+  - {fileID: 11400000, guid: 1ae6606d9ea6c4b8096ce9f45d165fad, type: 2}
   hpHeartAnchor: {fileID: 0}
   statusBarAnchor: {fileID: 0}
   specialTiering:
     okThreshold: 0.35
     goodThreshold: 0.65
     perfectThreshold: 0.9
-  qte:
-    token:
-      id: 3
-    sweepSeconds: 1.2
-    windowDegrees: 40
-    windowStartMin: 120
-    windowStartMax: 280
-    secondsBetween: 0.25
-    aiSuccessChance: 0.5
+  decisionInput:
+    more:
+      m_Name: More
+      m_Type: 1
+      m_ExpectedControlType: 
+      m_Id: 4436d667-2f77-4c35-b675-ae57001ed3dc
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings:
+      - m_Name: 
+        m_Id: fd8213b0-6dab-45df-a3f4-5052d192652a
+        m_Path: <Keyboard>/space
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: More
+        m_Flags: 0
+      m_Flags: 0
+      m_Priority: 0
+    stand:
+      m_Name: Stand
+      m_Type: 1
+      m_ExpectedControlType: 
+      m_Id: e177fb39-10c2-49a2-8542-6a543ac1ff53
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings:
+      - m_Name: 
+        m_Id: 1b64f5d2-4982-4e37-8054-7477a2e44bf5
+        m_Path: <Keyboard>/enter
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Stand
+        m_Flags: 0
+      - m_Name: 
+        m_Id: 5889d7e9-85df-4cc6-ba30-86d823ca8553
+        m_Path: <Keyboard>/numpadEnter
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Stand
+        m_Flags: 0
+      - m_Name: 
+        m_Id: 1d100d98-1c58-47f1-8af0-f38c8fdc7ec1
+        m_Path: <Keyboard>/escape
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Stand
+        m_Flags: 0
+      m_Flags: 0
+      m_Priority: 0
+    left:
+      m_Name: Left
+      m_Type: 1
+      m_ExpectedControlType: 
+      m_Id: 5fa158d1-248c-491e-9e0a-e7d048aaadb2
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings:
+      - m_Name: 
+        m_Id: 4f273595-cdbe-4102-9a98-7f4b2d7673ed
+        m_Path: <Keyboard>/a
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Left
+        m_Flags: 0
+      m_Flags: 0
+      m_Priority: 0
+    right:
+      m_Name: Right
+      m_Type: 1
+      m_ExpectedControlType: 
+      m_Id: d2442895-20ca-490a-947d-1414da6b130e
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings:
+      - m_Name: 
+        m_Id: 058b5f39-24fe-41ab-92e9-5ebab0fc334a
+        m_Path: <Keyboard>/d
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Right
+        m_Flags: 0
+      m_Flags: 0
+      m_Priority: 0
+    secondsPerSwitch: 0.15
+    aiThinkSeconds: 0.5
+    aiPressChance: 0.75
   outcomeRevealSeconds: 1.2
 --- !u!1 &5671173921607218382
 GameObject:

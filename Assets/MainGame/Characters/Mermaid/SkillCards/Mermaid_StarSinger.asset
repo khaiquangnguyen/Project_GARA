@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mermaid_StarSinger
   m_EditorClassIdentifier: GARA.Characters.Mermaid::GARA.Characters.Mermaid.MermaidSkillCard
   cardId: mermaid_star_singer
-  displayName: Star Singer
+  displayName: Center of Attention
   description: No damage. Hit every note to turn every other ally invisible - foes cannot pick them until they act, take damage or gain a status. Hit-all cards still land.
   icon: {fileID: 0}
   targetMode: 3

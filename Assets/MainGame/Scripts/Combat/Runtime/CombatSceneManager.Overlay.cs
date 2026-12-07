@@ -24,8 +24,8 @@ namespace GARA.Combat
         [Tooltip("Exactly 6 slots, left to right — slot 0 is always the current turn, since the queue itself shifts left as turns are consumed.")]
         [SerializeField] private TurnAvatar[] turnOrderSlots = new TurnAvatar[6];
 
-        [Tooltip("Shows the acting player's combat loadout, in order.")]
-        [SerializeField] private SkillCardSlot[] skillCardSlots = new SkillCardSlot[6];
+        [Tooltip("The acting player's hand, one per CombatParticipant hand slot: 6 loadout slots, then the extra ones (7th, 8th).")]
+        [SerializeField] private SkillCardSlot[] skillCardSlots = new SkillCardSlot[CombatParticipant.LoadoutSlotCount];
 
         [Tooltip("Shown while a player character is acting, hidden otherwise.")]
         [SerializeField] private GameObject playerTurnAnnouncement;
@@ -147,6 +147,8 @@ namespace GARA.Combat
             CombatParticipant.HpChanged += RefreshHpHeart;
             CombatParticipant.HpChanged += RefreshStatusBar;
             CombatParticipant.MpChanged += RefreshStatusBar;
+            CombatParticipant.MpChanged += RefreshSkillCardUsability;
+            CombatParticipant.PassiveCounterChanged += RefreshStatusBar;
         }
 
         private void DisableOverlay()
@@ -158,9 +160,11 @@ namespace GARA.Combat
             CombatParticipant.HpChanged -= RefreshHpHeart;
             CombatParticipant.HpChanged -= RefreshStatusBar;
             CombatParticipant.MpChanged -= RefreshStatusBar;
+            CombatParticipant.MpChanged -= RefreshSkillCardUsability;
+            CombatParticipant.PassiveCounterChanged -= RefreshStatusBar;
         }
 
-        private void RefreshTurnOrder(Sprite[] portraits)
+        private void RefreshTurnOrder(CharacterDefinition[] upcoming)
         {
             // First time the turn order is populated, every character has
             // definitely finished spawning (BeginBattle only runs once
@@ -203,7 +207,10 @@ namespace GARA.Combat
                     continue;
                 }
 
-                slot.SetPortrait(i < portraits.Length ? portraits[i] : null);
+                var definition = i < upcoming.Length ? upcoming[i] : null;
+                slot.SetPortraits(
+                    definition != null ? definition.portrait : null,
+                    definition != null ? definition.queuedPortrait : null);
                 slot.SetCurrent(i == 0);
             }
         }
@@ -286,6 +293,7 @@ namespace GARA.Combat
                 var stats = participant.GetCurrentStats();
                 bar.SetHp(participant.currentHp, stats.MaxHp.Value);
                 bar.SetMp(participant.currentMp, stats.MaxMp.Value);
+                bar.SetCounter(participant.Passives.TryGetCounter(out var counter) ? counter : null);
             }
         }
 
@@ -339,7 +347,7 @@ namespace GARA.Combat
         // Empty on AI-controlled turns.
         private void RefreshSkillCardSlots(CombatParticipant actor)
         {
-            var cards = actor != null && actor.IsPlayerControlled ? actor.SkillCards : null;
+            var showHand = actor != null && actor.IsPlayerControlled;
             for (var i = 0; i < skillCardSlots.Length; i++)
             {
                 var slot = skillCardSlots[i];
@@ -348,9 +356,9 @@ namespace GARA.Combat
                     continue;
                 }
 
-                if (cards != null && i < cards.Count)
+                if (showHand && actor.TryGetSkillCard(i, out var card))
                 {
-                    slot.Show(cards[i]);
+                    slot.Show(card, CanAfford(actor, card));
                 }
                 else
                 {
@@ -359,6 +367,28 @@ namespace GARA.Combat
 
                 slot.SetHighlighted(false);
             }
+        }
+
+        // Re-picks each shown card's usable/unusable frame as MP moves.
+        private void RefreshSkillCardUsability(CombatParticipant participant)
+        {
+            if (participant != _actor || !participant.IsPlayerControlled)
+            {
+                return;
+            }
+
+            for (var i = 0; i < skillCardSlots.Length; i++)
+            {
+                if (skillCardSlots[i] != null && participant.TryGetSkillCard(i, out var card))
+                {
+                    skillCardSlots[i].SetUsable(CanAfford(participant, card));
+                }
+            }
+        }
+
+        private static bool CanAfford(CombatParticipant actor, SkillCardDefinition card)
+        {
+            return actor.currentAp >= card.apCost && actor.currentMp >= card.mpCost && card.CanUse(actor);
         }
 
         // -1 highlights none.

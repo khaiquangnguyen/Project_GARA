@@ -40,6 +40,10 @@ namespace GARA.Rhythm
         [SerializeField]
         private MMTweenType approachCircleEase = new MMTweenType(MMTween.MMTweenCurve.LinearTween);
 
+        [Tooltip("Travel progress (0 = spawned, 1 = hit time) at which the approach circle appears. 0 shows it from the spawn.")]
+        [SerializeField, Range(0f, 1f)]
+        private float approachCircleAppearProgress;
+
         [Header("Target")]
         [SerializeField]
         private Color targetReadyColor = Color.white;
@@ -66,6 +70,8 @@ namespace GARA.Rhythm
         public Color TargetReadyColor => targetReadyColor;
         public float TargetPulseScale => targetPulseScale;
         public float TargetPulseDuration => targetPulseDuration;
+
+        public bool IsApproachCircleShownAt(float t) => t >= approachCircleAppearProgress;
 
         /// <summary>Approach circle scale at note travel progress <paramref name="t"/> (0 = spawned, 1 = hit time); holds at End Scale past the hit time.</summary>
         public float ApproachCircleScaleAt(float t)

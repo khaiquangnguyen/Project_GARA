@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a83326225074b42bceb8502c1b4639a, type: 3}
+  m_Name: Gambler_CoinsThrow
+  m_EditorClassIdentifier: GARA.Characters.Gambler::GARA.Characters.Gambler.PerPressGambleSkillCard
+  cardId: gambler_coins_throw
+  displayName: Coins Throw
+  description: 
+  icon: {fileID: 0}
+  targetMode: 0
+  multiTargetCount: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  teleportBetweenSteps: 0
+  apCost: 0
+  mpCost: 0
+  positionMode: 0
+  effects: []
+  refundOnAbort: 0
+  turnsInto: {fileID: 0}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
+  endDelay: 0.5
+  animationSpec: {fileID: 11400000, guid: bf78eedfaa1e448d1953243354129881, type: 2}
+  finalePositionMode: 0
+  finaleDelay: 0.5
+  perfectEffects: []
+  game:
+    rid: 609404963404120239
+  rollEffects:
+  - rid: 609404963404120240
+  decisionSeconds: 1.5
+  refillTimerOnPress: 1
+  moreLabel: Throw
+  coinsEarned: 0
+  showOutcome: 0
+  maxPresses: 0
+  spendsSlotCoins: 1
+  coinsPerWhiff: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 609404963404120239
+      type: {class: CoinTossGame, ns: GARA.Characters.Gambler, asm: GARA.Characters.Gambler}
+      data:
+        headsChance: 0.5
+    - rid: 609404963404120240
+      type: {class: CoinFaceDamage, ns: GARA.Characters.Gambler, asm: GARA.Characters.Gambler}
+      data:
+        headsDamage: 4
+        tailsDamage: 2

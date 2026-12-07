@@ -5,13 +5,13 @@ using MoreMountains.Tools;
 using Spine.Unity;
 using UnityEngine;
 
-// Turns its owner Sin City black and white once it's noirified
-// (StatusAppliedStateEvent), by swapping the owner's atlas materials for
+// Turns its owner Sin City black and white while it's a Suspect (status
+// Noirified: StatusApplied/StatusEndedStateEvent), by swapping the owner's atlas materials for
 // GARA/Spine/Skeleton Sin City copies: a negative flash then a hard cut in
 // (or a fade, without a flash), faded back out on restore. Also worn by
 // everyone while the Noir World look is up, for the white rim.
 // Cloned onto each character from the effect dummy, like OnHitEffect.
-public class OnNoirifiedEffect : MonoBehaviour, MMEventListener<StatusAppliedStateEvent>
+public class OnNoirifiedEffect : MonoBehaviour, MMEventListener<StatusAppliedStateEvent>, MMEventListener<StatusEndedStateEvent>
 {
     private static readonly int GrayPhaseId = Shader.PropertyToID("_GrayPhase");
     private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
@@ -40,6 +40,7 @@ public class OnNoirifiedEffect : MonoBehaviour, MMEventListener<StatusAppliedSta
     private void OnEnable()
     {
         this.MMEventStartListening<StatusAppliedStateEvent>();
+        this.MMEventStartListening<StatusEndedStateEvent>();
         NoirWorldScreenEffect.Shown += OnNoirWorldShown;
         NoirWorldScreenEffect.Hidden += OnNoirWorldHidden;
     }
@@ -47,6 +48,7 @@ public class OnNoirifiedEffect : MonoBehaviour, MMEventListener<StatusAppliedSta
     private void OnDisable()
     {
         this.MMEventStopListening<StatusAppliedStateEvent>();
+        this.MMEventStopListening<StatusEndedStateEvent>();
         NoirWorldScreenEffect.Shown -= OnNoirWorldShown;
         NoirWorldScreenEffect.Hidden -= OnNoirWorldHidden;
     }
@@ -64,6 +66,14 @@ public class OnNoirifiedEffect : MonoBehaviour, MMEventListener<StatusAppliedSta
         }
 
         OnTrigger();
+    }
+
+    public void OnMMEvent(StatusEndedStateEvent statusEvent)
+    {
+        if (_owner != null && statusEvent.sceneRoot == _owner && statusEvent.kind == StatusEffectKind.Noirified)
+        {
+            OnDone();
+        }
     }
 
     private void OnNoirWorldShown()

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Mimic::GARA.Characters.Mimic.AspiringActorPassive
   passiveId: aspiring_actor
   displayName: Aspiring Actor
-  description: 'After every card but its first, the Mimic takes a stance until its next card. The same card as last time is Method Acting: +50% Defense. A different card is Range Acting: +50% Attack.'
+  description: 'Each copied card leaves the Mimic in that character''s form until its next card. Friendly form: allies'' heals and buffs have a 30% chance to land on the Mimic instead. Foe form: enemies'' heals and buffs on their own side have a 30% chance to land on the Mimic instead.'
   icon: {fileID: 0}
   maxCopies: 6
+  redirectChance: 0.3

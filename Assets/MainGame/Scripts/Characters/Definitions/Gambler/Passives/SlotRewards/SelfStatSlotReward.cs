@@ -13,9 +13,9 @@ namespace GARA.Characters.Gambler
         [Min(1)]
         public int turns = 2;
 
-        public override void Apply(in PassiveContext context)
+        public override void Apply(in PassiveContext context, float scale)
         {
-            context.Self.ApplyTimedModifier(new TimedStatModifier(stat, magnitude, turns, "slot machine"));
+            context.Self.ApplyTimedModifier(new TimedStatModifier(stat, magnitude * scale, turns, "slot machine"));
         }
     }
 }

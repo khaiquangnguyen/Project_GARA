@@ -1,6 +1,7 @@
 using System;
 using GARA.Characters;
 using GARA.Input;
+using GARA.SkillCards.QuickTime;
 using UnityEngine;
 
 namespace GARA.Combat
@@ -22,6 +23,10 @@ namespace GARA.Combat
         public MonoBehaviour CoroutineRunner => this;
         public CharacterDefinition Actor { get; set; }
         public bool IsPlayerControlled { get; set; } = true;
+        public PassiveRuntimeSet Passives { get; set; }
+        public SkillCardMastery CardMastery { get; set; }
+        public Func<bool> PerformingCheck { get; set; }
+        public bool IsPerforming => PerformingCheck != null && PerformingCheck();
 
         public T GetDriver<T>() where T : Component
         {
@@ -34,6 +39,14 @@ namespace GARA.Combat
             }
 
             return null;
+        }
+
+        [Tooltip("The QTE a copy played by QTE (the Mimic's) runs, one per step.")]
+        [SerializeField] private Qte copyQte = Qte.Default;
+
+        public ISkillInputSession CreateQteStepsSession(QteSteps steps)
+        {
+            return new QteStepsLiveSkillInputSession(GetDriver<QtePlayer>(), copyQte, IsPlayerControlled, steps);
         }
 
         // Sets every driver that can play itself (Character Test window).
