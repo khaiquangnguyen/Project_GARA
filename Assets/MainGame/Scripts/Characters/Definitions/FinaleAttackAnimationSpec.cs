@@ -17,7 +17,12 @@ namespace GARA.Characters
         [SerializeField]
         private GameObject perfectAnnouncementDrop;
 
+        [Tooltip("Optional. Particle prefab played on each target the finale lands on, centred on its body and following it.")]
+        [SerializeField]
+        private GameObject targetEffect;
+
         public GameObject LightEffect => lightEffect;
         public GameObject PerfectAnnouncementDrop => perfectAnnouncementDrop;
+        public GameObject TargetEffect => targetEffect;
     }
 }

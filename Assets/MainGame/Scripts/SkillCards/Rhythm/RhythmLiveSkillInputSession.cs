@@ -14,6 +14,7 @@ namespace GARA.SkillCards.Rhythm
         private readonly RhythmSequencePlayer _player;
         private readonly RhythmSkillCard _card;
         private readonly SkillPerformanceTiering _tiering;
+        private readonly AttackAnimationSpec _missMove;
 
         private RhythmSequenceRunner _runner;
         private int[] _judgedCount;
@@ -25,11 +26,12 @@ namespace GARA.SkillCards.Rhythm
 
         public AttackAnimationSpec OpeningMove => _card.OpeningMove;
 
-        public RhythmLiveSkillInputSession(RhythmSequencePlayer player, RhythmSkillCard card, SkillPerformanceTiering tiering)
+        public RhythmLiveSkillInputSession(RhythmSequencePlayer player, RhythmSkillCard card, SkillPerformanceTiering tiering, AttackAnimationSpec missMove = null)
         {
             _player = player;
             _card = card;
             _tiering = tiering;
+            _missMove = missMove;
         }
 
         public void Begin(Action<SkillPerformance> onCompleted)
@@ -90,12 +92,19 @@ namespace GARA.SkillCards.Rhythm
             // Scored like a whole run, over this bar's notes only.
             var barReport = new RhythmCompletionReport(_barResults[barIndex], 0, false);
             var triggered = Triggered(bar.effects, barReport);
+            var performance = RhythmPerformanceMapper.Map(barReport, _tiering);
             if (triggered == null)
             {
+                // Missed: the miss move (if any) plays instead, landing nothing.
+                if (_missMove != null)
+                {
+                    StepPerformed?.Invoke(new SkillStep(_missMove, performance, null, false, barIndex, whiffs: true));
+                }
+
                 return;
             }
 
-            StepPerformed?.Invoke(new SkillStep(bar.move, RhythmPerformanceMapper.Map(barReport, _tiering), triggered, false, barIndex));
+            StepPerformed?.Invoke(new SkillStep(bar.move, performance, triggered, false, barIndex));
         }
 
         private void RaiseStepStarting(int barIndex)

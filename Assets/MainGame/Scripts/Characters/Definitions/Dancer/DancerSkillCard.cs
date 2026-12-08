@@ -9,6 +9,8 @@ namespace GARA.Characters.Dancer
     [CreateAssetMenu(menuName = "GARA/Characters/Dancer/Dance Card", fileName = "DanceCard")]
     public class DancerSkillCard : RhythmSkillCard
     {
+        protected override bool ShowsTimer => true;
+
         protected override RhythmSequenceTiming TimingFor(CharacterDefinition actor)
         {
             return actor is Dancer dancer ? dancer.SpecialTiming : RhythmSequenceTiming.Default;
@@ -17,6 +19,11 @@ namespace GARA.Characters.Dancer
         protected override SkillPerformanceTiering TieringFor(CharacterDefinition actor)
         {
             return actor is Dancer dancer ? dancer.SpecialTiering : SkillPerformanceTiering.Default;
+        }
+
+        protected override AttackAnimationSpec MissMoveFor(CharacterDefinition actor)
+        {
+            return actor is Dancer dancer ? dancer.MissMove : null;
         }
     }
 }

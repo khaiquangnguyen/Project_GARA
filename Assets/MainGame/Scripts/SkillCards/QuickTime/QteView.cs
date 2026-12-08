@@ -378,7 +378,7 @@ namespace GARA.SkillCards.QuickTime
 
             spec.TryGetIcon(_runner.Config.token, out var sprite, out var rotation);
             _token.Place(anchor.position, sprite, rotation);
-            _token.SetState(InputSetTokenState.Current, spec.ColorFor(InputSetTokenState.Current));
+            _token.SetState(InputSetTokenState.Current, spec.ColorFor(InputSetTokenState.Current), spec.SpriteFor(InputSetTokenState.Current));
         }
 
         // "prompt / count" for the front ring.

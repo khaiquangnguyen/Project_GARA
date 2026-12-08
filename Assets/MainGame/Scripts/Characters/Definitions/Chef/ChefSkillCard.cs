@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using GARA.Characters;
 using GARA.InputSets;
 using GARA.SkillCards.InputSets;
@@ -7,49 +5,16 @@ using UnityEngine;
 
 namespace GARA.Characters.Chef
 {
-    // A recipe; every performance carries a DishReport for the Chef effects.
+    // A dish: each step is a cook, a clip set pairing a cooking clip with its
+    // fixed input set (4, 6 or 8 inputs, by the clip). A cleared set plays
+    // its cook, then its move — a toss whose projectile is the dish's food —
+    // and the step's effects land when the food does.
     [CreateAssetMenu(menuName = "GARA/Characters/Chef/Recipe Card", fileName = "RecipeCard")]
     public class ChefSkillCard : LiveInputSetSkillCard
     {
-        [Header("Cooking")]
-        [Tooltip("The step KeyStepDamage rewards when it comes out exquisite. -1 = none.")]
-        [SerializeField]
-        private int keyStepIndex = -1;
-
-        [Header("Levels")]
-        [Tooltip("Element 0 is level 2, and so on. The Chef picks one special to level up each time Masterchef levels up.")]
-        [SerializeField]
-        private ChefSpecialLevel[] levels = Array.Empty<ChefSpecialLevel>();
-
-        public int KeyStepIndex => keyStepIndex;
-
-        public override int MaxLevel => levels.Length + 1;
-
-        public override string LevelDescription(int level)
-        {
-            var index = level - 2;
-            return index >= 0 && index < levels.Length ? levels[index].description : string.Empty;
-        }
-
-        protected override InputSetStepEffect[] FinaleEffectsFor(ISkillInputHost host)
-        {
-            var level = host.CardMastery?.LevelOf(this) ?? 1;
-            if (level <= 1 || levels.Length == 0)
-            {
-                return finaleEffects;
-            }
-
-            var effects = new List<InputSetStepEffect>(finaleEffects);
-            for (var i = 0; i < level - 1 && i < levels.Length; i++)
-            {
-                if (levels[i]?.finaleEffects != null)
-                {
-                    effects.AddRange(levels[i].finaleEffects);
-                }
-            }
-
-            return effects.ToArray();
-        }
+        // Every cook and toss plays out, even when the next set is cleared
+        // first.
+        protected override bool StepsPlayInOrder => true;
 
         protected override SkillPerformanceTiering TieringFor(CharacterDefinition actor)
         {
@@ -66,18 +31,39 @@ namespace GARA.Characters.Chef
             return actor is Chef chef ? chef.SpecialRetryPolicy : InputSetRetryPolicy.Default;
         }
 
-        protected override SkillPerformance BuildPerformance(InputSetCompletionReport report, SkillPerformanceTiering tiering, InputSetScoreModel scoreModel)
+        public override System.Collections.Generic.IReadOnlyList<string> StartPosesFor(CharacterDefinition actor)
         {
-            var performance = base.BuildPerformance(report, tiering, scoreModel);
-            var dish = DishEvaluator.Evaluate(report, this, performance.Tier);
-            return new SkillPerformance(performance.Score, performance.Tier, performance.WasAborted, dish);
+            return actor is Chef chef ? chef.SkillStartPoses : null;
+        }
+
+        protected override float SetGapFor(CharacterDefinition actor)
+        {
+            return actor is Chef chef ? chef.SetGap : 0f;
+        }
+
+        // One timer for the whole dish: the cooks' limits summed.
+        protected override bool SharesTimerAcrossSets => true;
+
+        protected override float SetClearedTimeRefillFor(CharacterDefinition actor)
+        {
+            return actor is Chef chef ? chef.SetClearedTimeRefill : 0f;
         }
 
         protected override void OnValidate()
         {
             base.OnValidate();
-
-            keyStepIndex = Mathf.Clamp(keyStepIndex, -1, Steps.Count - 1);
+            for (var s = 0; s < Steps.Count; s++)
+            {
+                var cook = Steps[s].clipSet;
+                if (cook == null)
+                {
+                    Debug.LogWarning($"{name}: step {s + 1} has no cook (Clip Set).", this);
+                }
+                else if (cook.InputCount != 4 && cook.InputCount != 6 && cook.InputCount != 8)
+                {
+                    Debug.LogWarning($"{name}: step {s + 1}'s cook '{cook.name}' has {cook.InputCount} inputs; cooks have 4, 6 or 8.", this);
+                }
+            }
         }
     }
 }

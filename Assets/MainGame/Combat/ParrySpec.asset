@@ -14,3 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ParrySpec
   windowDurationSeconds: 0.2
   missCooldownSeconds: 0.3
+  knockbackDistance: 1
+  knockbackDurationSeconds: 0.05

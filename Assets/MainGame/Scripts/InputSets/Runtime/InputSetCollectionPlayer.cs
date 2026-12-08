@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using GARA.Input;
 using NaughtyAttributes;
 using UnityEngine;
@@ -15,9 +16,22 @@ namespace GARA.InputSets
         [Expandable]
         private InputTokenMap inputMap;
 
+        [Tooltip("Seconds from the last set finishing to the result reaching the card (its action): the bar's hold before hiding plus the pause after.")]
+        [SerializeField]
+        [Min(0)]
+        private float completionDelay = 0.6f;
+
+        [Tooltip("Seconds from the bar showing to the first set appearing (and input / timers starting), so the bar has flown in first.")]
+        [SerializeField]
+        [Min(0)]
+        private float startDelay = 0.4f;
+
         private InputTokenPoller _poller;
         private InputSetCollectionRunner _runner;
         private Action<InputSetCompletionReport> _onCompleted;
+        private Coroutine _completionRoutine;
+        private Coroutine _startRoutine;
+        private InputSetCompletionReport _pendingReport;
 
         public event Action<InputSetCompletionReport> SetCollectionCompleted;
 
@@ -55,11 +69,35 @@ namespace GARA.InputSets
             // Raised before Start() so visuals are bound when Start() fires the first SetStarted
             // (and, for an empty set collection, Completed — which raises AnySetCollectionEnded in order).
             AnySetCollectionStarted?.Invoke(_runner);
+            if (startDelay > 0f && isActiveAndEnabled)
+            {
+                _startRoutine = StartCoroutine(StartAfterDelay());
+                return;
+            }
+
+            _runner.Start();
+        }
+
+        private IEnumerator StartAfterDelay()
+        {
+            yield return new WaitForSeconds(startDelay);
+            _startRoutine = null;
             _runner.Start();
         }
 
         public void Abort()
         {
+            // A run still waiting to start starts now, so aborting it reports.
+            if (_startRoutine != null)
+            {
+                StopCoroutine(_startRoutine);
+                _startRoutine = null;
+                _runner.Start();
+            }
+
+            // An ending run already waiting on its delay finishes now.
+            FlushPendingCompletion();
+
             if (_runner == null)
             {
                 return;
@@ -162,7 +200,39 @@ namespace GARA.InputSets
         {
             AutoPlay = AutoPlayMode.Off;
             AnySetCollectionEnded?.Invoke(_runner);
-            _onCompleted?.Invoke(report);
+
+            if (report.WasAborted || completionDelay <= 0f || !isActiveAndEnabled)
+            {
+                RaiseCompleted(_onCompleted, report);
+                return;
+            }
+
+            _pendingReport = report;
+            _completionRoutine = StartCoroutine(CompleteAfterDelay(_onCompleted));
+        }
+
+        private IEnumerator CompleteAfterDelay(Action<InputSetCompletionReport> onCompleted)
+        {
+            yield return new WaitForSeconds(completionDelay);
+            _completionRoutine = null;
+            RaiseCompleted(onCompleted, _pendingReport);
+        }
+
+        private void FlushPendingCompletion()
+        {
+            if (_completionRoutine == null)
+            {
+                return;
+            }
+
+            StopCoroutine(_completionRoutine);
+            _completionRoutine = null;
+            RaiseCompleted(_onCompleted, _pendingReport);
+        }
+
+        private void RaiseCompleted(Action<InputSetCompletionReport> onCompleted, InputSetCompletionReport report)
+        {
+            onCompleted?.Invoke(report);
             SetCollectionCompleted?.Invoke(report);
         }
 

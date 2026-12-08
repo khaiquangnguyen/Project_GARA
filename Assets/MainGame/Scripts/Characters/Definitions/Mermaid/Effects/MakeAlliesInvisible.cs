@@ -12,7 +12,7 @@ namespace GARA.Characters.Mermaid
         {
             foreach (var target in context.Targets)
             {
-                if (target != context.Self && !target.IsDefeated && target.Faction == context.Self.Faction && !target.HasStatus(StatusEffectKind.Invisible))
+                if (target != context.Self && !target.IsDefeated && target.Faction == context.Self.Faction)
                 {
                     target.ApplyStatus(StatusEffectInstance.Invisible("star singer"));
                 }

@@ -21,6 +21,9 @@ MonoBehaviour:
       LayerMask:
         serializedVersion: 2
         m_Bits: 64
+      RenderingLayerMask:
+        serializedVersion: 0
+        m_Bits: 4294967295
       PassNames:
       - UniversalForward
     overrideMaterial: {fileID: 0}
@@ -95,8 +98,8 @@ MonoBehaviour:
     maskTextureChannel: 1
     blendMode: 0
   m_UseDepthStencilBuffer: 1
-  m_UseCameraSortingLayersTexture: 0
-  m_CameraSortingLayersTextureBound: -1
+  m_UseCameraSortingLayersTexture: 1
+  m_CameraSortingLayersTextureBound: -900892871
   m_CameraSortingLayerDownsamplingMethod: 0
   m_MaxLightRenderTextureCount: 16
   m_MaxShadowRenderTextureCount: 1

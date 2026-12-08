@@ -37,6 +37,9 @@ namespace GARA.Combat
         private JumpState _jumpState;
         private DeathState _deathState;
         private Vector3 _standardPosition;
+        private Coroutine _knockBack;
+        // How far a knockback has the character from where it swings from.
+        private float _knockBackOffset;
 
         private CharacterState _activeState;
         private Action _activeStateFinishedHandler;
@@ -51,8 +54,16 @@ namespace GARA.Combat
 
         private Spine.TrackEntry _emote;
 
+        // Whether the playing emote holds its last frame instead of idling.
+        private bool _emoteHoldsPose;
+
+        // An emote that ended holding its last frame; ReleaseHeldPose idles
+        // it if nothing has played since.
+        private Spine.TrackEntry _heldPose;
+
         public bool IsBusy => _isBusy;
         public CombatParticipant Participant => _participant;
+        public Vector3 StandardPosition => _standardPosition;
 
         // Once dead, the death state is final: no hit/parry/jump reaction,
         // idle or reposition may replace it.
@@ -114,6 +125,7 @@ namespace GARA.Combat
                 return; // misauthored prefab — missing component
             }
 
+            StopKnockBack();
             if (spec != null && liveState is AttackSpecAnimationState attackState)
             {
                 attackState.OverrideNextSpec(spec);
@@ -235,6 +247,26 @@ namespace GARA.Combat
                 return;
             }
 
+            StartEmote(skeleton, clips[UnityEngine.Random.Range(0, clips.Count)]);
+        }
+
+        // Plays one named clip the way PlayDance does (busy while it plays,
+        // idle after, cut by the next). No-op if there's no such clip.
+        // holdPose: stays on the clip's last frame after it instead of
+        // idling, until ReleaseHeldPose (or anything else plays).
+        public void PlayEmote(string clip, bool holdPose = false)
+        {
+            var skeleton = _participant.SceneRoot.GetComponentInChildren<SkeletonAnimation>();
+            if (IsDead || skeleton == null || skeleton.Skeleton == null || string.IsNullOrEmpty(clip) || skeleton.Skeleton.Data.FindAnimation(clip) == null)
+            {
+                return;
+            }
+
+            StartEmote(skeleton, clip, holdPose);
+        }
+
+        private void StartEmote(SkeletonAnimation skeleton, string clip, bool holdPose = false)
+        {
             if (_emote != null)
             {
                 _emote.Complete -= OnEmoteComplete;
@@ -242,7 +274,9 @@ namespace GARA.Combat
             }
 
             _isBusy = true;
-            _emote = skeleton.AnimationState.SetAnimation(0, clips[UnityEngine.Random.Range(0, clips.Count)], false);
+            _emoteHoldsPose = holdPose;
+            _heldPose = null;
+            _emote = skeleton.AnimationState.SetAnimation(0, clip, false);
             _emote.Complete += OnEmoteComplete;
         }
 
@@ -257,6 +291,7 @@ namespace GARA.Combat
                 return;
             }
 
+            _emoteHoldsPose = false;
             OnEmoteComplete(_emote);
         }
 
@@ -265,7 +300,67 @@ namespace GARA.Combat
             entry.Complete -= OnEmoteComplete;
             _emote = null;
             _isBusy = false;
+            if (_emoteHoldsPose)
+            {
+                _emoteHoldsPose = false;
+                _heldPose = entry;
+                return;
+            }
+
             ReturnToIdle();
+        }
+
+        // Loops a named clip as a held pose: not busy, so the next emote or
+        // action cuts it, and ReleaseHeldPose idles it if nothing has.
+        // No-op if there's no such clip.
+        public void PlayHeldLoop(string clip)
+        {
+            var skeleton = _participant.SceneRoot.GetComponentInChildren<SkeletonAnimation>();
+            if (IsDead || skeleton == null || skeleton.Skeleton == null || string.IsNullOrEmpty(clip) || skeleton.Skeleton.Data.FindAnimation(clip) == null)
+            {
+                return;
+            }
+
+            if (_emote != null)
+            {
+                _emote.Complete -= OnEmoteComplete;
+                _emote = null;
+                _isBusy = false;
+            }
+
+            _emoteHoldsPose = false;
+            _heldPose = skeleton.AnimationState.SetAnimation(0, clip, true);
+        }
+
+        // The clip a PlayHeldLoop (or held emote) still holds on track 0, or
+        // null once something else has played.
+        public string HeldClip
+        {
+            get
+            {
+                var skeleton = _participant != null ? _participant.SceneRoot.GetComponentInChildren<SkeletonAnimation>() : null;
+                return _heldPose != null && skeleton != null && skeleton.AnimationState.GetTrack(0) == _heldPose
+                    ? _heldPose.Animation.Name
+                    : null;
+            }
+        }
+
+        // Idles a pose a holdPose emote left, unless something else has
+        // played since.
+        public void ReleaseHeldPose()
+        {
+            if (_heldPose == null)
+            {
+                return;
+            }
+
+            var held = _heldPose;
+            _heldPose = null;
+            var skeleton = _participant.SceneRoot.GetComponentInChildren<SkeletonAnimation>();
+            if (!IsDead && skeleton != null && skeleton.AnimationState.GetTrack(0) == held)
+            {
+                ReturnToIdle();
+            }
         }
 
         // Plays a hit-feedback prefab on this character, spawning it under
@@ -313,6 +408,7 @@ namespace GARA.Combat
                 return;
             }
 
+            StopKnockBack();
             var range = spec != null ? spec.Range : RangeOf(_participant.ResolveLiveState(assetSideState));
             var destination = CombatSpacing.PositionInFrontOfEnemy(_standardPosition, enemy, range);
             if (teleport)
@@ -461,6 +557,82 @@ namespace GARA.Combat
             }
 
             MoveTo(_moveForwardState, destination);
+        }
+
+        // Pushes the character distance along X (signed) from the spot it
+        // swings from, then slides it back there over recoverDuration, so the
+        // next hit of the same swing lands from in front of the target again.
+        // Runs on top of the swing; a move or jump taking over ends it.
+        public void KnockBack(float distance, float duration, float recoverDuration)
+        {
+            if (IsDead || Mathf.Approximately(distance, 0f))
+            {
+                return;
+            }
+
+            if (_knockBack != null)
+            {
+                StopCoroutine(_knockBack);
+            }
+
+            _knockBack = StartCoroutine(KnockBackRoutine(distance, duration, recoverDuration));
+        }
+
+        // A new swing or move-in re-anchors from where the character is now.
+        private void StopKnockBack()
+        {
+            if (_knockBack != null)
+            {
+                StopCoroutine(_knockBack);
+                _knockBack = null;
+            }
+
+            _knockBackOffset = 0f;
+        }
+
+        private void ShiftKnockBackTo(float offset)
+        {
+            _participant.SceneTransform.position += new Vector3(offset - _knockBackOffset, 0f, 0f);
+            _knockBackOffset = offset;
+        }
+
+        private IEnumerator KnockBackRoutine(float distance, float duration, float recoverDuration)
+        {
+            // A knock mid-recovery pushes from where it is, still to distance.
+            var from = _knockBackOffset;
+            yield return SlideKnockBack(from, distance, duration, true);
+            if (!IsKnockBackOverridden)
+            {
+                yield return SlideKnockBack(distance, 0f, recoverDuration, false);
+            }
+
+            _knockBack = null;
+            _knockBackOffset = 0f;
+        }
+
+        private bool IsKnockBackOverridden => _activeState is MoveState || _activeState == _jumpState || IsDead;
+
+        private IEnumerator SlideKnockBack(float from, float to, float duration, bool easeOut)
+        {
+            var elapsed = 0f;
+            while (true)
+            {
+                if (IsKnockBackOverridden)
+                {
+                    yield break;
+                }
+
+                elapsed += Time.deltaTime;
+                var t = duration <= 0f ? 1f : Mathf.Clamp01(elapsed / duration);
+                var eased = easeOut ? 1f - (1f - t) * (1f - t) : t * t * (3f - 2f * t);
+                ShiftKnockBackTo(Mathf.Lerp(from, to, eased));
+                if (t >= 1f)
+                {
+                    yield break;
+                }
+
+                yield return null;
+            }
         }
 
         // Walks back from a retreat spot to the standard combat position.

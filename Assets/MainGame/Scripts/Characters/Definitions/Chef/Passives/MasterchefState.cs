@@ -1,33 +1,38 @@
-using System;
+using System.Collections.Generic;
 
 namespace GARA.Characters.Chef
 {
-    // The Chef's satiety bar and the Masterchef stacks it has earned.
+    // Satiety built up on each character the Chef feeds, and the Chef's
+    // Proficiency (one per feeding).
     public sealed class MasterchefState : PassiveRuntimeState
     {
-        public int Satiety { get; private set; }
+        private readonly Dictionary<ICombatTarget, int> _satietyByTarget = new Dictionary<ICombatTarget, int>();
 
-        public int Stacks { get; private set; }
+        public int Proficiency { get; private set; }
 
-        // True when this fills the bar; the overflow carries over, short of
-        // a second fill.
-        public bool AddSatiety(int amount, int capacity)
+        public int SatietyOf(ICombatTarget target)
         {
-            Satiety += amount;
-            if (Satiety < capacity)
-            {
-                return false;
-            }
+            return _satietyByTarget.TryGetValue(target, out var satiety) ? satiety : 0;
+        }
 
-            Satiety = Math.Min(Satiety - capacity, capacity - 1);
-            Stacks++;
-            return true;
+        public int AddSatiety(ICombatTarget target, int amount)
+        {
+            var satiety = SatietyOf(target) + amount;
+            _satietyByTarget[target] = satiety;
+            return satiety;
+        }
+
+        // Empties target's Satiety and counts the feeding.
+        public void Feed(ICombatTarget target)
+        {
+            _satietyByTarget.Remove(target);
+            Proficiency++;
         }
 
         public override void Reset()
         {
-            Satiety = 0;
-            Stacks = 0;
+            _satietyByTarget.Clear();
+            Proficiency = 0;
         }
     }
 }

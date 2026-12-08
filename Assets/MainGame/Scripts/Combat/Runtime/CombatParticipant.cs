@@ -214,6 +214,17 @@ namespace GARA.Combat
         // Raised when a passive's status-bar counter changes (e.g. fans).
         public static event Action<CombatParticipant> PassiveCounterChanged;
 
+        // Raised when another character's hit gets through to this one (not
+        // parried, jumped, blocked or evaded): (target, source).
+        public static event Action<CombatParticipant, CombatParticipant> HitLanded;
+
+        // Raised after healing actually restores HP: (target, amount restored).
+        public static event Action<CombatParticipant, int> Healed;
+
+        // Raised whenever a heal is applied, even at full HP (not when
+        // defeated or blocked): drives the heal VFX.
+        public static event Action<CombatParticipant> HealApplied;
+
         public static CombatParticipant FromManagedCharacter(ManagedCharacter character, CharacterDefinition definition, FactionTag faction)
         {
             // Snapshot: out-of-battle modifiers are baked into the baseline at
@@ -408,6 +419,11 @@ namespace GARA.Combat
             var dealt = ModifyIncomingDamage(amount);
             ApplyDamageCore(dealt);
 
+            if (source != null && source != this)
+            {
+                HitLanded?.Invoke(this, source);
+            }
+
             if (source != null && source != this && dealt > 0)
             {
                 source.Passives.NotifyHitLanded(source, this, dealt);
@@ -530,10 +546,12 @@ namespace GARA.Combat
         // reaction and Defeated fire exactly once, on the killing blow.
         public void Heal(int amount)
         {
-            if (IsDefeated || amount <= 0)
+            if (IsDefeated || amount <= 0 || _statuses.Exists(active => active.blocksHealing && !active.IsExpired))
             {
                 return;
             }
+
+            HealApplied?.Invoke(this);
 
             var healed = Mathf.Min(GetCurrentStats().MaxHp.Value, currentHp + amount);
             if (healed == currentHp)
@@ -544,6 +562,7 @@ namespace GARA.Combat
             var restored = healed - currentHp;
             currentHp = healed;
             HpChanged?.Invoke(this);
+            Healed?.Invoke(this, restored);
 
             var source = DamageSource;
             if (source != null)
@@ -562,6 +581,11 @@ namespace GARA.Combat
             var source = DamageSource;
             var dealt = currentHp;
             ApplyDamageCore(dealt);
+            if (source != null && source != this)
+            {
+                HitLanded?.Invoke(this, source);
+            }
+
             if (source != null && source != this && dealt > 0)
             {
                 source.Passives.NotifyHitLanded(source, this, dealt);
@@ -651,12 +675,21 @@ namespace GARA.Combat
             var existing = status.kind.ExtendsOnReapply()
                 ? _statuses.Find(active => active.kind == status.kind && !active.IsExpired && !active.permanent)
                 : null;
+            // Stacks add up (never reset); a status with maxTurns set never
+            // goes past it. Shown as applied either way, even at the cap.
             if (existing != null)
             {
-                existing.remainingTurns += status.remainingTurns;
+                existing.remainingTurns += status.maxTurns > 0
+                    ? Math.Max(0, Math.Min(status.remainingTurns, status.maxTurns - existing.remainingTurns))
+                    : status.remainingTurns;
             }
             else
             {
+                if (status.maxTurns > 0 && !status.permanent)
+                {
+                    status.remainingTurns = Math.Min(status.remainingTurns, status.maxTurns);
+                }
+
                 _statuses.Add(status);
             }
 

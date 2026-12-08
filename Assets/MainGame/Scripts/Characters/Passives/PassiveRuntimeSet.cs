@@ -37,22 +37,6 @@ namespace GARA.Characters
 
         public event Action CounterChanged;
 
-        public bool LetsPartyParry
-        {
-            get
-            {
-                foreach (var passive in _passives)
-                {
-                    if (passive.LetsPartyParry)
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
-        }
-
         // The first passive's counter, if any passive shows one.
         public bool TryGetCounter(out int value)
         {

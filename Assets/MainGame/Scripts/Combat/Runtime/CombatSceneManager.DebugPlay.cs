@@ -74,6 +74,11 @@ namespace GARA.Combat
             var targets = card.targetMode.IsSingle()
                 ? pool.OrderBy(_ => Random.value).Take(1).ToList()
                 : card.targetMode.PickRandomTargets(pool, card.multiTargetCount, allowRepeats);
+            if (targets.Count > 0)
+            {
+                targets.AddRange(RandomSecondTargets(performer, card));
+            }
+
             if (targets.Count == 0)
             {
                 error = $"No living targets for {card.displayName} ({card.targetMode}).";

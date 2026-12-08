@@ -12,7 +12,7 @@ TagManager:
   - Water
   - UI
   - LumenFX
-  - 
+  - InputBar
   - 
   - 
   - 
@@ -49,6 +49,9 @@ TagManager:
     locked: 0
   - name: Character_FX
     uniqueID: 3394074425
+    locked: 0
+  - name: Distortion
+    uniqueID: 59300054
     locked: 0
   - name: ScreenOverlay
     uniqueID: 2017768973

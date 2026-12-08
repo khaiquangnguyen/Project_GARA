@@ -17,7 +17,23 @@ namespace GARA.Combat
         [SerializeField]
         private float missCooldownSeconds = 0.3f;
 
+        [Header("Knockback")]
+        [Tooltip("World units the parried attacker is pushed back, away from the parrier. 0 disables it.")]
+        [SerializeField]
+        private float knockbackDistance = 1f;
+
+        [Tooltip("Seconds the knockback slide takes (eases out).")]
+        [SerializeField]
+        private float knockbackDurationSeconds = 0.05f;
+
+        [Tooltip("Seconds the attacker then takes to slide back in front of its target, ready for its next hit.")]
+        [SerializeField]
+        private float knockbackRecoverSeconds = 0.15f;
+
         public float WindowDurationSeconds => windowDurationSeconds;
         public float MissCooldownSeconds => missCooldownSeconds;
+        public float KnockbackDistance => knockbackDistance;
+        public float KnockbackDurationSeconds => knockbackDurationSeconds;
+        public float KnockbackRecoverSeconds => knockbackRecoverSeconds;
     }
 }

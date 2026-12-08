@@ -38,6 +38,10 @@ namespace GARA.Characters
     {
         public StatusEffectKind kind;
         public int remainingTurns;
+
+        // Reapplying never takes the active status past this many turns
+        // (stacks); 0 = no cap, stacks keep adding up.
+        public int maxTurns;
         public bool permanent;
         public bool skipsTurn;
         public int damagePerSkippedTurn;
@@ -45,6 +49,9 @@ namespace GARA.Characters
         // HP restored at the start of each of the owner's turns while it lasts
         // (see CombatParticipant.TickStatuses).
         public int healPerTurn;
+
+        // The owner can't be healed while it lasts (e.g. Food Coma).
+        public bool blocksHealing;
         public int bonusDamageTakenPerHit;
         public float incomingDamageMultiplier = 1f;
         public float speedMultiplier = 1f;

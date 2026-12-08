@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a3a531018f258c40923dadbbc0740b5, type: 3}
+  m_Name: StatusIcons
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.StatusIconSet
+  entries:
+  - kind: 0
+    icon: {fileID: 21300000, guid: 98e6b4bdb77f6cc428a6af5512e7b6f0, type: 3}
+    color: {r: 0.42711174, g: 1, b: 0.44849586, a: 1}
+  - kind: 1
+    icon: {fileID: 21300000, guid: 42b271177f3f34b409a99d6a9c4e5c26, type: 3}
+    color: {r: 0.87348604, g: 1, b: 0.97457945, a: 1}
+  - kind: 2
+    icon: {fileID: 21300000, guid: 8a5b7d1c451fb964dadee33b88640d38, type: 3}
+    color: {r: 1, g: 0.8762021, b: 0.27354866, a: 1}
+  - kind: 3
+    icon: {fileID: 21300000, guid: b42ae129467d72640860be581cc2678d, type: 3}
+    color: {r: 0.5710356, g: 1, b: 0.6021415, a: 1}
+  - kind: 4
+    icon: {fileID: 21300000, guid: 6267f962b21976140ac272645b2d4cf4, type: 3}
+    color: {r: 0.7195526, g: 1, b: 0.7698779, a: 1}
+  - kind: 5
+    icon: {fileID: 21300000, guid: ce83001be83e2b7419f20a6c2331d591, type: 3}
+    color: {r: 0.5929098, g: 1, b: 0.92630607, a: 1}
+  - kind: 6
+    icon: {fileID: 21300000, guid: c3ee402e5811e8148b5c62fd1ef2760b, type: 3}
+    color: {r: 0.5101639, g: 1, b: 0.662421, a: 1}
+  - kind: 7
+    icon: {fileID: 21300000, guid: a087fab0c59d29946b19cdc02219f85f, type: 3}
+    color: {r: 1, g: 0.4638239, b: 0.4244575, a: 1}
+  - kind: 8
+    icon: {fileID: 21300000, guid: 8eeaac618a7baa747bcc729e18c60e1c, type: 3}
+    color: {r: 0.8344151, g: 0.99629354, b: 1, a: 1}
+  - kind: 9
+    icon: {fileID: 21300000, guid: 2d4cc287e149925478136c36be76e01b, type: 3}
+    color: {r: 0.0073910356, g: 1, b: 0.5764693, a: 1}
+  - kind: 10
+    icon: {fileID: 21300000, guid: 165164772af9789468f80a29259c6dfe, type: 3}
+    color: {r: 1, g: 0.47786093, b: 0.5523668, a: 1}
+  - kind: 11
+    icon: {fileID: 21300000, guid: f02bcc6e58f4b67429ac1b767f37b2f0, type: 3}
+    color: {r: 0.8669534, g: 1, b: 0.99997324, a: 1}
+  - kind: 12
+    icon: {fileID: 21300000, guid: 3c8be8c3fbd702e489d64a86b659042f, type: 3}
+    color: {r: 0.03348279, g: 1, b: 0.1700694, a: 1}
+  - kind: 13
+    icon: {fileID: 21300000, guid: 834d5c6a9885b7548ae5afa9faa8ab99, type: 3}
+    color: {r: 1, g: 0.881997, b: 0.35149306, a: 1}
+  - kind: 14
+    icon: {fileID: 21300000, guid: 95d65c87d64d0444c8d2805e4ca3cd39, type: 3}
+    color: {r: 0.24966806, g: 0.9624994, b: 1, a: 1}
+  - kind: 15
+    icon: {fileID: 21300000, guid: 1dd3ae0a491b451478c6ed4eef691cb8, type: 3}
+    color: {r: 1, g: 0.74001, b: 0.30447817, a: 1}
+  - kind: 16
+    icon: {fileID: 21300000, guid: 1e198fdc87446ef4bb93ee009b24fb15, type: 3}
+    color: {r: 1, g: 0.82292324, b: 0.42128515, a: 1}
+  - kind: 17
+    icon: {fileID: 21300000, guid: e2c9bb7d444b71c41930012d71a4bd06, type: 3}
+    color: {r: 0.5872022, g: 1, b: 0.33814037, a: 1}
+  - kind: 18
+    icon: {fileID: 21300000, guid: 46f5684f5e4e4404886c364f89ca2db4, type: 3}
+    color: {r: 0.2726367, g: 0.70052457, b: 1, a: 1}
+  - kind: 19
+    icon: {fileID: 21300000, guid: ea6368c343dfb394e9cca271ba050f30, type: 3}
+    color: {r: 0.80626154, g: 0.99526495, b: 1, a: 1}
+  - kind: 20
+    icon: {fileID: 21300000, guid: e50e468c8f3f68b4ea61f071b7884569, type: 3}
+    color: {r: 1, g: 0.5011926, b: 0.30384386, a: 1}
+  - kind: 21
+    icon: {fileID: 21300000, guid: ebde8270805277741bd0ca29fda6b457, type: 3}
+    color: {r: 1, g: 0.4213575, b: 0.3665104, a: 1}
+  - kind: 22
+    icon: {fileID: 21300000, guid: 510e2bcd71b91ec44a38b76eff628914, type: 3}
+    color: {r: 1, g: 0.35430366, b: 0.053355515, a: 1}
+  - kind: 23
+    icon: {fileID: 21300000, guid: f0836184391ed7940b11c703174d1e0a, type: 3}
+    color: {r: 1, g: 0.20216167, b: 0.09363204, a: 1}

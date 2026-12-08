@@ -18,19 +18,35 @@ namespace GARA.InputSets
         [SerializeField]
         private InputSetRetryPolicy retryPolicy = InputSetRetryPolicy.Default;
 
+        [Tooltip("Seconds between one set finishing and the next starting: no input is taken and the set timer waits. The total time limit keeps running.")]
+        [SerializeField]
+        [Min(0)]
+        private float setGap;
+
+        [Tooltip("Fraction of the total time limit given back (up to full) each time a set is cleared.")]
+        [SerializeField]
+        [Range(0f, 1f)]
+        private float setClearedTimeRefill;
+
         public InputSetDefinition[] Sets => sets;
 
         public float TotalTimeLimit => totalTimeLimit;
 
         public InputSetRetryPolicy RetryPolicy => retryPolicy;
 
+        public float SetGap => setGap;
+
+        public float SetClearedTimeRefill => setClearedTimeRefill;
+
         /// <summary>Builds an in-memory set collection (not saved as an asset) — for tests and procedurally generated set collections. Caller owns destroying it.</summary>
-        public static InputSetCollectionDefinition CreateRuntime(InputSetDefinition[] sets, float totalTimeLimit, InputSetRetryPolicy retryPolicy)
+        public static InputSetCollectionDefinition CreateRuntime(InputSetDefinition[] sets, float totalTimeLimit, InputSetRetryPolicy retryPolicy, float setGap = 0f, float setClearedTimeRefill = 0f)
         {
             var definition = CreateInstance<InputSetCollectionDefinition>();
             definition.sets = sets;
             definition.totalTimeLimit = totalTimeLimit;
             definition.retryPolicy = retryPolicy;
+            definition.setGap = Mathf.Max(0f, setGap);
+            definition.setClearedTimeRefill = Mathf.Clamp01(setClearedTimeRefill);
             return definition;
         }
 

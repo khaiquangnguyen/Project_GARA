@@ -66,6 +66,11 @@ namespace GARA.Rhythm
         [SerializeField]
         private float targetPulseDuration = 0.12f;
 
+        [Header("Timer")]
+        [Tooltip("Tint on the timer fill; it keeps this color while it drains.")]
+        [SerializeField]
+        private Color timerColor = Color.white;
+
         public float TravelDuration => travelDuration;
         public Color TargetReadyColor => targetReadyColor;
         public float TargetPulseScale => targetPulseScale;
@@ -96,6 +101,8 @@ namespace GARA.Rhythm
             rotation = Quaternion.identity;
             return false;
         }
+
+        public Color TimerColor => timerColor;
 
         public Color ColorFor(RhythmJudgement judgement)
         {

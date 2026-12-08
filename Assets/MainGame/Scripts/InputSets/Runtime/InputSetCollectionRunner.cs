@@ -25,6 +25,13 @@ namespace GARA.InputSets
         private float _timerBaseElapsed;
         private bool _completedRaised;
         private bool _timedOut;
+        private float _totalTimeRemaining;
+
+        // Between sets: counts down to the next set starting, during which
+        // nothing is expected and the set timer holds where it stopped.
+        private bool _inGap;
+        private float _gapRemaining;
+        private float _gapSetTimeRemaining;
 
         public event Action<int, int> SetStarted;
         public event Action<int, int> InputAccepted;
@@ -43,6 +50,9 @@ namespace GARA.InputSets
 
         public float ElapsedTime => _elapsedTime;
 
+        /// <summary>Time left on the total time limit, after refills; infinite without one.</summary>
+        public float TotalTimeRemaining => _definition != null && _definition.TotalTimeLimit > 0f ? Mathf.Max(0f, _totalTimeRemaining) : float.PositiveInfinity;
+
         public InputSetCollectionDefinition Definition => _definition;
 
         /// <summary>True once the set collection has ended because its total time limit ran out.</summary>
@@ -53,6 +63,9 @@ namespace GARA.InputSets
         public int CurrentInputIndex => _currentInputIndex;
 
         public int CurrentAttempt => _currentAttempt;
+
+        /// <summary>True during the pause between one set finishing and the next starting.</summary>
+        public bool IsBetweenSets => _inGap;
 
         public float CurrentSetTimeRemaining
         {
@@ -69,6 +82,11 @@ namespace GARA.InputSets
                     return float.PositiveInfinity;
                 }
 
+                if (_inGap)
+                {
+                    return _gapSetTimeRemaining;
+                }
+
                 return Mathf.Max(0f, timeLimit - (_elapsedTime - _timerBaseElapsed));
             }
         }
@@ -77,7 +95,7 @@ namespace GARA.InputSets
         {
             get
             {
-                if (!_isRunning || _currentSetIndex >= _sets.Length)
+                if (!_isRunning || _inGap || _currentSetIndex >= _sets.Length)
                 {
                     return null;
                 }
@@ -96,8 +114,10 @@ namespace GARA.InputSets
         {
             _isRunning = true;
             _elapsedTime = 0f;
+            _totalTimeRemaining = _definition != null ? _definition.TotalTimeLimit : 0f;
             _completedRaised = false;
             _timedOut = false;
+            _inGap = false;
             Array.Clear(_results, 0, _results.Length);
 
             if (_sets.Length == 0)
@@ -117,10 +137,23 @@ namespace GARA.InputSets
             }
 
             _elapsedTime += deltaSeconds;
+            _totalTimeRemaining -= deltaSeconds;
 
-            if (_definition.TotalTimeLimit > 0f && _elapsedTime >= _definition.TotalTimeLimit)
+            if (_definition.TotalTimeLimit > 0f && _totalTimeRemaining <= 0f)
             {
                 TimeOutSetCollection();
+                return;
+            }
+
+            if (_inGap)
+            {
+                _gapRemaining -= deltaSeconds;
+                if (_gapRemaining <= 0f)
+                {
+                    _inGap = false;
+                    BeginNewSet(_currentSetIndex + 1);
+                }
+
                 return;
             }
 
@@ -139,7 +172,7 @@ namespace GARA.InputSets
 
         public void Press(InputToken token)
         {
-            if (!_isRunning || _currentSetIndex >= _sets.Length)
+            if (!_isRunning || _inGap || _currentSetIndex >= _sets.Length)
             {
                 return;
             }
@@ -233,6 +266,12 @@ namespace GARA.InputSets
                 _bestProgressThisSet);
 
             _results[_currentSetIndex] = result;
+            var totalTimeLimit = _definition.TotalTimeLimit;
+            if (totalTimeLimit > 0f)
+            {
+                _totalTimeRemaining = Mathf.Min(totalTimeLimit, _totalTimeRemaining + totalTimeLimit * _definition.SetClearedTimeRefill);
+            }
+
             SetFinished?.Invoke(result);
 
             AdvanceAfterSetFinished();
@@ -244,6 +283,14 @@ namespace GARA.InputSets
             if (nextIndex >= _sets.Length)
             {
                 FinishSetCollection(false, false);
+                return;
+            }
+
+            if (_definition.SetGap > 0f)
+            {
+                _gapSetTimeRemaining = CurrentSetTimeRemaining;
+                _gapRemaining = _definition.SetGap;
+                _inGap = true;
                 return;
             }
 
@@ -322,6 +369,7 @@ namespace GARA.InputSets
             }
 
             _isRunning = false;
+            _inGap = false;
             _completedRaised = true;
             _timedOut = setCollectionTimedOut;
 

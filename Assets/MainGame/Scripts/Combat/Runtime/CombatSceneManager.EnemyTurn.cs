@@ -119,7 +119,13 @@ namespace GARA.Combat
         private bool TryResolveEnemyTargets(CombatParticipant actor, SkillCardDefinition card, out IReadOnlyList<ICombatTarget> targets)
         {
             var pool = LivingPoolFor(actor, card, out var allowRepeats);
-            targets = card.targetMode.PickRandomTargets(pool, card.multiTargetCount, allowRepeats).Cast<ICombatTarget>().ToArray();
+            var picks = card.targetMode.PickRandomTargets(pool, card.multiTargetCount, allowRepeats);
+            if (picks.Count > 0)
+            {
+                picks.AddRange(RandomSecondTargets(actor, card));
+            }
+
+            targets = picks.Cast<ICombatTarget>().ToArray();
             return targets.Count > 0;
         }
     }

@@ -1,6 +1,0 @@
-<!-- Auto generated alongside 'Unity.Pipeline.gen.csproj'. Do not edit. -->
-<Project>
-  <ItemGroup>
-    <Analyzer Include="$(SolutionDir)Packages/com.unity.pipeline/Runtime/Analyzers/IlInterpreterAnalyzer.dll" />
-  </ItemGroup>
-</Project>

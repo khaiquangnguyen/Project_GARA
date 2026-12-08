@@ -113,6 +113,13 @@ namespace GARA.Combat
         [Tooltip("From the character's starting spot, used when its definition has no statusBarAnchor.")]
         [SerializeField] private Vector3 playerStatusBarOffset = new(-0.56f, -0.81f, 0f);
 
+        [Header("Turn Order Bar")]
+        [Tooltip("Played when a skill card starts performing: pulls the turn-order bar (panel and avatars) up off the screen.")]
+        [SerializeField] private MMF_Player turnOrderBarHideFeedback;
+
+        [Tooltip("Played once that skill card has finished resolving (or is aborted): pushes the turn-order bar back down.")]
+        [SerializeField] private MMF_Player turnOrderBarShowFeedback;
+
         [Header("Minigame Visual Drivers")]
 
         [Tooltip("Scene instance of the RhythmVisualDriver prefab — shown whenever any rhythm sequence starts.")]
@@ -138,12 +145,36 @@ namespace GARA.Combat
 
         private readonly HashSet<CombatParticipant> _targetDisplayTargets = new();
 
+        private bool _isTurnOrderBarHidden;
+        private bool _isSkillCardPerforming;
+        private bool _isInputSetTimerShown;
+        private bool _isRhythmTimerShown;
+
         private void EnableOverlay()
         {
             RhythmSequencePlayer.AnySequenceStarted += ShowRhythmSequence;
             RhythmSequencePlayer.AnySequenceEnded += HideRhythmSequence;
             InputSetCollectionPlayer.AnySetCollectionStarted += ShowInputSetCollection;
             InputSetCollectionPlayer.AnySetCollectionEnded += HideInputSetCollection;
+            if (inputSetVisualDriver != null)
+            {
+                inputSetVisualDriver.TimersShownChanged += OnInputSetTimersShownChanged;
+            }
+
+            if (rhythmVisualDriver != null)
+            {
+                rhythmVisualDriver.TimerShownChanged += OnRhythmTimerShownChanged;
+            }
+
+            foreach (var slot in skillCardSlots)
+            {
+                if (slot != null)
+                {
+                    slot.Clicked += OnSkillCardSlotClicked;
+                    slot.HoverEntered += OnSkillCardSlotHoverEntered;
+                }
+            }
+
             CombatParticipant.HpChanged += RefreshHpHeart;
             CombatParticipant.HpChanged += RefreshStatusBar;
             CombatParticipant.MpChanged += RefreshStatusBar;
@@ -157,6 +188,25 @@ namespace GARA.Combat
             RhythmSequencePlayer.AnySequenceEnded -= HideRhythmSequence;
             InputSetCollectionPlayer.AnySetCollectionStarted -= ShowInputSetCollection;
             InputSetCollectionPlayer.AnySetCollectionEnded -= HideInputSetCollection;
+            if (inputSetVisualDriver != null)
+            {
+                inputSetVisualDriver.TimersShownChanged -= OnInputSetTimersShownChanged;
+            }
+
+            if (rhythmVisualDriver != null)
+            {
+                rhythmVisualDriver.TimerShownChanged -= OnRhythmTimerShownChanged;
+            }
+
+            foreach (var slot in skillCardSlots)
+            {
+                if (slot != null)
+                {
+                    slot.Clicked -= OnSkillCardSlotClicked;
+                    slot.HoverEntered -= OnSkillCardSlotHoverEntered;
+                }
+            }
+
             CombatParticipant.HpChanged -= RefreshHpHeart;
             CombatParticipant.HpChanged -= RefreshStatusBar;
             CombatParticipant.MpChanged -= RefreshStatusBar;
@@ -386,9 +436,45 @@ namespace GARA.Combat
             }
         }
 
+        // Same as highlighting the card and pressing Enter; ignored while a
+        // card is targeting, mid-minigame or resolving (see CanAct).
+        private void OnSkillCardSlotClicked(SkillCardSlot slot)
+        {
+            var index = System.Array.IndexOf(skillCardSlots, slot);
+            if (index >= 0)
+            {
+                UseSkillCard(index);
+            }
+        }
+
+        // Hovering a card selects it, the same selection A/D and the arrows
+        // move; the selection stays after the pointer leaves. Ignored
+        // whenever card selection is (see CanAct).
+        private void OnSkillCardSlotHoverEntered(SkillCardSlot slot)
+        {
+            var index = System.Array.IndexOf(skillCardSlots, slot);
+            if (index >= 0)
+            {
+                HighlightSkillCard(index);
+            }
+        }
+
         private static bool CanAfford(CombatParticipant actor, SkillCardDefinition card)
         {
             return actor.currentAp >= card.MinApToPlay && actor.currentMp >= card.mpCost && card.CanUse(actor);
+        }
+
+        // Outlines the hand slot whose card is being played (picked,
+        // targeting or performing); -1 = none.
+        private void SetPlayingCardSlot(int index)
+        {
+            for (var i = 0; i < skillCardSlots.Length; i++)
+            {
+                if (skillCardSlots[i] != null)
+                {
+                    skillCardSlots[i].SetPlaying(i == index);
+                }
+            }
         }
 
         // -1 highlights none.
@@ -410,6 +496,50 @@ namespace GARA.Combat
             if (actor?.SceneRoot != null)
             {
                 MMEventManager.TriggerEvent(new ActiveActorStateEvent(actor.SceneRoot, isActive, actor.IsPlayerControlled));
+            }
+        }
+
+        // Out of the way while a skill card performs, and whenever an input
+        // set or rhythm timer is on screen (whoever started it), so the time-draining
+        // bar has the top of the screen to itself.
+        private void SetSkillCardPerforming(bool performing)
+        {
+            _isSkillCardPerforming = performing;
+            RefreshTurnOrderBar();
+        }
+
+        private void OnInputSetTimersShownChanged(bool shown)
+        {
+            _isInputSetTimerShown = shown;
+            RefreshTurnOrderBar();
+        }
+
+        private void OnRhythmTimerShownChanged(bool shown)
+        {
+            _isRhythmTimerShown = shown;
+            RefreshTurnOrderBar();
+        }
+
+        private void RefreshTurnOrderBar()
+        {
+            var hidden = _isSkillCardPerforming || _isInputSetTimerShown || _isRhythmTimerShown;
+            if (_isTurnOrderBarHidden == hidden)
+            {
+                return;
+            }
+
+            _isTurnOrderBarHidden = hidden;
+            var interrupted = hidden ? turnOrderBarShowFeedback : turnOrderBarHideFeedback;
+            var played = hidden ? turnOrderBarHideFeedback : turnOrderBarShowFeedback;
+            if (interrupted != null)
+            {
+                interrupted.StopFeedbacks();
+            }
+
+            // Inactive during scene teardown (AbortActiveSkillCardSession runs from OnDisable), when it couldn't start its tweens.
+            if (played != null && played.gameObject.activeInHierarchy)
+            {
+                played.PlayFeedbacks();
             }
         }
 

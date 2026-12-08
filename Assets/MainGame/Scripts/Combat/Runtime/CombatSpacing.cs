@@ -10,7 +10,7 @@ namespace GARA.Combat
     {
         public static Vector3 PositionInFrontOfEnemy(Vector3 attackerHome, CombatParticipant enemy, float range)
         {
-            var enemyPosition = enemy.SceneTransform.position;
+            var enemyPosition = SlotPositionOf(enemy);
             var sideSign = Mathf.Sign(attackerHome.x - enemyPosition.x);
 
             if (sideSign == 0f)
@@ -19,6 +19,14 @@ namespace GARA.Combat
             }
 
             return enemyPosition + new Vector3(sideSign * range, 0f, 0f);
+        }
+
+        // The slot the participant occupies, not where its body is now (it
+        // may be mid-jump, knocked back or stepping).
+        public static Vector3 SlotPositionOf(CombatParticipant participant)
+        {
+            var executor = participant.SceneRoot != null ? participant.SceneRoot.GetComponent<AttackExecutor>() : null;
+            return executor != null ? executor.StandardPosition : participant.SceneTransform.position;
         }
     }
 }

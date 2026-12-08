@@ -16,13 +16,17 @@ namespace GARA.EditorTools
     // and — in play mode — a test bench that plays any of a battle
     // participant's skill cards right now (turn order, costs, loadout and
     // side ignored), normally, perfectly or with random misses, and swaps
-    // any roster slot for another character (restarting the battle), and
-    // previews the noir looks (one character noirified, or the Noir World).
+    // any roster slot for another character (restarting the battle),
+    // previews the noir looks (one character noirified, or the Noir World),
+    // and applies or clears a participant's statuses.
     public class CharacterManagerWindow : EditorWindow
     {
         private CharacterDefinition _character;
         private Vector2 _scroll;
         private string _testMessage;
+        private StatusEffectKind _statusKind = StatusEffectKind.Weakened;
+        private int _statusAmount = 2;
+        private int _healAmount = 20;
         [NonSerialized] private CharacterDefinition[] _characterPrefabs;
 
         [MenuItem("GARA/Characters/Character Manager")]
@@ -226,6 +230,7 @@ namespace GARA.EditorTools
 
             var participant = participants[current];
             DrawNoirifiedLook(participant);
+            DrawStatusTools(participant);
 
             var blocker = manager.DebugPlayBlocker;
             if (blocker != null)
@@ -302,6 +307,139 @@ namespace GARA.EditorTools
             {
                 EditorGUILayout.HelpBox("No OnNoirifiedEffect on this character (is it on its side's effect dummy?).", MessageType.None);
             }
+        }
+
+        // Real statuses through ApplyStatus (apply effect, icon row, and their
+        // gameplay), with typical values; Act Again is left out, as it needs a
+        // card and target to replay.
+        private void DrawStatusTools(CombatParticipant participant)
+        {
+            EditorGUILayout.Space(4);
+            EditorGUILayout.LabelField("Statuses", EditorStyles.boldLabel);
+
+            var active = participant.Statuses;
+            EditorGUILayout.LabelField("Active", active.Count == 0
+                ? "(none)"
+                : string.Join(", ", active.GroupBy(status => status.kind).Select(group => $"{group.Key.DisplayName()} ×{group.Sum(StackOf)}")),
+                EditorStyles.wordWrappedLabel);
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                var kinds = TestableStatusKinds;
+                var index = Mathf.Max(0, Array.IndexOf(kinds, _statusKind));
+                index = EditorGUILayout.Popup(index, kinds.Select(kind => $"{kind.DisplayName()} ({(kind.IsNegative() ? "debuff" : "buff")})").ToArray());
+                _statusKind = kinds[index];
+                _statusAmount = Mathf.Max(1, EditorGUILayout.IntField(_statusAmount, GUILayout.Width(40)));
+
+                if (GUILayout.Button("Apply", GUILayout.Width(60)))
+                {
+                    ApplyTestStatus(participant, _statusKind, _statusAmount);
+                }
+            }
+
+            EditorGUILayout.LabelField("Number: turns, or copies for Evasive/Shielded. Forms, Invisible and Rehearsed ignore it.", EditorStyles.miniLabel);
+
+            // Through Heal, like a skill would: heal effect and HP change
+            // (the effect plays even at full HP; Food Coma blocks both).
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField("Heal", GUILayout.Width(40));
+                _healAmount = Mathf.Max(1, EditorGUILayout.IntField(_healAmount, GUILayout.Width(50)));
+                EditorGUILayout.LabelField($"HP {participant.currentHp}", GUILayout.Width(70));
+                if (GUILayout.Button("Heal", GUILayout.Width(60)))
+                {
+                    participant.Heal(_healAmount);
+                }
+
+                if (GUILayout.Button("Heal (everyone)", GUILayout.Width(110)))
+                {
+                    foreach (var each in FindAnyObjectByType<CombatSceneManager>().DebugParticipants)
+                    {
+                        each.Heal(_healAmount);
+                    }
+                }
+            }
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Clear All Statuses"))
+                {
+                    participant.TakeStatuses();
+                }
+
+                if (GUILayout.Button("Clear All Statuses (everyone)"))
+                {
+                    foreach (var each in FindAnyObjectByType<CombatSceneManager>().DebugParticipants)
+                    {
+                        each.TakeStatuses();
+                    }
+                }
+            }
+        }
+
+        private static readonly StatusEffectKind[] TestableStatusKinds = Enum.GetValues(typeof(StatusEffectKind))
+            .Cast<StatusEffectKind>()
+            .Where(kind => kind != StatusEffectKind.ActingAgain)
+            .OrderBy(kind => kind.IsNegative())
+            .ThenBy(kind => kind.DisplayName())
+            .ToArray();
+
+        private static int StackOf(StatusEffectInstance status)
+        {
+            return status.kind.ExtendsOnReapply() ? (status.permanent ? 0 : status.remainingTurns) : 1;
+        }
+
+        private static void ApplyTestStatus(CombatParticipant participant, StatusEffectKind kind, int amount)
+        {
+            const string source = "character manager";
+            if (kind is StatusEffectKind.Evasive or StatusEffectKind.Shielded)
+            {
+                for (var i = 0; i < amount; i++)
+                {
+                    var copy = kind == StatusEffectKind.Evasive
+                        ? StatusEffectInstance.Permanent(kind, source)
+                        : new StatusEffectInstance(kind, 1, source);
+                    copy.evadesNextHit = kind == StatusEffectKind.Evasive;
+                    copy.blocksNextHit = kind == StatusEffectKind.Shielded;
+                    participant.ApplyStatus(copy);
+                }
+
+                return;
+            }
+
+            var opponent = participant.Allegiance == FactionTag.Player ? FactionTag.Enemy : FactionTag.Player;
+            var status = kind switch
+            {
+                StatusEffectKind.Charmed => StatusEffectInstance.Charm(opponent, amount, source),
+                StatusEffectKind.Noirified => StatusEffectInstance.Suspect(null, amount, 0.75f, source),
+                StatusEffectKind.Taunting => StatusEffectInstance.Taunt(amount, source),
+                StatusEffectKind.Invisible => StatusEffectInstance.Invisible(source),
+                StatusEffectKind.FriendlyForm => StatusEffectInstance.Form(false, 0.5f, source),
+                StatusEffectKind.FoeForm => StatusEffectInstance.Form(true, 0.5f, source),
+                StatusEffectKind.CallingCut => StatusEffectInstance.Cut(3, amount, source),
+                StatusEffectKind.ShowingByExample => StatusEffectInstance.ShowByExample(amount, source),
+                StatusEffectKind.Unfocused => StatusEffectInstance.FocusFocus(amount, source),
+                StatusEffectKind.Rehearsed => StatusEffectInstance.Permanent(kind, source),
+                _ => new StatusEffectInstance(kind, amount, source)
+            };
+
+            switch (kind)
+            {
+                case StatusEffectKind.Weakened: status.outgoingDamageMultiplier = 0.75f; break;
+                case StatusEffectKind.Powered: status.outgoingDamageMultiplier = 1.25f; break;
+                case StatusEffectKind.Vulnerable: status.incomingDamageMultiplier = 1.5f; break;
+                case StatusEffectKind.Hardened: status.incomingDamageMultiplier = 0.75f; break;
+                case StatusEffectKind.Slowed: status.speedMultiplier = 0.75f; break;
+                case StatusEffectKind.Rush: status.speedMultiplier = 1.25f; break;
+                case StatusEffectKind.Invulnerable: status.negatesHits = true; break;
+                case StatusEffectKind.WellFed: status.healPerTurn = 5; break;
+                case StatusEffectKind.FoodComa: status.blocksHealing = true; break;
+                case StatusEffectKind.Exorcised: status.skipsTurn = true; break;
+                case StatusEffectKind.Marked: status.bonusDamageTakenPerHit = 5; break;
+                case StatusEffectKind.Rehearsed: status.doublesNextCard = true; break;
+            }
+
+            participant.ApplyStatus(status);
         }
 
         // The Character field names this participant (its live instance, or

@@ -10,8 +10,6 @@ namespace GARA.Combat
     // every living player-controlled defender and plays their ParryState. A missed window is followed by a
     // cooldown; a successful parry allows an immediate retry. Timings live on
     // ParrySpec; passives can lengthen a defender's window (ParryWindowBonus).
-    // Only a party with a LetsPartyParry passive (the Filmmaker's Learn to
-    // Act), alive or defeated, can parry at all.
     public partial class CombatSceneManager
     {
         private InputAction _parry;
@@ -79,17 +77,10 @@ namespace GARA.Combat
         }
 
         // Living player-controlled characters on the side the AI actor
-        // opposes, whose party can parry.
+        // opposes.
         private List<CombatParticipant> PlayerControlledDefenders()
         {
-            return LivingEnemiesOf(_actor).Where(member => member.IsPlayerControlled && CanParry(member)).ToList();
-        }
-
-        // Whether anyone in member's party (by slot side, defeated members
-        // included) lets the party parry.
-        private bool CanParry(CombatParticipant member)
-        {
-            return _battle.AllParticipants.Any(other => other.faction == member.faction && other.Passives.LetsPartyParry);
+            return LivingEnemiesOf(_actor).Where(member => member.IsPlayerControlled).ToList();
         }
 
         private void OnParrySucceeded(CombatParticipant participant)
@@ -99,6 +90,28 @@ namespace GARA.Combat
             {
                 _parriedEveryHit[participant] = true;
             }
+
+            KnockBackParriedAttacker(participant);
+        }
+
+        // Pushes whoever swung (the damage source) away from the parrier.
+        private void KnockBackParriedAttacker(CombatParticipant parrier)
+        {
+            var attacker = CombatParticipant.DamageSource ?? _actor;
+            if (parrySpec == null || attacker == null || attacker == parrier
+                || attacker.SceneRoot == null || parrier.SceneTransform == null)
+            {
+                return;
+            }
+
+            var executor = attacker.SceneRoot.GetComponent<AttackExecutor>();
+            if (executor == null)
+            {
+                return;
+            }
+
+            var away = Mathf.Sign(attacker.SceneTransform.position.x - parrier.SceneTransform.position.x);
+            executor.KnockBack(away * parrySpec.KnockbackDistance, parrySpec.KnockbackDurationSeconds, parrySpec.KnockbackRecoverSeconds);
         }
 
         private void OnHitNotParried(CombatParticipant participant)

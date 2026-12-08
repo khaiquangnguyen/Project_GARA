@@ -76,6 +76,16 @@ namespace GARA.SkillCards.Rhythm
 
         protected abstract SkillPerformanceTiering TieringFor(CharacterDefinition actor);
 
+        // Shows a bar draining over the whole sequence while it plays.
+        protected virtual bool ShowsTimer => false;
+
+        // Played as a whiff for a bar with a move whose gates all fail; null
+        // = nothing plays for it.
+        protected virtual AttackAnimationSpec MissMoveFor(CharacterDefinition actor)
+        {
+            return null;
+        }
+
         public override ISkillInputSession CreateInputSession(ISkillInputHost host)
         {
             if (_sequence != null)
@@ -86,8 +96,9 @@ namespace GARA.SkillCards.Rhythm
             _runtimeBars = BuildBars(costsX ? host.XAp : 0);
             var sequenceBars = Array.ConvertAll(_runtimeBars, bar => new RhythmBar { notes = bar.notes ?? Array.Empty<RhythmNote>() });
             _sequence = RhythmSequenceDefinition.CreateRuntime(TimingFor(host.Actor), sequenceBars);
+            _sequence.ShowsTimer = ShowsTimer;
             var player = host.GetDriver<RhythmSequencePlayer>();
-            return new RhythmLiveSkillInputSession(player, this, TieringFor(host.Actor));
+            return new RhythmLiveSkillInputSession(player, this, TieringFor(host.Actor), MissMoveFor(host.Actor));
         }
 
         // count bars, cycling through the authored ones: each later cycle

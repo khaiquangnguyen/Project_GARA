@@ -19,6 +19,9 @@ namespace GARA.Rhythm
         public RhythmTimingWindows Windows => _windows;
         public IReadOnlyList<RhythmBar> Bars => _bars;
 
+        /// <summary>Whether the presentation shows a bar draining over the sequence's <see cref="Duration"/>. Presentation only.</summary>
+        public bool ShowsTimer { get; set; }
+
         /// <summary>Every bar's notes flattened and sorted by time — what the runner judges.</summary>
         public IReadOnlyList<RhythmNote> Notes
         {

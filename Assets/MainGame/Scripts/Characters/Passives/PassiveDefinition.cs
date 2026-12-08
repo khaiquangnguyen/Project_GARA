@@ -20,9 +20,6 @@ namespace GARA.Characters
 
         public abstract PassiveRuntimeState CreateRuntimeState();
 
-        // True lets every member of the owner's party parry, even once the
-        // owner is defeated; without one, nobody in that party can.
-        public virtual bool LetsPartyParry => false;
 
         public abstract void OnSkillCardResolved(in PassiveContext context, PassiveRuntimeState state);
 

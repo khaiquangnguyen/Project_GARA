@@ -14,55 +14,80 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
   cardId: chef_sticky_rice
   displayName: Sticky Rice
-  description: 3 input sets, 3 s each. Clear the last set to stick every enemy in sticky rice, slowing them (-25% speed) for 2 turns.
+  description: 2 input sets of 4 inputs each. Each set cleared deals 2 damage to every foe and gives each 1 stack of Slow (-25% speed), up to 2.
   icon: {fileID: 0}
   targetMode: 1
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
+  teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 0
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
   endDelay: 0.5
-  animationSpec: {fileID: 11400000, guid: 2fb2322f8b7142e987e02a642e2d4f8d, type: 2}
+  animationSpec: {fileID: 11400000, guid: 7b988ca1f670e104ca50f8aad31f7674, type: 2}
   finalePositionMode: 0
+  finaleDelay: 0.5
   perfectEffects: []
   steps:
-  - set:
-      inputs:
-      - id: 1
-      - id: 1
-      - id: 3
-      timeLimit: 3
-    move: {fileID: 0}
-    effects: []
-  - set:
-      inputs:
-      - id: 2
-      - id: 4
-      - id: 4
-      timeLimit: 3
-    move: {fileID: 0}
-    effects: []
-  - set:
-      inputs:
-      - id: 3
-      - id: 2
-      - id: 1
-      - id: 4
-      timeLimit: 3
-    move: {fileID: 11400000, guid: 2fb2322f8b7142e987e02a642e2d4f8d, type: 2}
+  - clipSet: {fileID: 11400000, guid: c922e8f325785d94bacc6e664842e396, type: 2}
+    set:
+      inputs: []
+      timeLimit: 0
+    move: {fileID: 11400000, guid: 7b988ca1f670e104ca50f8aad31f7674, type: 2}
     effects:
-    - rid: 609404912810067407
+    - rid: 4819216809858695511
+    - rid: 4819216809858695512
+  - clipSet: {fileID: 11400000, guid: faffa30000ce42b47b1a8c16c08e22db, type: 2}
+    set:
+      inputs: []
+      timeLimit: 0
+    move: {fileID: 11400000, guid: 7b988ca1f670e104ca50f8aad31f7674, type: 2}
+    effects:
+    - rid: 4819216809858695513
+    - rid: 4819216809858695514
+  movesWaitForRun: 1
+  clipSkeleton: {fileID: 0}
+  setClearedClips: []
   totalTimeLimit: 0
   finaleEffects: []
-  keyStepIndex: -1
-  levels: []
   references:
     version: 2
     RefIds:
-    - rid: 609404912810067407
-      type: {class: StickyRice, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
+    - rid: 4819216809858695511
+      type: {class: ChefHit, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
+      data:
+        damage: 2
+        satiety: 0
+    - rid: 4819216809858695512
+      type: {class: ChefSlow, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
       data:
         speedReduction: 0.25
-        turns: 3
+        stacks: 1
+        maxStacks: 2
+    - rid: 4819216809858695513
+      type: {class: ChefHit, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
+      data:
+        damage: 2
+        satiety: 0
+    - rid: 4819216809858695514
+      type: {class: ChefSlow, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
+      data:
+        speedReduction: 0.25
+        stacks: 1
+        maxStacks: 2

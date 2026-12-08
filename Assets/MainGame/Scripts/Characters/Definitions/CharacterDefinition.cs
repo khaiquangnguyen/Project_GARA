@@ -99,6 +99,10 @@ namespace GARA.Characters
         [Tooltip("Optional: the HP/MP bar follows this. Unset, it stays at the character's starting spot.")]
         public Transform statusBarAnchor;
 
+        [Header("VFX")]
+        [Tooltip("Played on an opponent each time one of this character's hits lands, at a random spot on its body; one is picked at random per hit. Empty = none.")]
+        public GameObject[] hitImpactVfx = Array.Empty<GameObject>();
+
         private void OnValidate()
         {
             var seen = new HashSet<SkillCardDefinition>();

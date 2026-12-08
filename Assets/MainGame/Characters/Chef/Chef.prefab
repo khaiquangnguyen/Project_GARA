@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8426338336770692212}
   - component: {fileID: 4193280515711190986}
   - component: {fileID: 648103587128600856}
+  - component: {fileID: 4866774813010632601}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -68,7 +69,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9d5c246ad9be64aab9583c55e3a0413b, type: 2}
+  - {fileID: 2100000, guid: ea2463ea370264c0dbef7ceaf34870dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -150,6 +151,22 @@ MonoBehaviour:
   loop: 1
   timeScale: 1
   unscaledTime: 0
+--- !u!114 &4866774813010632601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1366212397147607571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 325024b19b122074992388f8c2ad62ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.SpineOverlayAnimation
+  clip: pot
+  track: 1
+  skipBones:
+  - Bep
 --- !u!1 &5119860378491290426
 GameObject:
   m_ObjectHideFlags: 0
@@ -164,10 +181,12 @@ GameObject:
   - component: {fileID: 1165024444568223716}
   - component: {fileID: 3975124284949450235}
   - component: {fileID: 1864920420015462010}
-  - component: {fileID: 4984351150067257085}
-  - component: {fileID: 432558624749896671}
-  - component: {fileID: 4474558037944702758}
-  - component: {fileID: 3526632188604940939}
+  - component: {fileID: 1949925899500318540}
+  - component: {fileID: 1208541777962280999}
+  - component: {fileID: 7817030298174509039}
+  - component: {fileID: 8431613476256480607}
+  - component: {fileID: 485965147356139189}
+  - component: {fileID: 6940761201947825114}
   m_Layer: 0
   m_Name: States
   m_TagString: Untagged
@@ -270,7 +289,7 @@ MonoBehaviour:
   animationName: idle
   alternateClips: []
   loop: 1
---- !u!114 &4984351150067257085
+--- !u!114 &1949925899500318540
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -279,11 +298,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 5119860378491290426}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 170d6a64b93d45eebd70749d94093278, type: 3}
+  m_Script: {fileID: 11500000, guid: 67aa4a975ccf0b9418094c341ed5cac9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefChineseSpicyHotpotState
-  skillCard: {fileID: 11400000, guid: eba3ac07713548c5870d60248962e367, type: 2}
---- !u!114 &432558624749896671
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefSpicyMeatballsState
+  skillCard: {fileID: 11400000, guid: fdac51e08391ea44cbc71c845a2d5dcc, type: 2}
+--- !u!114 &1208541777962280999
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -292,11 +311,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 5119860378491290426}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 11339048deac4dfea6e32f2e79aa5391, type: 3}
+  m_Script: {fileID: 11500000, guid: e17a85bfd72dcd74781b618441826634, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefVietnameseCoffeeState
-  skillCard: {fileID: 11400000, guid: 143e7004206a47c088594f2e7ebc8c00, type: 2}
---- !u!114 &4474558037944702758
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefAllYouCanEatBuffetState
+  skillCard: {fileID: 11400000, guid: 3598f1e0924ce274a89cb0c27282f0a6, type: 2}
+--- !u!114 &7817030298174509039
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -305,11 +324,65 @@ MonoBehaviour:
   m_GameObject: {fileID: 5119860378491290426}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 057e2aa83ab24a248c8634d9e3bd8093, type: 3}
+  m_Script: {fileID: 11500000, guid: f9fb16fd8423adf45975ea00aba151a7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefPhoState
-  skillCard: {fileID: 11400000, guid: 477dd88767784218b39fc0e914bfec4c, type: 2}
---- !u!114 &3526632188604940939
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefVietnameseEggCoffeeState
+  skillCard: {fileID: 11400000, guid: 36176509dc0917a4f9842fd618c37f27, type: 2}
+--- !u!114 &8431613476256480607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5119860378491290426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 524b452b3a3734e48970f22403f77a74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefSpicyNoodlesState
+  skillCard: {fileID: 11400000, guid: 027464600226af748a73d2a143f8d7b6, type: 2}
+  potPose: wait-2
+  waitBeforeTeleport: 0.2
+  appearTime: 0.2
+  disappearTime: 0.2
+  potStaysSlots:
+  - pot
+  - pot_food
+  - pot_fire_1
+  - pot_smoke_1
+  flashShader: {fileID: 4800000, guid: 45495790b394f894a967dbf44489b57b, type: 3}
+  ghostClip: cooking-5
+  potSlot: pot
+  ghostHiddenSlots:
+  - pot
+  - pot2
+  - pot_food
+  - pot_fire_1
+  - pot_smoke_1
+  ingredientPrefixes:
+  - carrot
+  - cucumber
+  - daikon
+  - bokchoy
+  handoffTime: 0.4
+  flightTime: 0.5
+  stagger: 0.03
+  arcHeight: 0.6
+  curveSpread: 0.35
+--- !u!114 &485965147356139189
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5119860378491290426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04473368c35d8e045b5f47b263007f81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ChefBigJuicySteakState
+  skillCard: {fileID: 11400000, guid: cbcaaa7282e58c1418738ed654cbe205, type: 2}
+--- !u!114 &6940761201947825114
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -353,7 +426,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.9, y: 0.9, z: 0.9}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6739356856678669711}
@@ -569,6 +642,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b9394474aa7a41989b03790f2c5b3a80, type: 2}
   hpHeartAnchor: {fileID: 0}
   statusBarAnchor: {fileID: 0}
+  hitImpactVfx: []
   specialTiering:
     okThreshold: 0.35
     goodThreshold: 0.65
@@ -582,3 +656,7 @@ MonoBehaviour:
     resetTimerOnRetry: 1
     maxAttemptsPerSet: 0
     onExhausted: 0
+  setGap: 0.2
+  skillStartPoses:
+  - wait-1
+  - wait-2

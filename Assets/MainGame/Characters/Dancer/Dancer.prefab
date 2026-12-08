@@ -383,7 +383,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.9, y: 0.9, z: 0.9}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 54827858295293344}
@@ -451,6 +451,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 715b78b53f9a14bc8b74e63919b4da0e, type: 2}
   hpHeartAnchor: {fileID: 0}
   statusBarAnchor: {fileID: 0}
+  hitImpactVfx:
+  - {fileID: 3218044074377436034, guid: 239b355cc0ef117478b68ce5087b297d, type: 3}
   specialTiering:
     okThreshold: 0.35
     goodThreshold: 0.65
@@ -463,6 +465,7 @@ MonoBehaviour:
       good: 0.1
       ok: 0.15
       holdReleaseTolerance: 0.1
+  missMove: {fileID: 11400000, guid: 8d220ecfd794474bbb1114b534db4505, type: 2}
 --- !u!114 &1076281139041943887
 MonoBehaviour:
   m_ObjectHideFlags: 0

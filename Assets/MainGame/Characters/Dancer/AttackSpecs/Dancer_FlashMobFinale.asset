@@ -19,3 +19,4 @@ MonoBehaviour:
   impactOnEveryHit: 0
   lightEffect: {fileID: 0}
   perfectAnnouncementDrop: {fileID: 0}
+  targetEffect: {fileID: 0}

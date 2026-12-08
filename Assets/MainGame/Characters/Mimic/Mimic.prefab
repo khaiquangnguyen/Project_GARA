@@ -297,7 +297,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.9, y: 0.9, z: 0.9}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 54827858295293344}
@@ -513,3 +513,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 62b4b1c77afcb48f797ec9b8c847f258, type: 2}
   hpHeartAnchor: {fileID: 0}
   statusBarAnchor: {fileID: 0}
+  hitImpactVfx: []

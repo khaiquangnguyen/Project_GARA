@@ -146,7 +146,7 @@ namespace GARA.Combat
             }
 
             RefreshSkillCardSlots(_actor);
-            if (_actor.IsPlayerControlled && !SetCardHighlight(_highlightedCardIndex))
+            if (_actor.IsPlayerControlled && (_highlightedCardIndex < 0 || !SetCardHighlight(_highlightedCardIndex)))
             {
                 ResetCardHighlight();
             }

@@ -14,24 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.MasterchefPassive
   passiveId: masterchef
   displayName: Masterchef
-  description: Healing or newly buffing allies, and hitting or newly debuffing enemies, fills satiety. A full bar grants a Masterchef stack (a random stat up) and feeds whoever filled it - Well Fed for an ally (restores 5 HP per turn), Food Coma for an enemy (-20% speed, -20% damage dealt), for 2 turns.
+  description: 'The Chef''s cards add Satiety. At max Satiety (6), an ally gets 2 stacks of Well Fed (heals 5 HP each turn); a foe falls into a Food Coma (can''t be healed) for 2 turns. Each feeding gives the Chef 1 Proficiency for the rest of the battle: +1 to every hit and heal from the Chef, Well Fed included.'
   icon: {fileID: 0}
-  satietyCapacity: 100
-  satietyPerHeal: 15
-  satietyPerBuff: 25
-  satietyPerHit: 10
-  satietyPerDebuff: 25
-  statGains:
-  - stat: 3
-    amount: 2
-  - stat: 4
-    amount: 2
-  - stat: 5
-    amount: 2
-  - stat: 0
-    amount: 10
-  foodComaTurns: 2
-  foodComaSpeedMultiplier: 0.8
-  foodComaDamageDealtMultiplier: 0.8
-  wellFedTurns: 2
+  maxSatiety: 6
+  wellFedStacks: 2
   wellFedHealPerTurn: 5
+  foodComaTurns: 2

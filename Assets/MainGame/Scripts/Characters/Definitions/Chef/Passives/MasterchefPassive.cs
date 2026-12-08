@@ -2,158 +2,99 @@ using UnityEngine;
 
 namespace GARA.Characters.Chef
 {
-    // Chef passive: healing or newly buffing allies, and hitting or newly
-    // debuffing enemies, fills satiety. A full bar grants a Masterchef stack
-    // (a random stat up) and feeds whoever filled it: Well Fed for an ally,
-    // Food Coma for an enemy. Well Fed restores HP at the start of each of
-    // the ally's turns while it lasts. Each stack also gives xp; a level-up lets the
-    // Chef level up one special (see ChefSkillCard levels).
+    // Chef passive: the Chef's cards add Satiety to whoever they feed (see
+    // ChefHit, ChefHeal). At max Satiety the character is fed: an ally gets
+    // Well Fed (heals each turn), a foe falls into a Food Coma (can't be
+    // healed), and the Chef gains 1 Proficiency for the rest of the battle:
+    // +1 to every hit and heal from the Chef, Well Fed included.
     [CreateAssetMenu(menuName = "GARA/Characters/Passives/Masterchef", fileName = "MasterchefPassive")]
     public class MasterchefPassive : PassiveDefinition<MasterchefState>
     {
-        [Header("Satiety")]
+        [Tooltip("Satiety that feeds a character.")]
         [Min(1)]
-        [SerializeField] private int satietyCapacity = 100;
+        [SerializeField] private int maxSatiety = 6;
 
-        [Min(0)]
-        [SerializeField] private int satietyPerHeal = 15;
-
-        [Tooltip("Per status an ally didn't have yet.")]
-        [Min(0)]
-        [SerializeField] private int satietyPerBuff = 25;
-
-        [Tooltip("Per hit landed on an enemy.")]
-        [Min(0)]
-        [SerializeField] private int satietyPerHit = 10;
-
-        [Tooltip("Per status an enemy didn't have yet.")]
-        [Min(0)]
-        [SerializeField] private int satietyPerDebuff = 25;
-
-        [Header("Masterchef")]
-        [Tooltip("Each stack raises one of these, picked at random.")]
-        [SerializeField] private MasterchefStatGain[] statGains =
-        {
-            new MasterchefStatGain { stat = StatKind.Attack, amount = 2f },
-            new MasterchefStatGain { stat = StatKind.Defense, amount = 2f },
-            new MasterchefStatGain { stat = StatKind.Speed, amount = 2f },
-            new MasterchefStatGain { stat = StatKind.MaxHp, amount = 10f }
-        };
-
-        [Header("Specials xp")]
-        [Min(0)]
-        [SerializeField] private int xpPerStack = 10;
-
-        [Tooltip("Xp from level 1 to 2.")]
+        [Header("Well Fed (ally)")]
+        [Tooltip("Stacks (turns of the ally's own); it heals at the start of each.")]
         [Min(1)]
-        [SerializeField] private int xpToLevel2 = 30;
+        [SerializeField] private int wellFedStacks = 2;
 
-        [Tooltip("Extra xp each later level needs.")]
-        [Min(0)]
-        [SerializeField] private int xpGrowthPerLevel = 10;
+        [Tooltip("Plus the Chef's Proficiency.")]
+        [Min(1)]
+        [SerializeField] private int wellFedHealPerTurn = 5;
 
-        [Header("Food Coma (enemy)")]
+        [Header("Food Coma (foe)")]
+        [Tooltip("Turns of the foe's own it can't be healed.")]
         [Min(1)]
         [SerializeField] private int foodComaTurns = 2;
 
-        [SerializeField] private float foodComaSpeedMultiplier = 0.8f;
+        public int MaxSatiety => maxSatiety;
 
-        [Tooltip("Scales the damage the enemy's own skills deal.")]
-        [SerializeField] private float foodComaDamageDealtMultiplier = 0.8f;
+        // 0 when self has no Masterchef passive.
+        public static int ProficiencyOf(ICombatTarget self)
+        {
+            return TryFind(self, out _, out var state) ? state.Proficiency : 0;
+        }
 
-        [Header("Well Fed (ally)")]
-        [Tooltip("Turns of the ally's own; it heals at the start of each.")]
-        [Min(1)]
-        [SerializeField] private int wellFedTurns = 2;
+        // No-op when self has no Masterchef passive.
+        public static void AddSatiety(ICombatTarget self, ICombatTarget target, int amount)
+        {
+            if (amount > 0 && TryFind(self, out var masterchef, out var state))
+            {
+                masterchef.Fill(self, target, amount, state);
+            }
+        }
 
-        [Min(1)]
-        [SerializeField] private int wellFedHealPerTurn = 5;
+        private void Fill(ICombatTarget self, ICombatTarget target, int amount, MasterchefState state)
+        {
+            if (target == null || target.IsDefeated)
+            {
+                return;
+            }
+
+            var satiety = state.AddSatiety(target, amount);
+            Debug.Log($"[{nameof(MasterchefPassive)}] satiety {Mathf.Min(satiety, maxSatiety)}/{maxSatiety}.");
+            if (satiety < maxSatiety)
+            {
+                return;
+            }
+
+            var wellFedHeal = wellFedHealPerTurn + state.Proficiency;
+            state.Feed(target);
+            target.ApplyStatus(target.Faction == self.Faction
+                ? new StatusEffectInstance(StatusEffectKind.WellFed, wellFedStacks, passiveId) { healPerTurn = wellFedHeal }
+                : new StatusEffectInstance(StatusEffectKind.FoodComa, foodComaTurns, passiveId) { blocksHealing = true });
+        }
 
         protected override void OnSkillCardResolved(in PassiveContext context, MasterchefState state)
         {
         }
 
-        protected override void OnHealed(ICombatTarget self, ICombatTarget target, int amount, MasterchefState state)
+        protected override bool TryGetCounter(MasterchefState state, out int value)
         {
-            if (IsAlly(self, target))
-            {
-                Fill(self, target, satietyPerHeal, state);
-            }
+            value = state.Proficiency;
+            return true;
         }
 
-        protected override void OnHitLanded(ICombatTarget self, ICombatTarget target, int damage, MasterchefState state)
+        private static bool TryFind(ICombatTarget character, out MasterchefPassive masterchef, out MasterchefState state)
         {
-            if (!IsAlly(self, target))
+            var passives = character?.Passives;
+            if (passives != null)
             {
-                Fill(self, target, satietyPerHit, state);
-            }
-        }
-
-        protected override void OnStatusInflicted(ICombatTarget self, ICombatTarget target, StatusEffectInstance status, bool isNew, MasterchefState state)
-        {
-            // Its own Well Fed / Food Coma never refills the bar.
-            if (!isNew || status.sourceId == passiveId)
-            {
-                return;
-            }
-
-            var ally = IsAlly(self, target);
-            if (ally && !status.kind.IsNegative())
-            {
-                Fill(self, target, satietyPerBuff, state);
-            }
-            else if (!ally && status.kind.IsNegative())
-            {
-                Fill(self, target, satietyPerDebuff, state);
-            }
-        }
-
-        private static bool IsAlly(ICombatTarget self, ICombatTarget target)
-        {
-            return target.Faction == self.Faction;
-        }
-
-        private void Fill(ICombatTarget self, ICombatTarget target, int amount, MasterchefState state)
-        {
-            if (amount <= 0 || !state.AddSatiety(amount, satietyCapacity))
-            {
-                return;
+                foreach (var passive in passives.Passives)
+                {
+                    if (passive is MasterchefPassive found && passives.GetState(passive) is MasterchefState foundState)
+                    {
+                        masterchef = found;
+                        state = foundState;
+                        return true;
+                    }
+                }
             }
 
-            if (statGains.Length > 0)
-            {
-                var gain = statGains[Random.Range(0, statGains.Length)];
-                self.ApplyTimedModifier(TimedStatModifier.Permanent(gain.stat, gain.amount, passiveId));
-            }
-
-            self.CardMastery.AddXp(xpPerStack, XpToNext);
-
-            if (!target.IsDefeated)
-            {
-                target.ApplyStatus(IsAlly(self, target) ? CreateWellFed() : CreateFoodComa());
-            }
-        }
-
-        private int XpToNext(int level)
-        {
-            return xpToLevel2 + (level - 1) * xpGrowthPerLevel;
-        }
-
-        private StatusEffectInstance CreateFoodComa()
-        {
-            return new StatusEffectInstance(StatusEffectKind.FoodComa, foodComaTurns, passiveId)
-            {
-                speedMultiplier = foodComaSpeedMultiplier,
-                outgoingDamageMultiplier = foodComaDamageDealtMultiplier
-            };
-        }
-
-        private StatusEffectInstance CreateWellFed()
-        {
-            return new StatusEffectInstance(StatusEffectKind.WellFed, wellFedTurns, passiveId)
-            {
-                healPerTurn = wellFedHealPerTurn
-            };
+            masterchef = null;
+            state = null;
+            return false;
         }
     }
 }

@@ -3,6 +3,7 @@
   "rootNamespace": "GARA.Rhythm",
   "references": [
     "GARA.Input",
+    "GARA.InputSets",
     "Unity.InputSystem",
     "MoreMountains.Tools",
     "NaughtyAttributes.Core"

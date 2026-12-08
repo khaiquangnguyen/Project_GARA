@@ -27,6 +27,7 @@ namespace GARA.Combat
             var executor = _performerExecutor;
             var mirrorSteps = _mirrorReplay ? new List<MirrorStep>() : null;
             var state = PerformerStateOf(card);
+            var liveCardState = executor.Participant.ResolveLiveState(state) as SkillCardState;
             var stepsLanded = 0;
             var cut = false;
             var finalePending = false;
@@ -43,9 +44,14 @@ namespace GARA.Combat
             var spotlight = ShowSpotlight(card, targets);
             var shadowScreen = ShowShadowScreen(card, _performer ?? actor);
 
+            var cues = session as ILiveSkillInputCues;
             session.StepPerformed += OnStep;
             session.StepStarting += OnStepStarting;
             executor.ActionFinished += OnStepFinished;
+            if (cues != null)
+            {
+                cues.ClipCued += OnClipCued;
+            }
 
             if (shadowScreen != null && shadowScreen.IntroDuration > 0f)
             {
@@ -65,6 +71,14 @@ namespace GARA.Combat
 
             void BeginCard()
             {
+                // The character's start pose for its cards (e.g. the Chef's
+                // wait clips), before any dash-in or input.
+                var poses = card.StartPosesFor(executor.Participant.definition);
+                if (poses != null && poses.Count > 0)
+                {
+                    executor.PlayHeldLoop(poses[Random.Range(0, poses.Count)]);
+                }
+
                 if (card.positionMode == ActionPositionMode.MoveInFrontOfEnemy && targets.Count > 0)
                 {
                     executor.MoveInFrontOf(TargetsOf(false, 0)[0], state, BeginSession, session.OpeningMove);
@@ -82,6 +96,28 @@ namespace GARA.Combat
                 {
                     Unsubscribe();
                     return;
+                }
+
+                var staging = liveCardState != null ? liveCardState.BeforeLiveSession(executor, targets) : null;
+                if (staging != null)
+                {
+                    StartCoroutine(BeginSessionAfter(staging));
+                    return;
+                }
+
+                session.Begin(OnCompleted);
+            }
+
+            // The card's own staging (e.g. the foe into the Chef's pot) plays
+            // out before the input set shows.
+            IEnumerator BeginSessionAfter(IEnumerator staging)
+            {
+                yield return staging;
+                if (_activeSession != session)
+                {
+                    liveCardState.AfterLiveSkillCard();
+                    Unsubscribe();
+                    yield break;
                 }
 
                 session.Begin(OnCompleted);
@@ -106,10 +142,39 @@ namespace GARA.Combat
                 if (sequential && (executor.IsBusy || queuedSteps.Count > 0))
                 {
                     queuedSteps.Enqueue(step);
+                    // A cued clip doesn't raise ActionFinished: start the
+                    // queue once it's done.
+                    if (executor.IsEmoting && queuedSteps.Count == 1)
+                    {
+                        StartCoroutine(PlayQueueAfterEmote());
+                    }
+
                     return;
                 }
 
                 PlayStep(step);
+            }
+
+            // An input cue (e.g. a cooking clip per cleared set): animation
+            // only, cutting the last cue, never a move in progress. It holds
+            // its last frame while the sets go on; the card's end idles it.
+            void OnClipCued(string clip)
+            {
+                if (executor.IsBusy && !executor.IsEmoting || queuedSteps.Count > 0)
+                {
+                    return;
+                }
+
+                executor.PlayEmote(clip, holdPose: true);
+            }
+
+            IEnumerator PlayQueueAfterEmote()
+            {
+                yield return new WaitUntil(() => !executor.IsEmoting);
+                if (!executor.IsBusy && queuedSteps.Count > 0)
+                {
+                    PlayStep(queuedSteps.Dequeue());
+                }
             }
 
             // Lets the last step's swing finish, then holds finaleDelay.
@@ -164,13 +229,18 @@ namespace GARA.Combat
                         executor.PlayHitFeedback(finale.LightEffect);
                     }
 
-                    if (move != null && move.Projectile != null)
+                    if (step.volley != null)
                     {
-                        LaunchProjectiles(move);
+                        // Every step of the volley lands on this one swing,
+                        // each on its own picks with its own projectile.
+                        foreach (var landing in step.volley)
+                        {
+                            Land(landing, TargetsOf(false, landing.index), landing.animation != null ? landing.animation : move);
+                        }
                     }
                     else
                     {
-                        ApplyStepEffects();
+                        Land(step, stepTargets, move);
                     }
 
                     LandDrops();
@@ -185,13 +255,25 @@ namespace GARA.Combat
                     }
                 });
 
+                void Land(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move)
+                {
+                    if (move != null && move.Projectile != null)
+                    {
+                        LaunchProjectiles(landing, landingTargets, move);
+                    }
+                    else
+                    {
+                        ApplyStepEffects(landing, landingTargets, move);
+                    }
+                }
+
                 // One projectile per target; the step's effects land once the
                 // last one arrives.
-                void LaunchProjectiles(AttackAnimationSpec move)
+                void LaunchProjectiles(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move)
                 {
                     var from = executor.Participant.SceneTransform;
                     var inFlight = 0;
-                    foreach (var target in stepTargets)
+                    foreach (var target in landingTargets)
                     {
                         if (from == null || !(target is CombatParticipant { SceneTransform: { } to }))
                         {
@@ -206,27 +288,32 @@ namespace GARA.Combat
                             _projectilesInFlight = Mathf.Max(0, _projectilesInFlight - 1);
                             if (--inFlight == 0)
                             {
-                                ApplyStepEffects();
+                                ApplyStepEffects(landing, landingTargets, move);
                             }
                         });
                     }
 
                     if (inFlight == 0)
                     {
-                        ApplyStepEffects();
+                        ApplyStepEffects(landing, landingTargets, move);
                     }
                 }
 
-                void ApplyStepEffects()
+                void ApplyStepEffects(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move)
                 {
-                    if (step.effects == null)
+                    if (landing.isFinale)
+                    {
+                        PlayFinaleTargetEffect(move, landingTargets);
+                    }
+
+                    if (landing.effects == null)
                     {
                         return;
                     }
 
-                    if (!step.isFinale)
+                    if (!landing.isFinale)
                     {
-                        foreach (var target in stepTargets)
+                        foreach (var target in landingTargets)
                         {
                             if (!struck.Contains(target))
                             {
@@ -238,18 +325,18 @@ namespace GARA.Combat
                     CombatParticipant.DamageSource = actor;
                     try
                     {
-                        foreach (var effect in step.effects)
+                        foreach (var effect in landing.effects)
                         {
                             if (effect != null)
                             {
-                                effect.ApplyEffect(new SkillEffectContext(battleQuery, actor, stepTargets, step.performance));
+                                effect.ApplyEffect(new SkillEffectContext(battleQuery, actor, landingTargets, landing.performance));
                             }
                         }
 
                         // The mirror replays the bars only, never the finale.
-                        if (!step.isFinale)
+                        if (!landing.isFinale)
                         {
-                            mirrorSteps?.Add(new MirrorStep(step, stepTargets, positionMode, actor.SceneTransform != null ? actor.SceneTransform.position : (Vector3?)null, swingTime));
+                            mirrorSteps?.Add(new MirrorStep(landing, landingTargets, positionMode, actor.SceneTransform != null ? actor.SceneTransform.position : (Vector3?)null, swingTime));
                         }
 
                         SyncMirrorFigures();
@@ -464,6 +551,14 @@ namespace GARA.Combat
             IEnumerator FinishLiveSkillCard(SkillCardDefinition finishedCard, IReadOnlyList<ICombatTarget> finishedTargets, SkillPerformance performance, bool notify)
             {
                 yield return new WaitUntil(() => !executor.IsBusy && !finalePending && queuedSteps.Count == 0);
+                // A cue still holding its pose (e.g. no move played after
+                // it) idles now that the card is done.
+                executor.ReleaseHeldPose();
+                if (liveCardState != null)
+                {
+                    liveCardState.AfterLiveSkillCard();
+                }
+
                 alliesDancing = false;
                 Unsubscribe();
                 if (spotlight != null)
@@ -490,6 +585,11 @@ namespace GARA.Combat
 
             void Unsubscribe()
             {
+                if (cues != null)
+                {
+                    cues.ClipCued -= OnClipCued;
+                }
+
                 session.StepPerformed -= OnStep;
                 session.StepStarting -= OnStepStarting;
                 executor.ActionFinished -= OnStepFinished;
@@ -590,6 +690,26 @@ namespace GARA.Combat
             }
 
             return drops;
+        }
+
+        // Plays the finale spec's target effect on each target it lands on,
+        // parented so it follows the target.
+        private void PlayFinaleTargetEffect(AttackAnimationSpec move, IReadOnlyList<ICombatTarget> targets)
+        {
+            // Unity's == null, as in DropPerfectAnnouncements.
+            var template = move is FinaleAttackAnimationSpec finale ? finale.TargetEffect : null;
+            if (template == null)
+            {
+                return;
+            }
+
+            foreach (var target in targets)
+            {
+                if (target is CombatParticipant participant && participant.SceneRoot != null)
+                {
+                    PlayTargetVfx(template, participant);
+                }
+            }
         }
 
         // Spawns the card's spotlight over the targets, held until the caller

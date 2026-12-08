@@ -22,6 +22,18 @@ namespace GARA.InputSets
         [SerializeField]
         private InputSetTokenIcon[] tokenIcons = Array.Empty<InputSetTokenIcon>();
 
+        [Tooltip("Optional. Replaces the token's icon sprite while it waits its turn (its rotation still applies). Empty keeps the token's icon.")]
+        [SerializeField]
+        private Sprite pendingSprite;
+
+        [Tooltip("Optional. Replaces the token's icon sprite while it's the next one to press. Empty keeps the token's icon.")]
+        [SerializeField]
+        private Sprite currentSprite;
+
+        [Tooltip("Optional. Replaces the token's icon sprite once it's pressed correctly. Empty keeps the token's icon.")]
+        [SerializeField]
+        private Sprite acceptedSprite;
+
         [SerializeField]
         private Color pendingColor = new Color(1f, 1f, 1f, 0.5f);
 
@@ -73,6 +85,20 @@ namespace GARA.InputSets
                     return acceptedColor;
                 default:
                     return pendingColor;
+            }
+        }
+
+        /// <summary>Sprite that replaces the token's icon in <paramref name="state"/>; null keeps the icon.</summary>
+        public Sprite SpriteFor(InputSetTokenState state)
+        {
+            switch (state)
+            {
+                case InputSetTokenState.Current:
+                    return currentSprite;
+                case InputSetTokenState.Accepted:
+                    return acceptedSprite;
+                default:
+                    return pendingSprite;
             }
         }
 

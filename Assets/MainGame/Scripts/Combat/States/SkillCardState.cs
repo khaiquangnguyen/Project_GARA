@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using GARA.Characters;
 using NaughtyAttributes;
 using UnityEngine;
@@ -21,6 +23,21 @@ namespace GARA.Combat
         private SkillCardDefinition skillCard;
 
         public override SkillCardDefinition SkillCard => skillCard;
+
+        // Live cards: staging that runs once the performer is in position,
+        // before the input set shows (e.g. the Chef putting the foe in the
+        // pot). The session begins when the routine ends; null to begin at
+        // once.
+        public virtual IEnumerator BeforeLiveSession(AttackExecutor executor, IReadOnlyList<ICombatTarget> targets)
+        {
+            return null;
+        }
+
+        // Live cards: undoes BeforeLiveSession's staging once the card is
+        // done. Also called if the session never began.
+        public virtual void AfterLiveSkillCard()
+        {
+        }
 
         protected override AttackAnimationSpec DefaultSpec => skillCard != null ? skillCard.animationSpec : null;
 

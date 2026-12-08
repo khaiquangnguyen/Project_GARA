@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GARA.Characters;
 using GARA.InputSets;
 using NaughtyAttributes;
+using Spine.Unity;
 using UnityEngine;
 
 namespace GARA.SkillCards.InputSets
@@ -14,6 +15,19 @@ namespace GARA.SkillCards.InputSets
     {
         [SerializeField]
         private InputSetCardStep[] steps = Array.Empty<InputSetCardStep>();
+
+        [Tooltip("Every set's move waits until the run ends (all sets done, or the timer out), then one swing (the first's move) lands all of them at once, each on its own targets; a move with no effects is dropped (setClearedClips covers the sets). Off: each plays the moment its set finishes.")]
+        [SerializeField]
+        private bool movesWaitForRun;
+
+        [Tooltip("Only feeds the Set Cleared Clips dropdowns below: the user's skeleton.")]
+        [SerializeField]
+        private SkeletonDataAsset clipSkeleton;
+
+        [Tooltip("Animation only: one of these clips (picked at random, never the same twice in a row) plays on the user each time a set is cleared, while the run goes on. Pick which clips the card uses; one = always that one. A step with a Clip Set plays its own clip instead.")]
+        [SpineAnimation(dataField: nameof(clipSkeleton))]
+        [SerializeField]
+        private string[] setClearedClips = Array.Empty<string>();
 
         [Tooltip("Seconds for the whole run; 0 = no limit.")]
         [SerializeField]
@@ -32,6 +46,7 @@ namespace GARA.SkillCards.InputSets
         // The set collection of the current (or last) use.
         public InputSetCollectionDefinition Collection => _collection;
         public IReadOnlyList<InputSetCardStep> Steps => steps;
+        public IReadOnlyList<string> SetClearedClips => setClearedClips;
 
         protected override bool IsLive => true;
 
@@ -55,11 +70,31 @@ namespace GARA.SkillCards.InputSets
             }
         }
 
+        // True: each step's move waits for the last one's to finish instead
+        // of cutting it off.
+        protected virtual bool StepsPlayInOrder => false;
+
         protected abstract SkillPerformanceTiering TieringFor(CharacterDefinition actor);
 
         protected abstract InputSetScoreModel ScoreModelFor(CharacterDefinition actor);
 
         protected abstract InputSetRetryPolicy RetryPolicyFor(CharacterDefinition actor);
+
+        // Seconds between one set finishing and the next starting.
+        protected virtual float SetGapFor(CharacterDefinition actor)
+        {
+            return 0f;
+        }
+
+        // True: one timer for the whole run, the sets' own limits summed into
+        // it (unless Total Time Limit is set), instead of a timer per set.
+        protected virtual bool SharesTimerAcrossSets => false;
+
+        // Fraction of the total time limit a cleared set gives back.
+        protected virtual float SetClearedTimeRefillFor(CharacterDefinition actor)
+        {
+            return 0f;
+        }
 
         public override ISkillInputSession CreateInputSession(ISkillInputHost host)
         {
@@ -68,10 +103,29 @@ namespace GARA.SkillCards.InputSets
                 Destroy(_collection);
             }
 
-            var sets = Array.ConvertAll(steps, step => step.set);
-            _collection = InputSetCollectionDefinition.CreateRuntime(sets, totalTimeLimit, RetryPolicyFor(host.Actor));
+            var sets = Array.ConvertAll(steps, step => step.Set);
+            var timeLimit = totalTimeLimit;
+            if (SharesTimerAcrossSets)
+            {
+                var summed = 0f;
+                for (var i = 0; i < sets.Length; i++)
+                {
+                    summed += Mathf.Max(0f, sets[i].timeLimit);
+                    sets[i].timeLimit = 0f;
+                }
+
+                if (timeLimit <= 0f)
+                {
+                    timeLimit = summed;
+                }
+            }
+
+            _collection = InputSetCollectionDefinition.CreateRuntime(sets, timeLimit, RetryPolicyFor(host.Actor), SetGapFor(host.Actor), SetClearedTimeRefillFor(host.Actor));
             var player = host.GetDriver<InputSetCollectionPlayer>();
-            return new InputSetLiveSkillInputSession(player, this, FinaleEffectsFor(host), TieringFor(host.Actor), ScoreModelFor(host.Actor));
+            // Held moves arrive together at the end, so they have to queue.
+            return StepsPlayInOrder || movesWaitForRun
+                ? new SequentialInputSetLiveSkillInputSession(player, this, FinaleEffectsFor(host), TieringFor(host.Actor), ScoreModelFor(host.Actor), movesWaitForRun)
+                : new InputSetLiveSkillInputSession(player, this, FinaleEffectsFor(host), TieringFor(host.Actor), ScoreModelFor(host.Actor), false);
         }
 
         // The finale effects this use runs, e.g. plus its user's card-level
@@ -96,9 +150,22 @@ namespace GARA.SkillCards.InputSets
                 Debug.LogWarning($"{name}: LiveInputSetSkillCard has no steps.", this);
             }
 
+            var skeletonData = clipSkeleton != null ? clipSkeleton.GetSkeletonData(true) : null;
+            if (skeletonData != null)
+            {
+                foreach (var clip in setClearedClips)
+                {
+                    if (!string.IsNullOrEmpty(clip) && skeletonData.FindAnimation(clip) == null)
+                    {
+                        Debug.LogWarning($"{name}: set-cleared clip '{clip}' isn't on {clipSkeleton.name}.", this);
+                    }
+                }
+            }
+
             for (var s = 0; s < steps.Length; s++)
             {
-                if (steps[s].set.inputs == null || steps[s].set.inputs.Length == 0)
+                var inputs = steps[s].Set.inputs;
+                if (inputs == null || inputs.Length == 0)
                 {
                     Debug.LogWarning($"{name}: step {s + 1} has no inputs.", this);
                 }
@@ -107,10 +174,6 @@ namespace GARA.SkillCards.InputSets
                 if (steps[s].move == null && hasEffects)
                 {
                     Debug.LogWarning($"{name}: step {s + 1} has effects but no move — they never resolve.", this);
-                }
-                else if (steps[s].move != null && !hasEffects)
-                {
-                    Debug.LogWarning($"{name}: step {s + 1} has a move but no effects — it never plays.", this);
                 }
             }
         }

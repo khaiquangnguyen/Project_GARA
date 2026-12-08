@@ -18,10 +18,14 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 683b0b7dc510b4bf59e0925a8091b328, type: 3}
   targetMode: 12
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
   movesOnBeats: 1
   beatClip: atk
   teleportBetweenSteps: 0
@@ -50,27 +54,27 @@ MonoBehaviour:
     - input:
         id: 2
       kind: 0
-      time: 0.3
+      time: 0.5
       holdDuration: 0
     - input:
         id: 3
       kind: 0
-      time: 0.6
+      time: 1
       holdDuration: 0
     - input:
         id: 4
       kind: 0
-      time: 0.9
+      time: 1.5
       holdDuration: 0
     - input:
         id: 3
       kind: 0
-      time: 1.2
+      time: 2
       holdDuration: 0
     - input:
         id: 2
       kind: 0
-      time: 1.5
+      time: 2.5
       holdDuration: 0
     move: {fileID: 11400000, guid: 8bda6358900f423ea2006ae5694cafe3, type: 2}
     effects:
@@ -81,4 +85,4 @@ MonoBehaviour:
     RefIds:
     - rid: 609404912810066075
       type: {class: AllNotesHitRequiredForRehearsal, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
-      data: {}
+      data: 

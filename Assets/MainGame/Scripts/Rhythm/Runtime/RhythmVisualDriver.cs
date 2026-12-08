@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GARA.Input;
+using GARA.InputSets;
 using MoreMountains.Feedbacks;
 using MoreMountains.Tools;
 using NaughtyAttributes;
@@ -36,6 +37,10 @@ namespace GARA.Rhythm
         [Tooltip("Optional. Shown only while a sequence is being presented — enabled by Show, disabled by Hide.")]
         [SerializeField]
         private GameObject background;
+
+        [Tooltip("Optional. Drains over the sequence's whole duration; shown only for sequences that ask for it (e.g. Dancer cards).")]
+        [SerializeField]
+        private InputSetTimerView timer;
 
         [Header("Feedbacks (optional)")]
         [Tooltip("Played at the target point when a sequence starts showing.")]
@@ -74,6 +79,12 @@ namespace GARA.Rhythm
         [SerializeField]
         private MMF_Player missFeedback;
 
+        /// <summary>Raised as the timer starts showing (true) or starts leaving (false) — e.g. to clear the top of the screen for it.</summary>
+        public event Action<bool> TimerShownChanged;
+
+        /// <summary>True while the timer is on screen or appearing.</summary>
+        public bool IsTimerShown => timer != null && timer.IsShown;
+
         private readonly Dictionary<int, RhythmNoteView> _activeNotes = new Dictionary<int, RhythmNoteView>();
         private readonly HashSet<int> _warnedUnmappedTokenIds = new HashSet<int>();
         private RhythmSequenceRunner _boundRunner;
@@ -103,12 +114,26 @@ namespace GARA.Rhythm
                 throw new InvalidOperationException($"{nameof(RhythmVisualDriver)} on '{name}' has no target point assigned.");
             }
 
-            SetBackgroundVisible(false);
+            SetBackgroundVisible(false, true);
+            SetTimerVisible(false, true);
+            if (timer != null)
+            {
+                timer.ShownChanged += HandleTimerShownChanged;
+            }
         }
 
         private void OnDestroy()
         {
-            Unbind();
+            Unbind(true);
+            if (timer != null)
+            {
+                timer.ShownChanged -= HandleTimerShownChanged;
+            }
+        }
+
+        private void HandleTimerShownChanged(bool shown)
+        {
+            TimerShownChanged?.Invoke(shown);
         }
 
         /// <summary>Starts presenting <paramref name="runner"/>, replacing whatever was shown before.</summary>
@@ -126,6 +151,12 @@ namespace GARA.Rhythm
             _boundRunner.NoteWindowOpened += HandleWindowOpened;
             _boundRunner.NoteJudged += HandleNoteJudged;
             SetBackgroundVisible(true);
+            if (_boundRunner.Definition.ShowsTimer)
+            {
+                SetTimerVisible(true);
+                UpdateTimer(_boundRunner);
+            }
+
             PlayFeedback(sequenceStartedFeedback, targetPoint.position);
         }
 
@@ -149,9 +180,10 @@ namespace GARA.Rhythm
 
             SpawnDueNotes(_boundRunner);
             UpdateActiveNotePositions(_boundRunner);
+            UpdateTimer(_boundRunner);
         }
 
-        private void Unbind()
+        private void Unbind(bool instant = false)
         {
             if (_boundRunner != null)
             {
@@ -170,7 +202,28 @@ namespace GARA.Rhythm
             }
 
             _activeNotes.Clear();
-            SetBackgroundVisible(false);
+            SetBackgroundVisible(false, instant);
+            SetTimerVisible(false, instant);
+        }
+
+        private void UpdateTimer(RhythmSequenceRunner runner)
+        {
+            if (timer == null || !runner.Definition.ShowsTimer)
+            {
+                return;
+            }
+
+            var duration = runner.Definition.Duration;
+            var normalized = duration > 0f ? Mathf.Clamp01(1f - runner.ElapsedTime / duration) : 0f;
+            timer.SetFill(normalized, spec.TimerColor);
+        }
+
+        private void SetTimerVisible(bool visible, bool instant = false)
+        {
+            if (timer != null)
+            {
+                timer.SetVisible(visible, instant);
+            }
         }
 
         private void SpawnDueNotes(RhythmSequenceRunner runner)
@@ -291,9 +344,19 @@ namespace GARA.Rhythm
             }
         }
 
-        private void SetBackgroundVisible(bool visible)
+        // Slides in / out through its SlideInPanel when it has one; otherwise just toggles.
+        private void SetBackgroundVisible(bool visible, bool instant = false)
         {
-            if (background != null)
+            if (background == null)
+            {
+                return;
+            }
+
+            if (background.TryGetComponent<SlideInPanel>(out var panel))
+            {
+                panel.SetVisible(visible, instant);
+            }
+            else
             {
                 background.SetActive(visible);
             }

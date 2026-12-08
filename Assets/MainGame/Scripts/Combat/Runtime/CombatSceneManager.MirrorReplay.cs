@@ -109,7 +109,7 @@ namespace GARA.Combat
                 this.spot = spot;
                 this.swingTime = swingTime;
                 targetSpots = spot.HasValue
-                    ? targets.OfType<CombatParticipant>().Where(target => target.SceneTransform != null).Select(target => target.SceneTransform.position).ToArray()
+                    ? targets.OfType<CombatParticipant>().Where(target => target.SceneTransform != null).Select(CombatSpacing.SlotPositionOf).ToArray()
                     : null;
             }
         }
@@ -483,7 +483,7 @@ namespace GARA.Combat
                         continue;
                     }
 
-                    var offset = participant.SceneTransform.position - spot;
+                    var offset = CombatSpacing.SlotPositionOf(participant) - spot;
                     var distance = new Vector2(offset.x, offset.y).magnitude;
                     if (distance <= best)
                     {

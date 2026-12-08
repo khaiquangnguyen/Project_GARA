@@ -16,23 +16,26 @@ MonoBehaviour:
   tokenIcons:
   - token:
       id: 1
-    sprite: {fileID: -2701988762691334674, guid: c8abfbe9807411d4fb78b0ccbe211234, type: 3}
+    sprite: {fileID: 9222830955643605613, guid: 5ad83a1aaa15d28448b94fe127294da5, type: 3}
     rotationDegrees: 0
   - token:
       id: 2
-    sprite: {fileID: -2701988762691334674, guid: c8abfbe9807411d4fb78b0ccbe211234, type: 3}
+    sprite: {fileID: 9222830955643605613, guid: 5ad83a1aaa15d28448b94fe127294da5, type: 3}
     rotationDegrees: 90
   - token:
       id: 3
-    sprite: {fileID: -2701988762691334674, guid: c8abfbe9807411d4fb78b0ccbe211234, type: 3}
+    sprite: {fileID: 9222830955643605613, guid: 5ad83a1aaa15d28448b94fe127294da5, type: 3}
     rotationDegrees: 180
   - token:
       id: 4
-    sprite: {fileID: -2701988762691334674, guid: c8abfbe9807411d4fb78b0ccbe211234, type: 3}
+    sprite: {fileID: 9222830955643605613, guid: 5ad83a1aaa15d28448b94fe127294da5, type: 3}
     rotationDegrees: -90
-  pendingColor: {r: 0.36, g: 0.36, b: 0.42, a: 1}
+  pendingSprite: {fileID: 9222830955643605613, guid: 5ad83a1aaa15d28448b94fe127294da5, type: 3}
+  currentSprite: {fileID: 9222830955643605613, guid: 5ad83a1aaa15d28448b94fe127294da5, type: 3}
+  acceptedSprite: {fileID: -2621787185357728694, guid: 5ad83a1aaa15d28448b94fe127294da5, type: 3}
+  pendingColor: {r: 1, g: 1, b: 1, a: 1}
   currentColor: {r: 1, g: 1, b: 1, a: 1}
-  acceptedColor: {r: 0.98, g: 0.42, b: 0.5, a: 1}
+  acceptedColor: {r: 1, g: 1, b: 1, a: 1}
   timerNormalColor: {r: 1, g: 1, b: 1, a: 1}
-  timerWarningColor: {r: 1, g: 0, b: 0, a: 1}
+  timerWarningColor: {r: 1, g: 0.45, b: 0.35, a: 1}
   timerWarningThreshold: 0.25

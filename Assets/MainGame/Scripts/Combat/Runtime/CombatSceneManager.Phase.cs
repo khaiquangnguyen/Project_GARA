@@ -13,7 +13,7 @@ namespace GARA.Combat
     // The player-facing turn loop: one Combat Phase per turn, in which skill
     // cards are repeatable — each gated only by AP+MP affordability and the
     // actor's executor being idle between uses — until the player ends the
-    // phase with EndPhase (Space). A/D move the card highlight and
+    // phase with EndPhase (Space). A/D or the arrow keys move the card highlight and
     // UseSkill (Enter) selects the highlighted card; the same public calls (see
     // "Skill card selection" below) are open to any other driver. A
     // card can come from anywhere in the actor's combat loadout
@@ -76,6 +76,17 @@ namespace GARA.Combat
         private int _requiredTargetCount;
         private bool _allowRepeatTargets;
 
+        // The mode of the stage being picked: the card's targetMode, or its
+        // secondTargetMode once the first stage is done.
+        private SpecialTargetMode _targetingMode;
+
+        // Set while picking a card's second stage (picksSecondTargets): the
+        // first stage's picks, and what it picked from, to undo back into it.
+        private List<ICombatTarget> _firstStagePicks;
+        private List<CombatParticipant> _firstStagePool;
+        private int _firstStageRequired;
+        private bool _firstStageAllowRepeats;
+
         private void AwakePhase()
         {
             var map = combatInputActions.FindActionMap("Combat");
@@ -137,6 +148,7 @@ namespace GARA.Combat
         {
             _battle = battle;
             _executors = executors;
+            MeasureIdleBodies();
             BindNoirWorld(_battle.NoirWorld);
 
             foreach (var participant in _battle.AllParticipants)
@@ -173,6 +185,8 @@ namespace GARA.Combat
             HideTargetDisplays();
             EndPerformance();
             SnapRetreatedBack();
+            SetPlayingCardSlot(-1);
+            SetSkillCardPerforming(false);
             _phaseActionState = PhaseActionState.Regular;
             EndDebugPlay();
         }
@@ -255,11 +269,18 @@ namespace GARA.Combat
             return CanAct() && StepCardHighlight(step);
         }
 
-        // Skips empty hand slots.
+        // Skips empty hand slots. With nothing focused, either direction
+        // focuses the first card instead of moving.
         private bool StepCardHighlight(int step)
         {
             const int count = CombatParticipant.HandSlotCount;
             var index = _highlightedCardIndex;
+            if (index < 0)
+            {
+                index = -1;
+                step = 1;
+            }
+
             for (var i = 0; i < count; i++)
             {
                 index = ((index + step) % count + count) % count;
@@ -290,7 +311,10 @@ namespace GARA.Combat
         // cursor, All selects the whole pool and needs one confirm. The card
         // fires on the last pick, and resources are only spent then, so
         // cancelling costs nothing. Target displays (HP hearts, ...) show
-        // only for whoever's currently selected.
+        // only for whoever's currently selected. A card that picksSecondTargets
+        // then picks again from its secondTargetMode (the first stage's picks
+        // stay marked); undoing past the second stage's first pick goes back
+        // into the first stage. The card gets both stages' picks, in order.
 
         public bool IsPickingSkillCardTargets => _phaseActionState == PhaseActionState.SkillCardTargeting;
 
@@ -307,7 +331,7 @@ namespace GARA.Combat
                 return false;
             }
 
-            if (_targetingCard.targetMode.IsAll())
+            if (_targetingMode.IsAll())
             {
                 _pickedTargets.AddRange(targetSelector.Candidates);
             }
@@ -322,27 +346,85 @@ namespace GARA.Combat
                 _pickedTargets.Add(target);
             }
 
-            if (!_targetingCard.targetMode.IsAll() && _pickedTargets.Count < _requiredTargetCount)
+            if (!_targetingMode.IsAll() && _pickedTargets.Count < _requiredTargetCount)
             {
                 OnPickedTargetsChanged();
                 return true;
             }
 
+            if (_targetingCard.picksSecondTargets && _firstStagePicks == null && TryBeginSecondTargetStage())
+            {
+                return true;
+            }
+
             var card = _targetingCard;
-            var targets = _pickedTargets.ToArray();
+            var targets = _firstStagePicks != null ? _firstStagePicks.Concat(_pickedTargets).ToArray() : _pickedTargets.ToArray();
             ClearTargetPicking();
             _phaseActionState = PhaseActionState.Regular;
-            return CommitSkillCard(card, targets);
+            if (!CommitSkillCard(card, targets))
+            {
+                SetPlayingCardSlot(-1);
+                return false;
+            }
+
+            return true;
         }
 
         public bool UndoSkillCardTarget()
         {
-            if (!IsPickingSkillCardTargets || _pickedTargets.Count == 0)
+            if (!IsPickingSkillCardTargets)
             {
                 return false;
             }
 
+            if (_pickedTargets.Count == 0)
+            {
+                return ReturnToFirstTargetStage();
+            }
+
             _pickedTargets.RemoveAt(_pickedTargets.Count - 1);
+            OnPickedTargetsChanged();
+            return true;
+        }
+
+        // Starts the second stage over the card's secondTargetMode. False
+        // (the card fires on the first stage's picks alone) if that pool
+        // has nobody.
+        private bool TryBeginSecondTargetStage()
+        {
+            var card = _targetingCard;
+            var pool = LivingPoolFor(_actor, card, card.secondTargetMode, false, out var allowRepeats);
+            var required = RequiredTargetCount(card, card.secondTargetMode, pool.Count, allowRepeats);
+            if (required == 0)
+            {
+                return false;
+            }
+
+            _firstStagePicks = new List<ICombatTarget>(_pickedTargets);
+            _firstStagePool = targetSelector.Candidates.ToList();
+            _firstStageRequired = _requiredTargetCount;
+            _firstStageAllowRepeats = _allowRepeatTargets;
+            BeginTargetStage(card.secondTargetMode, pool, required, allowRepeats);
+            return true;
+        }
+
+        // From the second stage with nothing picked yet: back into the first,
+        // its last pick undone (all of them, for an All mode's one confirm).
+        private bool ReturnToFirstTargetStage()
+        {
+            if (_firstStagePicks == null)
+            {
+                return false;
+            }
+
+            var picks = _firstStagePicks;
+            _firstStagePicks = null;
+            BeginTargetStage(_targetingCard.targetMode, _firstStagePool, _firstStageRequired, _firstStageAllowRepeats);
+            if (!_targetingMode.IsAll() && picks.Count > 1)
+            {
+                _pickedTargets.AddRange(picks.Take(picks.Count - 1));
+            }
+
             OnPickedTargetsChanged();
             return true;
         }
@@ -357,24 +439,38 @@ namespace GARA.Combat
 
             ClearTargetPicking();
             _phaseActionState = PhaseActionState.Regular;
+            SetPlayingCardSlot(-1);
             return true;
         }
 
         private void BeginTargetPicking(SkillCardDefinition card, List<CombatParticipant> pool, int requiredTargetCount, bool allowRepeats)
         {
             _targetingCard = card;
+            _firstStagePicks = null;
+            _phaseActionState = PhaseActionState.SkillCardTargeting;
+            BeginTargetStage(card.targetMode, pool, requiredTargetCount, allowRepeats);
+        }
+
+        private void BeginTargetStage(SpecialTargetMode mode, List<CombatParticipant> pool, int requiredTargetCount, bool allowRepeats)
+        {
+            _targetingMode = mode;
             _requiredTargetCount = requiredTargetCount;
             _allowRepeatTargets = allowRepeats;
             _pickedTargets.Clear();
-            _phaseActionState = PhaseActionState.SkillCardTargeting;
-            targetSelector.BeginSelection(pool, card.targetMode.IsAll());
+            targetSelector.BeginSelection(pool, mode.IsAll());
+            if (_firstStagePicks != null)
+            {
+                targetSelector.SetMarked(_firstStagePicks.OfType<CombatParticipant>());
+            }
+
             RefreshTargetPreview();
             SkillCardTargetsChanged?.Invoke(_pickedTargets, _requiredTargetCount);
         }
 
         private void OnPickedTargetsChanged()
         {
-            targetSelector.SetMarked(_pickedTargets.OfType<CombatParticipant>());
+            var marked = _firstStagePicks != null ? _firstStagePicks.Concat(_pickedTargets) : _pickedTargets;
+            targetSelector.SetMarked(marked.OfType<CombatParticipant>());
             RefreshTargetPreview();
             SkillCardTargetsChanged?.Invoke(_pickedTargets, _requiredTargetCount);
         }
@@ -400,6 +496,8 @@ namespace GARA.Combat
             _requiredTargetCount = 0;
             _allowRepeatTargets = false;
             _pickedTargets.Clear();
+            _firstStagePicks = null;
+            _firstStagePool = null;
             SkillCardTargetsChanged?.Invoke(_pickedTargets, 0);
         }
 
@@ -416,17 +514,16 @@ namespace GARA.Combat
             return true;
         }
 
+        // Card selection starts with nothing focused; the first move
+        // (arrows / A/D) focuses the first card (see StepCardHighlight).
         private void ResetCardHighlight()
         {
             _highlightedCardIndex = -1;
-            if (!StepCardHighlight(1))
-            {
-                HighlightSkillCardSlot(-1);
-                HighlightedSkillCardChanged?.Invoke(-1, null);
-            }
+            HighlightSkillCardSlot(-1);
+            HighlightedSkillCardChanged?.Invoke(-1, null);
         }
 
-        // A/D move the card (or offer choice) highlight, wrapping around.
+        // A/D or Left/Right move the card (or offer choice) highlight, wrapping around.
         private void OnSkillLeft(InputAction.CallbackContext ctx)
         {
             if (IsOfferingSkillCard)
@@ -500,7 +597,7 @@ namespace GARA.Combat
             }
         }
 
-        // Esc steps back while picking — undoes the last pick, then
+        // Esc is a soft undo while picking — undoes the last pick, then
         // drops the card; skips a card offer.
         private void OnCancel(InputAction.CallbackContext ctx)
         {
@@ -578,19 +675,24 @@ namespace GARA.Combat
             }
 
             var pool = LivingPoolFor(_actor, card, out var allowRepeats);
-            var requiredTargetCount = pool.Count == 0 ? 0
-                : card.targetMode.IsAll() ? pool.Count
-                : !card.targetMode.IsMulti() ? 1
-                : allowRepeats ? Mathf.Max(1, card.multiTargetCount)
-                : card.targetMode.ResolveMultiTargetCount(card.multiTargetCount, pool.Count);
+            var requiredTargetCount = RequiredTargetCount(card, card.targetMode, pool.Count, allowRepeats);
             if (requiredTargetCount == 0)
             {
                 return false;
             }
 
+            // Outlined as played from here until it finishes (or targeting is
+            // cancelled).
+            SetPlayingCardSlot(index);
             if (card.skipsTargetSelection)
             {
-                return CommitSkillCard(card, pool.Take(requiredTargetCount).ToArray());
+                if (!CommitSkillCard(card, pool.Take(requiredTargetCount).Concat(RandomSecondTargets(_actor, card)).ToArray()))
+                {
+                    SetPlayingCardSlot(-1);
+                    return false;
+                }
+
+                return true;
             }
 
             BeginTargetPicking(card, pool, requiredTargetCount, allowRepeats);
@@ -644,6 +746,7 @@ namespace GARA.Combat
             _battle.CardHistory.Record(_actor, card, targets);
             _actor.EndInteractionBoundStatuses();
             AnnounceActiveActor(_actor, false);
+            SetSkillCardPerforming(true);
             AnnounceTargetingForSkillCard(_actor, targets);
             RetreatUninvolved(_actor, targets);
             RetreatAlliesForFinale(_actor, card);
@@ -651,6 +754,8 @@ namespace GARA.Combat
 
             if (card.IsOneTimeUse)
             {
+                // Gone from the hand: nothing left to outline.
+                SetPlayingCardSlot(-1);
                 _actor.RemoveSkillCard(card);
                 RefreshHand();
             }
@@ -782,7 +887,16 @@ namespace GARA.Combat
             SyncMirrorFigures();
             _finaleDancersPending = 0;
             RefreshHand();
+            SetPlayingCardSlot(-1);
+            SetSkillCardPerforming(false);
             _phaseActionState = PhaseActionState.Regular;
+
+            // Back in card selection: nothing focused until the next arrow
+            // press, which focuses the first card.
+            if (_phaseActive && _actor != null && _actor.IsPlayerControlled)
+            {
+                ResetCardHighlight();
+            }
             EndDebugPlay();
         }
 
@@ -1000,9 +1114,36 @@ namespace GARA.Combat
 
         // What card can pick from (see TargetRestrictions); allowRepeats when
         // its mode does or taunt narrowed the pool.
+        private static int RequiredTargetCount(SkillCardDefinition card, SpecialTargetMode mode, int poolCount, bool allowRepeats)
+        {
+            return poolCount == 0 ? 0
+                : mode.IsAll() ? poolCount
+                : !mode.IsMulti() ? 1
+                : allowRepeats ? Mathf.Max(1, card.multiTargetCount)
+                : mode.ResolveMultiTargetCount(card.multiTargetCount, poolCount);
+        }
+
+        // Random picks for a card's second stage (picksSecondTargets), for
+        // whoever doesn't pick by hand (AI, test plays); empty without one.
+        private List<CombatParticipant> RandomSecondTargets(CombatParticipant actor, SkillCardDefinition card)
+        {
+            if (!card.picksSecondTargets)
+            {
+                return new List<CombatParticipant>();
+            }
+
+            var pool = LivingPoolFor(actor, card, card.secondTargetMode, false, out var allowRepeats);
+            return card.secondTargetMode.PickRandomTargets(pool, card.multiTargetCount, allowRepeats);
+        }
+
         private List<CombatParticipant> LivingPoolFor(CombatParticipant actor, SkillCardDefinition card, out bool allowRepeats)
         {
-            var mode = card.targetMode;
+            return LivingPoolFor(actor, card, card.targetMode, true, out allowRepeats);
+        }
+
+        // applyForced: narrow to the card's forced target (first stage only).
+        private List<CombatParticipant> LivingPoolFor(CombatParticipant actor, SkillCardDefinition card, SpecialTargetMode mode, bool applyForced, out bool allowRepeats)
+        {
             var pool = LivingPoolOf(actor, mode.GetPool());
             allowRepeats = mode.AllowsRepeatTargets();
             if (mode.IsAll())
@@ -1013,7 +1154,7 @@ namespace GARA.Combat
             pool = TargetRestrictions.Pickable(actor, pool, mode.GetPool() == TargetPool.Enemies, out var narrowedByTaunt, mode.IsMulti());
             allowRepeats |= narrowedByTaunt;
 
-            var forced = card.GetForcedTarget(actor);
+            var forced = applyForced ? card.GetForcedTarget(actor) : null;
             if (forced != null && pool.Exists(participant => participant == forced))
             {
                 return pool.FindAll(participant => participant == forced);

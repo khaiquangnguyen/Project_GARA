@@ -18,17 +18,31 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 940eaca3a08c44de79859e2e5d0db8d0, type: 3}
   targetMode: 8
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
   movesOnBeats: 1
   beatClip: atk
+  teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 0
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
   spotlight: {fileID: 1268473996996760843, guid: 2402b3abc5e2e48bba61daa13060d704, type: 3}
+  shadowScreen: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: c2e43f32ae65471c842092b9a45e85b9, type: 2}
   finalePositionMode: 0
+  finaleDelay: 0.5
   perfectEffects: []
   bars:
   - notes:

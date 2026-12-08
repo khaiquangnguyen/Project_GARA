@@ -18,8 +18,13 @@ namespace GARA.Characters.Dancer
         [SerializeField]
         private RhythmSequenceTiming specialTiming = RhythmSequenceTiming.Default;
 
+        [Tooltip("Played, landing nothing, for a bar whose gates all fail (a missed input) — e.g. the hit clip. Keep its range at the bar moves' so the Dancer doesn't step. Empty = nothing plays.")]
+        [SerializeField]
+        private AttackAnimationSpec missMove;
+
         public SkillPerformanceTiering SpecialTiering => specialTiering;
         public RhythmSequenceTiming SpecialTiming => specialTiming;
+        public AttackAnimationSpec MissMove => missMove;
 
         // CharacterDefinition already declares its own private OnValidate
         // (duplicate card check) - Unity's MonoBehaviour message dispatch

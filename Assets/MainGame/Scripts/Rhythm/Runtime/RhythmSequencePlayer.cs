@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using GARA.Input;
 using NaughtyAttributes;
 using UnityEngine;
@@ -15,11 +16,17 @@ namespace GARA.Rhythm
         [SerializeField]
         private bool useUnscaledTime;
 
+        [Tooltip("Seconds from the bar showing to the sequence starting (notes, input, timer), so the bar has flown in first.")]
+        [SerializeField]
+        [Min(0)]
+        private float startDelay = 0.4f;
+
         private InputTokenPoller _poller;
         private RhythmSequenceRunner _currentRunner;
         private Action<InputToken> _onTokenPressed;
         private Action<InputToken> _onTokenReleased;
         private Action<RhythmCompletionReport> _onCompletedCallback;
+        private Coroutine _startRoutine;
 
         public bool IsPlaying => _currentRunner != null && _currentRunner.IsRunning;
 
@@ -50,6 +57,7 @@ namespace GARA.Rhythm
                 return;
             }
 
+            CancelPendingStart();
             if (_currentRunner != null)
             {
                 _currentRunner.Completed -= HandleCompleted;
@@ -66,8 +74,42 @@ namespace GARA.Rhythm
 
             inputMap?.EnableAll();
             PrepareAutoPlay(definition);
-            _currentRunner.Start();
             AnySequenceStarted?.Invoke(_currentRunner);
+            if (startDelay > 0f && isActiveAndEnabled)
+            {
+                _startRoutine = StartCoroutine(StartAfterDelay());
+                return;
+            }
+
+            _currentRunner.Start();
+        }
+
+        private IEnumerator StartAfterDelay()
+        {
+            yield return new WaitForSeconds(startDelay);
+            _startRoutine = null;
+            _currentRunner.Start();
+        }
+
+        // Starts a run still waiting on its delay, so aborting it reports.
+        private void StartPendingNow()
+        {
+            if (_startRoutine == null)
+            {
+                return;
+            }
+
+            CancelPendingStart();
+            _currentRunner.Start();
+        }
+
+        private void CancelPendingStart()
+        {
+            if (_startRoutine != null)
+            {
+                StopCoroutine(_startRoutine);
+                _startRoutine = null;
+            }
         }
 
         // RandomFail marks some notes (at least one) to be left unplayed.
@@ -107,6 +149,7 @@ namespace GARA.Rhythm
 
         public void Abort()
         {
+            StartPendingNow();
             _currentRunner?.Abort();
         }
 
@@ -137,6 +180,7 @@ namespace GARA.Rhythm
 
         private void OnDisable()
         {
+            StartPendingNow();
             if (IsPlaying)
             {
                 _currentRunner.Abort();

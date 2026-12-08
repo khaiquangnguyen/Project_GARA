@@ -19,8 +19,15 @@ namespace GARA.Characters
         // The attack plays but lands nothing: no hit feedback, no effects.
         public readonly bool whiffs;
 
-        public SkillStep(AttackAnimationSpec animation, SkillPerformance performance, IReadOnlyList<ISkillEffect> effects, bool isFinale, int index = -1, bool whiffs = false)
+        // Steps that land together on this one's impact, each on its own
+        // targets with its own projectile and effects (e.g. a whole run's
+        // throws in one swing). Null for a step that lands on its own; this
+        // step's own effects are then unused.
+        public readonly IReadOnlyList<SkillStep> volley;
+
+        public SkillStep(AttackAnimationSpec animation, SkillPerformance performance, IReadOnlyList<ISkillEffect> effects, bool isFinale, int index = -1, bool whiffs = false, IReadOnlyList<SkillStep> volley = null)
         {
+            this.volley = volley;
             this.animation = animation;
             this.performance = performance;
             this.effects = effects;

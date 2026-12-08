@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using GARA.Input;
 using MoreMountains.Feedbacks;
@@ -43,6 +44,15 @@ namespace GARA.InputSets
         [Tooltip("Optional. Time left in the whole set collection; hidden when the set collection has no time limit.")]
         [SerializeField]
         private InputSetTimerView setCollectionTimer;
+
+        [Tooltip("A finished set's tokens vanish at once, skipping their exit feedbacks, so the next set just replaces it.")]
+        [SerializeField]
+        private bool instantSetExit = true;
+
+        [Tooltip("Seconds the last set stays on screen, fully accepted, before the bar leaves. A set before it stays until the next set replaces it.")]
+        [SerializeField]
+        [Min(0)]
+        private float finishedSetHold = 0.3f;
 
         [Header("Feedbacks (optional)")]
         [Tooltip("Played at the row anchor when a set collection starts showing.")]
@@ -89,11 +99,21 @@ namespace GARA.InputSets
         [SerializeField]
         private MMF_Player setExhaustedFeedback;
 
+        /// <summary>Raised when the first timer starts showing (true) or the last one starts leaving (false) — e.g. to clear the top of the screen for it.</summary>
+        public event Action<bool> TimersShownChanged;
+
+        /// <summary>True while either timer is on screen or appearing.</summary>
+        public bool AreTimersShown => _areTimersShown;
+
+        private bool _areTimersShown;
         private readonly List<InputSetTokenView> _row = new List<InputSetTokenView>();
         private readonly HashSet<int> _warnedUnmappedTokenIds = new HashSet<int>();
         private InputSetCollectionRunner _boundRunner;
         private int _rowSetIndex = -1;
         private int _acceptedCount;
+        private bool _isRowFinished;
+        private bool _isFinishedRowCleared;
+        private Coroutine _hideRoutine;
 
         private void Awake()
         {
@@ -112,13 +132,43 @@ namespace GARA.InputSets
                 throw new InvalidOperationException($"{nameof(InputSetVisualDriver)} on '{name}' has no row anchor assigned.");
             }
 
-            SetTimersVisible(false);
-            SetBackgroundVisible(false);
+            SetTimersVisible(false, true);
+            SetBackgroundVisible(false, true);
+            if (setTimer != null)
+            {
+                setTimer.ShownChanged += HandleTimerShownChanged;
+            }
+
+            if (setCollectionTimer != null)
+            {
+                setCollectionTimer.ShownChanged += HandleTimerShownChanged;
+            }
         }
 
         private void OnDestroy()
         {
-            Unbind();
+            Unbind(true);
+            if (setTimer != null)
+            {
+                setTimer.ShownChanged -= HandleTimerShownChanged;
+            }
+
+            if (setCollectionTimer != null)
+            {
+                setCollectionTimer.ShownChanged -= HandleTimerShownChanged;
+            }
+        }
+
+        private void HandleTimerShownChanged(bool _)
+        {
+            var shown = (setTimer != null && setTimer.IsShown) || (setCollectionTimer != null && setCollectionTimer.IsShown);
+            if (shown == _areTimersShown)
+            {
+                return;
+            }
+
+            _areTimersShown = shown;
+            TimersShownChanged?.Invoke(shown);
         }
 
         /// <summary>
@@ -159,18 +209,41 @@ namespace GARA.InputSets
         /// <summary>Stops presenting. A set still on screen (set collection timed out or aborted) leaves through its failed exit.</summary>
         public void Hide()
         {
-            if (_boundRunner != null)
+            var runner = _boundRunner;
+            if (runner == null)
             {
-                ReleaseRow(false);
-
-                if (_boundRunner.TimedOut)
-                {
-                    PlayFeedback(setCollectionTimedOutFeedback, rowAnchor.position);
-                }
-
-                PlayFeedback(setCollectionEndedFeedback, rowAnchor.position);
+                Unbind();
+                return;
             }
 
+            // Keeps a just-finished set's row up so its last press is seen.
+            if (_isRowFinished && finishedSetHold > 0f && isActiveAndEnabled)
+            {
+                DetachRunner();
+                _hideRoutine = StartCoroutine(HideAfterHold(runner));
+                return;
+            }
+
+            FinishHide(runner);
+        }
+
+        private IEnumerator HideAfterHold(InputSetCollectionRunner runner)
+        {
+            yield return new WaitForSeconds(finishedSetHold);
+            _hideRoutine = null;
+            FinishHide(runner);
+        }
+
+        private void FinishHide(InputSetCollectionRunner runner)
+        {
+            ReleaseRow(_isRowFinished && _isFinishedRowCleared);
+
+            if (runner.TimedOut)
+            {
+                PlayFeedback(setCollectionTimedOutFeedback, rowAnchor.position);
+            }
+
+            PlayFeedback(setCollectionEndedFeedback, rowAnchor.position);
             Unbind();
         }
 
@@ -184,15 +257,27 @@ namespace GARA.InputSets
             UpdateTimers(_boundRunner);
         }
 
-        private void Unbind()
+        private void DetachRunner()
         {
-            if (_boundRunner != null)
+            if (_boundRunner == null)
             {
-                _boundRunner.SetStarted -= HandleSetStarted;
-                _boundRunner.InputAccepted -= HandleInputAccepted;
-                _boundRunner.SetFailed -= HandleSetFailed;
-                _boundRunner.SetFinished -= HandleSetFinished;
-                _boundRunner = null;
+                return;
+            }
+
+            _boundRunner.SetStarted -= HandleSetStarted;
+            _boundRunner.InputAccepted -= HandleInputAccepted;
+            _boundRunner.SetFailed -= HandleSetFailed;
+            _boundRunner.SetFinished -= HandleSetFinished;
+            _boundRunner = null;
+        }
+
+        private void Unbind(bool instant = false)
+        {
+            DetachRunner();
+            if (_hideRoutine != null)
+            {
+                StopCoroutine(_hideRoutine);
+                _hideRoutine = null;
             }
 
             foreach (var view in _row)
@@ -207,13 +292,24 @@ namespace GARA.InputSets
             _row.Clear();
             _rowSetIndex = -1;
             _acceptedCount = 0;
-            SetTimersVisible(false);
-            SetBackgroundVisible(false);
+            _isRowFinished = false;
+            SetTimersVisible(false, instant);
+            SetBackgroundVisible(false, instant);
         }
 
-        private void SetBackgroundVisible(bool visible)
+        // Slides in / out through its SlideInPanel when it has one; otherwise just toggles.
+        private void SetBackgroundVisible(bool visible, bool instant = false)
         {
-            if (background != null)
+            if (background == null)
+            {
+                return;
+            }
+
+            if (background.TryGetComponent<SlideInPanel>(out var panel))
+            {
+                panel.SetVisible(visible, instant);
+            }
+            else
             {
                 background.SetActive(visible);
             }
@@ -227,9 +323,8 @@ namespace GARA.InputSets
                 return;
             }
 
-            // A finished set already handed its row off; this only clears a row the runner
-            // left without finishing, which it never does today.
-            ReleaseRow(false);
+            // The previous set's row stays up through the gap; the new set replaces it.
+            ReleaseRow(_isRowFinished && _isFinishedRowCleared);
             BuildRow(setIndex);
             MarkCurrent(0);
             PlayFeedback(setStartedFeedback, rowAnchor.position);
@@ -284,9 +379,9 @@ namespace GARA.InputSets
 
             var cleared = result.Outcome == InputSetOutcome.Cleared;
 
-            // Handed off here rather than on the next SetStarted: clearing the last set raises
-            // Completed (and so Hide) in the same call, which would cut the exit feedbacks short.
-            ReleaseRow(cleared);
+            // Left fully shown; the next set or Hide (after finishedSetHold) releases it.
+            _isRowFinished = true;
+            _isFinishedRowCleared = cleared;
 
             if (cleared)
             {
@@ -306,6 +401,7 @@ namespace GARA.InputSets
         {
             _rowSetIndex = setIndex;
             _acceptedCount = 0;
+            _isRowFinished = false;
 
             var sets = _boundRunner.Definition.Sets;
             var inputs = setIndex >= 0 && setIndex < sets.Length ? sets[setIndex].inputs : null;
@@ -331,7 +427,7 @@ namespace GARA.InputSets
                 var view = pooled.GetComponent<InputSetTokenView>();
                 var sprite = IconFor(inputs[i], out var rotation);
                 view.Place(center + axis * ((i - halfSpan) * spec.TokenSpacing), sprite, rotation);
-                view.SetState(InputSetTokenState.Pending, spec.ColorFor(InputSetTokenState.Pending));
+                view.SetState(InputSetTokenState.Pending, spec.ColorFor(InputSetTokenState.Pending), spec.SpriteFor(InputSetTokenState.Pending));
                 _row.Add(view);
             }
         }
@@ -353,7 +449,7 @@ namespace GARA.InputSets
             PlayFeedback(setRetriedFeedback, rowAnchor.position);
         }
 
-        /// <summary>Hands every token of the row to its exit feedback, which returns it to the pool.</summary>
+        /// <summary>Hands every token of the row to its exit feedback (or straight back to the pool with Instant Set Exit on).</summary>
         private void ReleaseRow(bool cleared)
         {
             foreach (var view in _row)
@@ -363,7 +459,11 @@ namespace GARA.InputSets
                     continue;
                 }
 
-                if (cleared)
+                if (instantSetExit)
+                {
+                    view.Vanish();
+                }
+                else if (cleared)
                 {
                     view.PlayClearedExit();
                 }
@@ -376,6 +476,7 @@ namespace GARA.InputSets
             _row.Clear();
             _rowSetIndex = -1;
             _acceptedCount = 0;
+            _isRowFinished = false;
         }
 
         private void MarkCurrent(int inputIndex)
@@ -388,7 +489,7 @@ namespace GARA.InputSets
 
         private void SetTokenState(int inputIndex, InputSetTokenState state)
         {
-            _row[inputIndex].SetState(state, spec.ColorFor(state));
+            _row[inputIndex].SetState(state, spec.ColorFor(state), spec.SpriteFor(state));
         }
 
         private void UpdateTimers(InputSetCollectionRunner runner)
@@ -404,7 +505,7 @@ namespace GARA.InputSets
             if (setCollectionTimer != null)
             {
                 var timeLimit = runner.Definition.TotalTimeLimit;
-                UpdateTimer(setCollectionTimer, timeLimit, timeLimit - runner.ElapsedTime);
+                UpdateTimer(setCollectionTimer, timeLimit, runner.TotalTimeRemaining);
             }
         }
 
@@ -421,16 +522,16 @@ namespace GARA.InputSets
             timer.SetFill(normalized, spec.TimerColorAt(normalized));
         }
 
-        private void SetTimersVisible(bool visible)
+        private void SetTimersVisible(bool visible, bool instant = false)
         {
             if (setTimer != null)
             {
-                setTimer.SetVisible(visible);
+                setTimer.SetVisible(visible, instant);
             }
 
             if (setCollectionTimer != null)
             {
-                setCollectionTimer.SetVisible(visible);
+                setCollectionTimer.SetVisible(visible, instant);
             }
         }
 

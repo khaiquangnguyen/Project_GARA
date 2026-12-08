@@ -50,6 +50,7 @@ namespace GARA.InputSets
         private MMF_Player failedExitFeedback;
 
         private Sprite _baseSprite;
+        private Sprite _placedSprite;
         private Vector3 _baseScale;
         private Color _baseHolderColor;
         private bool _isCurrent;
@@ -87,7 +88,8 @@ namespace GARA.InputSets
             transform.SetPositionAndRotation(position, Quaternion.identity);
             transform.localScale = _baseScale;
             icon.transform.localRotation = rotation;
-            icon.sprite = sprite != null ? sprite : _baseSprite;
+            _placedSprite = sprite != null ? sprite : _baseSprite;
+            icon.sprite = _placedSprite;
             if (holder != null)
             {
                 holder.color = _baseHolderColor;
@@ -96,9 +98,11 @@ namespace GARA.InputSets
             _isCurrent = false;
         }
 
-        public void SetState(InputSetTokenState state, Color color)
+        /// <summary><paramref name="stateSprite"/> null shows the sprite given to <see cref="Place"/>.</summary>
+        public void SetState(InputSetTokenState state, Color color, Sprite stateSprite = null)
         {
             icon.color = color;
+            icon.sprite = stateSprite != null ? stateSprite : _placedSprite;
 
             var isCurrent = state == InputSetTokenState.Current;
             if (isCurrent == _isCurrent)
@@ -139,6 +143,14 @@ namespace GARA.InputSets
             StopCurrent();
             StopTransients();
             clearedExitFeedback.PlayFeedbacks();
+        }
+
+        /// <summary>Leaves at once, with no exit feedback, returning to the pool.</summary>
+        public void Vanish()
+        {
+            StopCurrent();
+            StopTransients();
+            gameObject.SetActive(false);
         }
 
         public void PlayFailedExit()

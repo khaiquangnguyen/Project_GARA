@@ -5,7 +5,9 @@
     "GARA.Characters",
     "GARA.InputSets",
     "GARA.Input",
-    "NaughtyAttributes.Core"
+    "NaughtyAttributes.Core",
+    "spine-unity",
+    "spine-csharp"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

@@ -35,6 +35,13 @@ namespace GARA.Characters
         [Min(1)]
         public int multiTargetCount = 2;
 
+        [Tooltip("After picking from targetMode, the player picks again from secondTargetMode (e.g. a foe, then an ally). The card gets both picks, the first stage's first; effects tell them apart by side.")]
+        public bool picksSecondTargets;
+
+        [Tooltip("The second pick stage's mode. A Multi* mode picks multiTargetCount here too.")]
+        [ShowIf(nameof(picksSecondTargets))]
+        public SpecialTargetMode secondTargetMode = SpecialTargetMode.OneFriendly;
+
         [Tooltip("Live cards: which picks each step hits. The finale is set separately (finaleTargeting).")]
         [ShowIf(nameof(HasSeveralTargets))]
         [FormerlySerializedAs("stepsTakeTurnsAmongTargets")]
@@ -180,6 +187,10 @@ namespace GARA.Characters
         // False while user can't play the card, beyond AP/MP (e.g. Coins
         // Throw with no coins banked).
         public virtual bool CanUse(ICombatTarget user) => true;
+
+        // Live cards: clips actor strikes (one at random, looping) as the
+        // card starts, before anything else plays. Null or empty for none.
+        public virtual IReadOnlyList<string> StartPosesFor(CharacterDefinition actor) => null;
 
         // True when every "hit" event of the card's clips lands an impact,
         // whatever the spec's own impactOnEveryHit says.

@@ -1,17 +1,23 @@
+using System;
 using GARA.Characters;
 using MoreMountains.Feedbacks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 namespace GARA.Combat
 {
     // One combat skill slot. Its SpriteRenderer is the icon area: size and
     // scale set the bounds, its sorting sets the layer. The card's icon is fit
-    // inside it; a card without one shows placeholderIcon and its name. With a
-    // frame, hovering plays the lift feedback on the content and leaving plays
-    // the drop one; without a frame, selection shows the area in
-    // highlightColor instead.
+    // inside it; a card without one shows placeholderIcon and its name.
+    // Hovering only reports HoverEntered: the owner turns it into a selection,
+    // the same one A/D and the arrows make, and selection drives every effect.
+    // With a frame, being selected plays the lift feedback on the content and
+    // losing it plays the drop one; without a frame, selection shows the area
+    // in highlightColor instead. Optional extras on the frame: a glow behind it
+    // while selected, and an animated outline around it while its card is
+    // being played (picked, targeting, performing).
     [RequireComponent(typeof(SpriteRenderer))]
     public class SkillCardSlot : MonoBehaviour
     {
@@ -25,6 +31,15 @@ namespace GARA.Combat
 
         [SerializeField] private Color placeholderNameColor = Color.white;
 
+        [Tooltip("Optional. When set, every card shows this art instead of its own icon, and no name, placed by the offset and scale below rather than fit to the area.")]
+        [SerializeField] private Sprite sharedArt;
+
+        [Tooltip("Where the shared art's pivot sits, from the content's origin.")]
+        [SerializeField] private Vector2 sharedArtOffset;
+
+        [Min(0.01f)]
+        [SerializeField] private float sharedArtScale = 1f;
+
         [Header("Frame (optional)")]
         [Tooltip("Card frame behind the icon; hidden while the slot is empty.")]
         [SerializeField] private SpriteRenderer frame;
@@ -34,13 +49,27 @@ namespace GARA.Combat
         [Tooltip("Shown while the card can't be played (e.g. not enough MP).")]
         [SerializeField] private Sprite unusableFrame;
 
+        [Tooltip("Optional. Shown behind the frame while the card is selected (hover or A/D), and while it's being played.")]
+        [SerializeField] private SpriteRenderer hoverGlow;
+
+        [Tooltip("Optional. Shown around the frame while the card is being played, cycling playedOutlineFrames.")]
+        [SerializeField] private SpriteRenderer playedOutline;
+
+        [SerializeField] private Sprite[] playedOutlineFrames;
+
+        [Tooltip("Local position of playedOutline for each frame (same order), so frames drawn off-centre stay lined up.")]
+        [SerializeField] private Vector2[] playedOutlineOffsets;
+
+        [Min(0.01f)]
+        [SerializeField] private float playedOutlineFrameRate = 10f;
+
         [Tooltip("What the lift moves: frame, cost, icon and name live under it. Empty uses this transform.")]
         [SerializeField] private Transform content;
 
-        [Tooltip("Played when the mouse starts hovering — e.g. a position feedback raising the content.")]
+        [Tooltip("Played when the card becomes selected (hover or A/D) — e.g. a position feedback raising the content.")]
         [SerializeField] private MMF_Player liftFeedback;
 
-        [Tooltip("Played when the mouse stops hovering — e.g. a position feedback lowering the content back.")]
+        [Tooltip("Played when the card stops being selected — e.g. a position feedback lowering the content back.")]
         [SerializeField] private MMF_Player dropFeedback;
 
         [Tooltip("Trimmed off each side of the frame for hover, so neighbouring cards' overlap lifts only one.")]
@@ -49,11 +78,26 @@ namespace GARA.Combat
         [Tooltip("Optional. Shows the card's MP cost.")]
         [SerializeField] private TMP_Text costLabel;
 
+        [Tooltip("Added to the frame's order while the card is lifted or selected, so it draws over its neighbours.")]
+        [SerializeField] private int raisedOrderOffset = 100;
+
         private SpriteRenderer _icon;
         private TextMeshPro _name;
         private float _contentRestY;
         private Camera _camera;
         private bool _isLifted;
+        private bool _isPlaying;
+        private bool _isHighlighted;
+        private bool _isHovered;
+        private SortingGroup _sortingGroup;
+        private float _playingSince;
+
+        // Raised when the card is left-clicked while hovered.
+        public event Action<SkillCardSlot> Clicked;
+
+        // Raised once when the pointer moves onto the card; the owner selects
+        // it, and the selection (SetHighlighted) is what lifts it.
+        public event Action<SkillCardSlot> HoverEntered;
 
         // Icon and name draw above both the area and the frame.
         private int ContentOrder => Mathf.Max(area.sortingOrder, frame != null ? frame.sortingOrder : int.MinValue) + 1;
@@ -78,6 +122,15 @@ namespace GARA.Combat
 
             _contentRestY = content.position.y;
             SetFrameVisible(false);
+
+            // Off until raised, so the card sorts as before while resting.
+            _sortingGroup = GetComponent<SortingGroup>();
+            if (_sortingGroup == null)
+            {
+                _sortingGroup = gameObject.AddComponent<SortingGroup>();
+            }
+
+            _sortingGroup.enabled = false;
         }
 
         public void Show(SkillCardDefinition card)
@@ -93,9 +146,17 @@ namespace GARA.Combat
                 return;
             }
 
-            var hasIcon = card.icon != null;
-            ShowIcon(hasIcon ? card.icon : placeholderIcon);
-            ShowName(hasIcon ? null : string.IsNullOrEmpty(card.displayName) ? card.name : card.displayName);
+            if (sharedArt != null)
+            {
+                ShowIcon(sharedArt, false);
+                ShowName(null);
+            }
+            else
+            {
+                var hasIcon = card.icon != null;
+                ShowIcon(hasIcon ? card.icon : placeholderIcon);
+                ShowName(hasIcon ? null : string.IsNullOrEmpty(card.displayName) ? card.name : card.displayName);
+            }
 
             if (costLabel != null)
             {
@@ -114,7 +175,9 @@ namespace GARA.Combat
             }
         }
 
-        private void ShowIcon(Sprite sprite)
+        // fit: scaled into the area; otherwise drawn as authored at the
+        // content's origin.
+        private void ShowIcon(Sprite sprite, bool fit = true)
         {
             if (sprite == null)
             {
@@ -136,16 +199,90 @@ namespace GARA.Combat
             _icon.sortingLayerID = area.sortingLayerID;
             _icon.sortingOrder = ContentOrder;
             _icon.enabled = true;
-            FitToArea(sprite.bounds);
+            if (fit)
+            {
+                FitToArea(sprite.bounds);
+                return;
+            }
+
+            _icon.transform.localScale = Vector3.one * sharedArtScale;
+            _icon.transform.localPosition = sharedArtOffset;
+        }
+
+        // Shows the animated outline while this slot's card is being played.
+        public void SetPlaying(bool playing)
+        {
+            if (playing && !_isPlaying)
+            {
+                _playingSince = Time.time;
+            }
+
+            _isPlaying = playing;
+            RefreshOutline();
+            RefreshGlow();
+        }
+
+        private void RefreshGlow()
+        {
+            if (hoverGlow != null)
+            {
+                hoverGlow.enabled = frame != null && frame.enabled && (_isLifted || _isPlaying);
+            }
+        }
+
+        private void RefreshOutline()
+        {
+            if (playedOutline == null)
+            {
+                return;
+            }
+
+            var shown = _isPlaying && frame != null && frame.enabled && playedOutlineFrames != null && playedOutlineFrames.Length > 0;
+            playedOutline.enabled = shown;
+            if (!shown)
+            {
+                return;
+            }
+
+            var index = (int)((Time.time - _playingSince) * playedOutlineFrameRate) % playedOutlineFrames.Length;
+            playedOutline.sprite = playedOutlineFrames[index];
+            if (playedOutlineOffsets != null && index < playedOutlineOffsets.Length)
+            {
+                playedOutline.transform.localPosition = playedOutlineOffsets[index];
+            }
         }
 
         public void SetHighlighted(bool highlighted)
         {
+            _isHighlighted = highlighted;
+            RefreshRaised();
             if (frame == null)
             {
                 area.color = highlightColor;
                 area.enabled = highlighted;
             }
+        }
+
+        // Raised while lifted, selected or still dropping back; the lifted card
+        // sits one above a card that is only dropping.
+        private void RefreshRaised()
+        {
+            if (_sortingGroup == null)
+            {
+                return;
+            }
+
+            var dropping = content.position.y > _contentRestY + 0.001f;
+            var raised = _isLifted || _isHighlighted || dropping;
+            _sortingGroup.enabled = raised;
+            if (!raised)
+            {
+                return;
+            }
+
+            var baseOrder = frame != null ? frame.sortingOrder : area.sortingOrder;
+            _sortingGroup.sortingLayerID = frame != null ? frame.sortingLayerID : area.sortingLayerID;
+            _sortingGroup.sortingOrder = baseOrder + raisedOrderOffset + (_isLifted || _isHighlighted ? 1 : 0);
         }
 
         private void Update()
@@ -155,13 +292,33 @@ namespace GARA.Combat
                 return;
             }
 
-            var lifted = frame.enabled && IsHovered();
+            RefreshOutline();
+            RefreshRaised();
+            var hovered = frame.enabled && IsHovered();
+            if (hovered && !_isHovered)
+            {
+                HoverEntered?.Invoke(this);
+            }
+
+            _isHovered = hovered;
+            if (hovered && Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                Clicked?.Invoke(this);
+            }
+
+            // Up while selected (hover or A/D/arrows select, see HoverEntered),
+            // and while its card is being played, until it finishes.
+            var lifted = frame.enabled && (_isHighlighted || _isPlaying);
+
             if (lifted == _isLifted)
             {
                 return;
             }
 
             _isLifted = lifted;
+            RefreshGlow();
+            RefreshRaised();
+
             var stopping = lifted ? dropFeedback : liftFeedback;
             var playing = lifted ? liftFeedback : dropFeedback;
             if (stopping != null)
@@ -217,6 +374,9 @@ namespace GARA.Combat
             {
                 costLabel.enabled = visible;
             }
+
+            RefreshGlow();
+            RefreshOutline();
         }
 
         // Null hides it.

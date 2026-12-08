@@ -15,6 +15,7 @@ namespace GARA.Combat
     //   .Parry     — the player's parry window during an enemy's swing
     //   .Jump      — the player's jump (dodge) window during an enemy's swing
     //   .Overlay   — turn order, announcements and the minigame visual drivers
+    //   .Vfx       — hit impact and heal particle effects
     public partial class CombatSceneManager : MonoBehaviour
     {
         [SerializeField] private CombatManager combatManager;
@@ -67,12 +68,14 @@ namespace GARA.Combat
         {
             EnablePhase();
             EnableOverlay();
+            EnableVfx();
         }
 
         private void OnDisable()
         {
             DisablePhase();
             DisableOverlay();
+            DisableVfx();
         }
     }
 }

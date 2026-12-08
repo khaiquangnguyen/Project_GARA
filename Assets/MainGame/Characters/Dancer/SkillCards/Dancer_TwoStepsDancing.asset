@@ -18,10 +18,14 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 343de0ba1e287411a962f5f2f75f41cc, type: 3}
   targetMode: 5
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 1
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
   movesOnBeats: 1
   beatClip: atk
   teleportBetweenSteps: 0
@@ -50,17 +54,17 @@ MonoBehaviour:
     - input:
         id: 2
       kind: 0
-      time: 0.3
+      time: 0.5
       holdDuration: 0
     - input:
         id: 3
       kind: 0
-      time: 0.6
+      time: 1
       holdDuration: 0
     - input:
         id: 4
       kind: 0
-      time: 0.9
+      time: 1.5
       holdDuration: 0
     move: {fileID: 11400000, guid: b0a9c0ba48944adfb8c33c717583b063, type: 2}
     effects:
@@ -69,22 +73,22 @@ MonoBehaviour:
     - input:
         id: 4
       kind: 0
-      time: 1.2
+      time: 2
       holdDuration: 0
     - input:
         id: 3
       kind: 0
-      time: 1.5
+      time: 2.5
       holdDuration: 0
     - input:
         id: 2
       kind: 0
-      time: 1.8
+      time: 3
       holdDuration: 0
     - input:
         id: 1
       kind: 0
-      time: 2.1
+      time: 3.5
       holdDuration: 0
     move: {fileID: 11400000, guid: c9719d9785d243209997c50ff460ec41, type: 2}
     effects:

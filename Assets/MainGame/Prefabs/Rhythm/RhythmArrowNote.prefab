@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 100000000000002}
   - component: {fileID: 100000000000003}
   - component: {fileID: 100000000000004}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: RhythmArrowNote
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -125,7 +125,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2366940194202044912}
   - component: {fileID: 6315597039844613708}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: bar_note_circle 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -217,7 +217,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1196721731500845404}
   - component: {fileID: 2357790008452155961}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: bar_note_circle 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -309,7 +309,7 @@ GameObject:
   m_Component:
   - component: {fileID: 755172683653396072}
   - component: {fileID: 4152788608525643063}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: HitFeedback
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1049,7 +1049,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3437444481596214623}
   - component: {fileID: 3389255879586027224}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: MissFeedback
   m_TagString: Untagged
   m_Icon: {fileID: 0}
