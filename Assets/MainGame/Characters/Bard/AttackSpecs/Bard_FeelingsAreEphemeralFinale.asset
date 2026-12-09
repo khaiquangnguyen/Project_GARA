@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f0e53ca46954f1499a6975e56a9d89b, type: 3}
-  m_Name: Bard_LamentFinale
+  m_Name: Bard_FeelingsAreEphemeralFinale
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.FinaleAttackAnimationSpec
-  skeletonData: {fileID: 11400000, guid: 56e53593a549a482ea10d743e6fef56d, type: 2}
-  animationName: special
+  skeletonData: {fileID: 11400000, guid: e85c250e9fbd8451ba0069e937643d8c, type: 2}
+  animationName: special-happy
   range: 1
-  hitFeedback: {fileID: 825474723826213862, guid: 0c4fc01a3eb8411787887b0cf7ae4954, type: 3}
+  hitFeedback: {fileID: 825474723826213862, guid: e5b59ad7d9f54c0e959477f5e9bc9dd7, type: 3}
   impactOnEveryHit: 0
   lightEffect: {fileID: 0}
   perfectAnnouncementDrop: {fileID: 0}

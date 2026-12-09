@@ -73,7 +73,7 @@ namespace GARA.SkillCards.InputSets
             // sets are being input.
             if (attempt == 1 && !_holdMoves)
             {
-                StepStarting?.Invoke(setIndex, _card.Steps[setIndex].move);
+                StepStarting?.Invoke(setIndex, _card.MoveFor(setIndex));
             }
         }
 
@@ -84,13 +84,14 @@ namespace GARA.SkillCards.InputSets
 
         private void OnSetFinished(InputSetResult result)
         {
+            var step = _card.Steps[result.SetIndex];
             if (result.Outcome == InputSetOutcome.Cleared)
             {
-                CueSetClearedClip(_card.Steps[result.SetIndex].ClearedClip);
+                CueSetClearedClip(step.ClearedClip);
             }
 
-            var step = _card.Steps[result.SetIndex];
-            if (step.move == null)
+            var move = _card.MoveFor(result.SetIndex);
+            if (move == null)
             {
                 return;
             }
@@ -110,7 +111,7 @@ namespace GARA.SkillCards.InputSets
                 triggered = new List<ISkillEffect>();
             }
 
-            var performed = new SkillStep(step.move, _card.BuildPerformance(stepReport, _tiering, _scoreModel), triggered, false, result.SetIndex);
+            var performed = new SkillStep(move, _card.BuildPerformance(stepReport, _tiering, _scoreModel), triggered, false, result.SetIndex);
             if (_holdMoves)
             {
                 _heldSteps.Add(performed);
@@ -146,7 +147,7 @@ namespace GARA.SkillCards.InputSets
                                   $"({report.FirstTryClears} first try) — {(triggered != null ? "finale" : "no finale")}");
             if (triggered != null)
             {
-                StepPerformed?.Invoke(new SkillStep(null, performance, triggered, true));
+                StepPerformed?.Invoke(new SkillStep(_card.FinaleMove(), performance, triggered, true));
             }
 
             onCompleted(performance);

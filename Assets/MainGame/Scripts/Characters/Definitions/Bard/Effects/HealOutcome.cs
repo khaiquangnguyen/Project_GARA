@@ -11,9 +11,13 @@ namespace GARA.Characters.Bard
 
         public OutcomeTargets targets = OutcomeTargets.CardTargets;
 
+        [Tooltip("RandomAllies only: how many different allies are healed.")]
+        [Min(1)]
+        public int randomCount = 1;
+
         public override void Apply(in SkillEffectContext context)
         {
-            foreach (var target in TargetsOf(in context, targets))
+            foreach (var target in TargetsOf(in context, targets, randomCount))
             {
                 target.Heal(heal);
             }

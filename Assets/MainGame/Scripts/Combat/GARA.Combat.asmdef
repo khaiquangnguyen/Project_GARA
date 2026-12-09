@@ -3,6 +3,7 @@
   "rootNamespace": "GARA.Combat",
   "references": [
     "GARA.Characters",
+    "GARA.Characters.Bard",
     "spine-unity",
     "spine-csharp",
     "Unity.InputSystem",

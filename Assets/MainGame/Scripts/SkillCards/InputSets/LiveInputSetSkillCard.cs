@@ -43,9 +43,16 @@ namespace GARA.SkillCards.InputSets
         [NonSerialized]
         private InputSetCollectionDefinition _collection;
 
+        // The steps of the current (or last) use; null until first used.
+        [NonSerialized]
+        private InputSetCardStep[] _runtimeSteps;
+
         // The set collection of the current (or last) use.
         public InputSetCollectionDefinition Collection => _collection;
-        public IReadOnlyList<InputSetCardStep> Steps => steps;
+        public IReadOnlyList<InputSetCardStep> Steps => _runtimeSteps ?? steps;
+
+        // The steps as authored, whatever a use built from them.
+        public IReadOnlyList<InputSetCardStep> AuthoredSteps => steps;
         public IReadOnlyList<string> SetClearedClips => setClearedClips;
 
         protected override bool IsLive => true;
@@ -58,11 +65,12 @@ namespace GARA.SkillCards.InputSets
         {
             get
             {
-                foreach (var step in steps)
+                for (var i = 0; i < Steps.Count; i++)
                 {
-                    if (step.move != null)
+                    var move = MoveFor(i);
+                    if (move != null)
                     {
-                        return step.move;
+                        return move;
                     }
                 }
 
@@ -79,6 +87,24 @@ namespace GARA.SkillCards.InputSets
         protected abstract InputSetScoreModel ScoreModelFor(CharacterDefinition actor);
 
         protected abstract InputSetRetryPolicy RetryPolicyFor(CharacterDefinition actor);
+
+        // The move step index plays when its set finishes; null = none.
+        protected internal virtual AttackAnimationSpec MoveFor(int index)
+        {
+            return Steps[index].move;
+        }
+
+        // The finale's move instead of animationSpec; null = animationSpec.
+        protected internal virtual AttackAnimationSpec FinaleMove()
+        {
+            return null;
+        }
+
+        // The steps one use asks for, e.g. one per AP spent.
+        protected virtual InputSetCardStep[] StepsFor(ISkillInputHost host)
+        {
+            return steps;
+        }
 
         // Seconds between one set finishing and the next starting.
         protected virtual float SetGapFor(CharacterDefinition actor)
@@ -103,7 +129,8 @@ namespace GARA.SkillCards.InputSets
                 Destroy(_collection);
             }
 
-            var sets = Array.ConvertAll(steps, step => step.Set);
+            _runtimeSteps = StepsFor(host);
+            var sets = Array.ConvertAll(_runtimeSteps, step => step.Set);
             var timeLimit = totalTimeLimit;
             if (SharesTimerAcrossSets)
             {

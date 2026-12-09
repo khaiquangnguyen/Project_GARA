@@ -211,6 +211,12 @@ namespace GARA.Characters
             };
         }
 
+        // A separate copy, e.g. to give another character the same status.
+        public StatusEffectInstance Clone()
+        {
+            return (StatusEffectInstance)MemberwiseClone();
+        }
+
         // Ticks at the end of the owner's turn rather than the start.
         public bool CountsDownAtTurnEnd => ticksAtTurnEnd || charmedTo.HasValue;
 

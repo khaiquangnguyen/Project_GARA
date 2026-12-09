@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using GARA.Characters;
+using GARA.Characters.Bard;
 using GARA.Combat;
 using GARA.Input;
 using UnityEditor;
@@ -231,6 +232,7 @@ namespace GARA.EditorTools
             var participant = participants[current];
             DrawNoirifiedLook(participant);
             DrawStatusTools(participant);
+            DrawMoodTools(participant);
 
             var blocker = manager.DebugPlayBlocker;
             if (blocker != null)
@@ -306,6 +308,37 @@ namespace GARA.EditorTools
             if (effect == null)
             {
                 EditorGUILayout.HelpBox("No OnNoirifiedEffect on this character (is it on its side's effect dummy?).", MessageType.None);
+            }
+        }
+
+        // Bard's Mood Swing, through ChangeMood like a card would (a swing
+        // also eases a negative status). Hidden without the passive.
+        private static void DrawMoodTools(CombatParticipant participant)
+        {
+            if (!MoodSwingPassive.HasMoodSwing(participant))
+            {
+                return;
+            }
+
+            EditorGUILayout.Space(4);
+            EditorGUILayout.LabelField("Mood", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField($"Now: {MoodSwingPassive.EmotionOf(participant)}");
+                if (GUILayout.Button("Joy", GUILayout.Width(60)))
+                {
+                    MoodSwingPassive.ChangeMood(participant, MoodChange.ToJoy);
+                }
+
+                if (GUILayout.Button("Sadness", GUILayout.Width(70)))
+                {
+                    MoodSwingPassive.ChangeMood(participant, MoodChange.ToSadness);
+                }
+
+                if (GUILayout.Button("Swing", GUILayout.Width(60)))
+                {
+                    MoodSwingPassive.ChangeMood(participant, MoodChange.Swing);
+                }
             }
         }
 

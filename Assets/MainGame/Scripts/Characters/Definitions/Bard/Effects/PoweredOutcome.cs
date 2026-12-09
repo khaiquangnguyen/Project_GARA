@@ -10,9 +10,9 @@ namespace GARA.Characters.Bard
         [Min(0f)]
         public float damageIncrease = 0.5f;
 
-        [Tooltip("Turns of the target's own; 2 lasts through its next turn (statuses tick at turn start).")]
+        [Tooltip("Stacks: turns of the target's own, counted at their end, so 1 covers its next turn.")]
         [Min(1)]
-        public int turns = 2;
+        public int turns = 1;
 
         public OutcomeTargets targets = OutcomeTargets.CardTargets;
 
@@ -20,7 +20,7 @@ namespace GARA.Characters.Bard
         {
             foreach (var target in TargetsOf(in context, targets))
             {
-                target.ApplyStatus(new StatusEffectInstance(StatusEffectKind.Powered, turns, "bard") { outgoingDamageMultiplier = 1f + damageIncrease });
+                target.ApplyStatus(new StatusEffectInstance(StatusEffectKind.Powered, turns, "bard") { outgoingDamageMultiplier = 1f + damageIncrease, ticksAtTurnEnd = true });
             }
         }
     }

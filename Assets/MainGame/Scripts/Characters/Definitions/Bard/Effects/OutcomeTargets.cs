@@ -7,6 +7,7 @@ namespace GARA.Characters.Bard
         CardTargets,
         WholeParty,
         WholeEnemyParty,
-        RandomEnemies
+        RandomEnemies,
+        RandomAllies
     }
 }

@@ -51,13 +51,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 525333047013397211}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f85d6664bbb164fca918db3485159ef6, type: 3}
+  m_Script: {fileID: 11500000, guid: 0744a656ea98b4dfd95b27ae0fe82b43, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.IdleState
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.BardIdleState
   skeletonRendererRef: {fileID: 2092571582275687145}
-  animationName: idle
+  animationName: idle-happy
   alternateClips: []
   loop: 1
+  sadnessClip: idle-sad
 --- !u!114 &4343542595800764247
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87,7 +88,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DeathState
   skeletonRendererRef: {fileID: 2092571582275687145}
-  animationName: death
+  animationName: dead
   alternateClips: []
   loop: 0
 --- !u!114 &8115682968760053704
@@ -103,7 +104,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ParryState
   skeletonRendererRef: {fileID: 2092571582275687145}
-  animationName: parry-1
+  animationName: parry
   alternateClips: []
   loop: 0
 --- !u!114 &701774666510319452
@@ -119,7 +120,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.JumpState
   skeletonRendererRef: {fileID: 2092571582275687145}
-  animationName: idle
+  animationName: idle-happy
   alternateClips: []
   loop: 1
 --- !u!114 &7144566149451655408
@@ -133,7 +134,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d7f0128a4934945ba9135ea6cb64b0d9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.BardSerenadeState
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.BardSharedFeelingsState
   skillCard: {fileID: 11400000, guid: aeed2cf9f10ac40a4838dda6e6e96067, type: 2}
 --- !u!114 &2389534389453670683
 MonoBehaviour:
@@ -146,7 +147,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: db58a173c7cec43199a2cb28094ceb20, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.BardChorusState
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.BardFeelingsAreEphemeralState
   skillCard: {fileID: 11400000, guid: 1e605a93fbaa942a9959bebd7d81dfdc, type: 2}
 --- !u!114 &4237424680490789834
 MonoBehaviour:
@@ -159,7 +160,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0ee2fb20b0c24864823c57fed4207d6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.BardLamentState
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.BardDeepNoteState
   skillCard: {fileID: 11400000, guid: a648df5c420bc4cc19299f878830626b, type: 2}
 --- !u!114 &8922786442517613580
 MonoBehaviour:
@@ -304,7 +305,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e075b9a3e08e2f74fbd651c858ab16ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: spine-unity::Spine.Unity.SkeletonRenderer
-  skeletonDataAsset: {fileID: 11400000, guid: 56e53593a549a482ea10d743e6fef56d, type: 2}
+  skeletonDataAsset: {fileID: 11400000, guid: e85c250e9fbd8451ba0069e937643d8c, type: 2}
   initialSkinName: 
   initialFlipX: 0
   initialFlipY: 0
@@ -611,3 +612,11 @@ MonoBehaviour:
     resetTimerOnRetry: 1
     maxAttemptsPerSet: 0
     onExhausted: 0
+  setGap: 0.2
+  setClearedTimeRefill: 0.25
+  skillStartPoses:
+  - wait
+  sadnessStartPoses:
+  - idle-sad
+  joySpecial: {fileID: 11400000, guid: 4fe9cd73d78b435e8feca9a02ba6ad12, type: 2}
+  sadnessSpecial: {fileID: 11400000, guid: 9602863f5b05499f856633dba8cad83f, type: 2}

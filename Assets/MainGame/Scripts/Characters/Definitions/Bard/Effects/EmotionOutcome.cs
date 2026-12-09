@@ -10,7 +10,7 @@ namespace GARA.Characters.Bard
         public abstract void Apply(in SkillEffectContext context);
 
         // Living members only; the whole party includes the Bard.
-        // RandomEnemies picks randomCount different enemies.
+        // RandomEnemies / RandomAllies pick randomCount different ones.
         protected static IReadOnlyList<ICombatTarget> TargetsOf(in SkillEffectContext context, OutcomeTargets targets, int randomCount = 1)
         {
             switch (targets)
@@ -21,6 +21,8 @@ namespace GARA.Characters.Bard
                     return PassiveEffectRunner.ResolveTargets(context.Battle, context.Self, SpecialTargetMode.AllEnemy);
                 case OutcomeTargets.RandomEnemies:
                     return PassiveEffectRunner.ResolveTargets(context.Battle, context.Self, SpecialTargetMode.MultiEnemyNoRepeat, randomCount);
+                case OutcomeTargets.RandomAllies:
+                    return PassiveEffectRunner.ResolveTargets(context.Battle, context.Self, SpecialTargetMode.MultiFriendlyNoRepeat, randomCount);
                 default:
                     return context.Targets;
             }

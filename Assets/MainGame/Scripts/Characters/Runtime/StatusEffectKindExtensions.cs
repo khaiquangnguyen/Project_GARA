@@ -51,6 +51,12 @@ namespace GARA.Characters
                 or StatusEffectKind.Marked;
         }
 
+        // Helpful to whoever has it; a Mimic form is a disguise, so neither.
+        public static bool IsPositive(this StatusEffectKind kind)
+        {
+            return !kind.IsNegative() && kind is not (StatusEffectKind.FriendlyForm or StatusEffectKind.FoeForm);
+        }
+
         // The common stat debuffs any class can inflict, as opposed to a
         // class's special statuses (Suspect, Charmed, Exorcised, Food Coma).
         public static bool IsBasicDebuff(this StatusEffectKind kind)

@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 629eae04fcb664701851a355167adcc1, type: 3}
+  m_Name: Bard_DeepNote
+  m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
+  cardId: bard_deep_note
+  displayName: Deep Note
+  description: '1 code of 8 inputs. Deals 6 damage to one foe. Joy: also gives it 1 stack of Slow. Sadness: also gives it 1 stack of Vulnerable.'
+  icon: {fileID: 0}
+  targetMode: 0
+  multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
+  teleportBetweenSteps: 0
+  apCost: 0
+  costsX: 0
+  mpCost: 0
+  positionMode: 1
+  effects: []
+  refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
+  endDelay: 0.5
+  animationSpec: {fileID: 11400000, guid: a93ded00bd2904dc183f9432d2361f38, type: 2}
+  finalePositionMode: 1
+  finaleDelay: 0.5
+  perfectEffects: []
+  steps:
+  - clipSet: {fileID: 11400000, guid: a7d2f41a3ae84416987d1d9aa297e1f4, type: 2}
+    set:
+      inputs: []
+      timeLimit: 0
+    move: {fileID: 0}
+    effects:
+    - rid: 5100000000000000003
+    - rid: 5100000000000000006
+  movesWaitForRun: 0
+  clipSkeleton: {fileID: 11400000, guid: e85c250e9fbd8451ba0069e937643d8c, type: 2}
+  setClearedClips: []
+  totalTimeLimit: 0
+  finaleEffects: []
+  stepPerXAp: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 5100000000000000001
+      type: {class: DamageOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
+      data:
+        damage: 6
+        targets: 0
+        randomCount: 1
+    - rid: 5100000000000000002
+      type: {class: DamageOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
+      data:
+        damage: 6
+        targets: 0
+        randomCount: 1
+    - rid: 5100000000000000003
+      type: {class: DualEmotionEffect, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
+      data:
+        requiredClearRate: 1
+        joy:
+          rid: 5100000000000000001
+        sadness:
+          rid: 5100000000000000002
+    - rid: 5100000000000000004
+      type: {class: SlowedOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
+      data:
+        speedReduction: 0.25
+        turns: 1
+        targets: 0
+    - rid: 5100000000000000005
+      type: {class: VulnerableOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
+      data:
+        damageTakenMultiplier: 1.25
+        stacks: 1
+        targets: 0
+    - rid: 5100000000000000006
+      type: {class: DualEmotionEffect, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
+      data:
+        requiredClearRate: 1
+        joy:
+          rid: 5100000000000000004
+        sadness:
+          rid: 5100000000000000005

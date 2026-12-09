@@ -14,21 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
   cardId: bard_warcries
   displayName: Warcries
-  description: 'Each code cleared powers up the whole party. Finale: Joy powers it up once more, Sadness weakens every enemy.'
+  description: '3 codes of 4 inputs. Clear all 3 for Joy: every ally gets 1 stack of Powerful. Sadness: every foe gets 1 stack of Vulnerable. Then switches the Bard to Sadness.'
   icon: {fileID: 0}
-  targetMode: 3
+  targetMode: 12
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 0
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 1
+  turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
   endDelay: 0.5
@@ -37,92 +45,56 @@ MonoBehaviour:
   finaleDelay: 0.5
   perfectEffects: []
   steps:
-  - set:
-      inputs:
-      - id: 4
-      - id: 4
-      - id: 2
-      timeLimit: 4
-    move: {fileID: 11400000, guid: c9d0f32a507a14c608d6d9dbdd8f2aa9, type: 2}
-    effects:
-    - rid: 609404985650709000
-  - set:
-      inputs:
-      - id: 1
-      - id: 3
-      - id: 4
-      timeLimit: 4
-    move: {fileID: 11400000, guid: 21577ad6c4269484997741ab6c8641c3, type: 2}
-    effects:
-    - rid: 609404985650709003
+  - clipSet: {fileID: 11400000, guid: 7e8b9256ac3b47f6bdbd004cf1501c17, type: 2}
+    set:
+      inputs: []
+      timeLimit: 0
+    move: {fileID: 0}
+    effects: []
+  - clipSet: {fileID: 11400000, guid: f3df8c45567440bca20918a803375349, type: 2}
+    set:
+      inputs: []
+      timeLimit: 0
+    move: {fileID: 0}
+    effects: []
+  - clipSet: {fileID: 11400000, guid: 9ddc4661d3b3444887714b611471341c, type: 2}
+    set:
+      inputs: []
+      timeLimit: 0
+    move: {fileID: 0}
+    effects: []
+  movesWaitForRun: 0
+  clipSkeleton: {fileID: 11400000, guid: e85c250e9fbd8451ba0069e937643d8c, type: 2}
+  setClearedClips: []
   totalTimeLimit: 0
   finaleEffects:
-  - rid: 609404985650709006
-  - rid: 609404985650709009
+  - rid: 5100000000000000003
+  - rid: 5100000000000000004
+  stepPerXAp: 0
   references:
     version: 2
     RefIds:
-    - rid: 609404985650709000
-      type: {class: DualEmotionEffect, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
-      data:
-        requiredClearRate: 1
-        joy:
-          rid: 609404985650709001
-        sadness:
-          rid: 609404985650709002
-    - rid: 609404985650709001
+    - rid: 5100000000000000001
       type: {class: PoweredOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
         damageIncrease: 0.5
-        turns: 2
+        turns: 1
         targets: 1
-    - rid: 609404985650709002
-      type: {class: PoweredOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
+    - rid: 5100000000000000002
+      type: {class: VulnerableOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
-        damageIncrease: 0.5
-        turns: 2
-        targets: 1
-    - rid: 609404985650709003
-      type: {class: DualEmotionEffect, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
-      data:
-        requiredClearRate: 1
-        joy:
-          rid: 609404985650709004
-        sadness:
-          rid: 609404985650709005
-    - rid: 609404985650709004
-      type: {class: PoweredOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
-      data:
-        damageIncrease: 0.5
-        turns: 2
-        targets: 1
-    - rid: 609404985650709005
-      type: {class: PoweredOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
-      data:
-        damageIncrease: 0.5
-        turns: 2
-        targets: 1
-    - rid: 609404985650709006
-      type: {class: DualEmotionEffect, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
-      data:
-        requiredClearRate: 1
-        joy:
-          rid: 609404985650709007
-        sadness:
-          rid: 609404985650709008
-    - rid: 609404985650709007
-      type: {class: PoweredOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
-      data:
-        damageIncrease: 0.5
-        turns: 2
-        targets: 1
-    - rid: 609404985650709008
-      type: {class: WeakenedOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
-      data:
-        damageReduction: 0.25
-        turns: 2
+        damageTakenMultiplier: 1.25
+        stacks: 1
         targets: 2
-    - rid: 609404985650709009
+    - rid: 5100000000000000003
+      type: {class: DualEmotionEffect, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
+      data:
+        requiredClearRate: 1
+        joy:
+          rid: 5100000000000000001
+        sadness:
+          rid: 5100000000000000002
+    - rid: 5100000000000000004
       type: {class: MoodChangeEffect, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
-        change: 0
+        change: 2

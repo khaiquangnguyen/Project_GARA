@@ -1,7 +1,6 @@
 enemy-tomato.png
 size:1018,1018
 filter:Linear,Linear
-pma:true
 1
 bounds:4,404,252,130
 2
