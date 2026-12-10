@@ -5,9 +5,9 @@ using UnityEngine.InputSystem;
 namespace GARA.Combat
 {
     // Hovering a character shows its passive in the card info popup, beside
-    // the character. A card's popup takes priority. From the moment a card
-    // enters targeting until it has resolved (anyone's card), no popup shows:
-    // the passive popup is hidden like the card's (see SkillCardSlot).
+    // the character. A card's popup takes priority. It shows only while the
+    // player is free to pick a card (see CanAct): never during targeting, a
+    // card's input or resolution, enemy turns, parries or offers.
     public partial class CombatSceneManager
     {
         [Header("Passive Popup")]
@@ -23,7 +23,7 @@ namespace GARA.Combat
                 return;
             }
 
-            var hovered = IsCardInPlay ? null : CharacterUnderPointer();
+            var hovered = CanAct() ? CharacterUnderPointer() : null;
             if (hovered != _hoveredCharacter)
             {
                 passivePopup.Hide(_hoveredCharacter);
@@ -46,10 +46,6 @@ namespace GARA.Combat
             var description = string.Join("\n\n", passives.Select(passive => passive.description));
             passivePopup.Show(hovered, title, description, hovered.SceneTransform, IdleBodyOf(hovered));
         }
-
-        private bool IsCardInPlay => _phaseActionState == PhaseActionState.SkillCardTargeting
-                                     || _phaseActionState == PhaseActionState.SkillCardInput
-                                     || _phaseActionState == PhaseActionState.SkillCardResolving;
 
         // The living character whose idle body is under the pointer.
         private CombatParticipant CharacterUnderPointer()
