@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using GARA.Characters;
+using UnityEngine;
 
 namespace GARA.Combat
 {
@@ -47,12 +48,16 @@ namespace GARA.Combat
 
         // Re-sorts only the not-yet-acted tail by current Speed —
         // already-acted members keep their position; anyone defeated since
-        // the group was formed drops out of the remaining order.
-        public void RecalculateRemaining()
+        // the group was formed drops out of the remaining order. keepCurrent
+        // also pins the member at the cursor (whose turn is under way), so
+        // a re-sort or their defeat can't slide someone else into the
+        // cursor and cost that one their turn.
+        public void RecalculateRemaining(bool keepCurrent)
         {
-            var acted = Order.Take(Cursor).ToList();
-            var remaining = TurnOrderService.SortBySpeed(Order.Skip(Cursor));
-            Order = acted.Concat(remaining).ToList();
+            var pinned = keepCurrent ? Mathf.Min(Cursor + 1, Order.Count) : Cursor;
+            var fixedPart = Order.Take(pinned).ToList();
+            var remaining = TurnOrderService.SortBySpeed(Order.Skip(pinned));
+            Order = fixedPart.Concat(remaining).ToList();
         }
     }
 }

@@ -58,12 +58,14 @@ namespace GARA.Combat
         // independently, never mixing the two groups together.
         public void RecalculateTurnOrder()
         {
-            CurrentGroup?.RecalculateRemaining();
-            NextGroup?.RecalculateRemaining();
+            CurrentGroup?.RecalculateRemaining(true);
+            NextGroup?.RecalculateRemaining(false);
         }
 
         // Up to `count` upcoming actors for display: whoever's left in the
         // current group (current actor first), then the whole next group.
+        // The defeated are left out; the groups still skip them as their
+        // turns come up.
         public List<CombatParticipant> GetUpcomingQueue(int count)
         {
             var queue = new List<CombatParticipant>();
@@ -78,7 +80,7 @@ namespace GARA.Combat
                 queue.AddRange(NextGroup.Order);
             }
 
-            return queue.Take(count).ToList();
+            return queue.Where(p => !p.IsDefeated).Take(count).ToList();
         }
 
         // Over once either side has no one left fighting for it (a charmed

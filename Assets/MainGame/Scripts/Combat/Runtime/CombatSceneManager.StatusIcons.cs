@@ -192,6 +192,17 @@ namespace GARA.Combat
                     continue;
                 }
 
+                // The defeated show no statuses.
+                if (_statusRows.TryGetValue(participant, out var shownRow) && shownRow != null)
+                {
+                    shownRow.gameObject.SetActive(!participant.IsDefeated);
+                }
+
+                if (participant.IsDefeated)
+                {
+                    continue;
+                }
+
                 if (!_statusRows.TryGetValue(participant, out var row) || row == null)
                 {
                     row = new GameObject($"Status Icons ({participant.definition.displayName})").AddComponent<StatusIconRow>();

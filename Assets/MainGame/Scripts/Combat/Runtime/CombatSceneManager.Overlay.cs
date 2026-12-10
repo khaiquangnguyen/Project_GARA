@@ -362,7 +362,7 @@ namespace GARA.Combat
         }
 
         // Only the player-controlled actor's bar shows, plus the bars of any
-        // allies its skill is targeting.
+        // allies its skill is targeting; never a defeated one's.
         private void RefreshStatusBarVisibility()
         {
             var playerActor = _actor != null && _actor.IsPlayerControlled ? _actor : null;
@@ -371,6 +371,7 @@ namespace GARA.Combat
                 if (bar != null)
                 {
                     var shown = playerActor != null
+                        && !participant.IsDefeated
                         && (participant == playerActor || _targetDisplayTargets.Contains(participant));
                     bar.gameObject.SetActive(shown);
                 }
@@ -378,8 +379,9 @@ namespace GARA.Combat
         }
 
         // Shows the per-character target displays (the HP heart and ally
-        // status bars) on exactly these participants and hides them
-        // everywhere else. New target-only displays get toggled here too.
+        // status bars) on exactly these participants, unless defeated, and
+        // hides them everywhere else. New target-only displays get toggled
+        // here too.
         private void ShowTargetDisplays(IEnumerable<CombatParticipant> targets)
         {
             _targetDisplayTargets.Clear();
@@ -388,7 +390,7 @@ namespace GARA.Combat
             {
                 if (heart != null)
                 {
-                    heart.gameObject.SetActive(_targetDisplayTargets.Contains(participant));
+                    heart.gameObject.SetActive(_targetDisplayTargets.Contains(participant) && !participant.IsDefeated);
                 }
             }
 

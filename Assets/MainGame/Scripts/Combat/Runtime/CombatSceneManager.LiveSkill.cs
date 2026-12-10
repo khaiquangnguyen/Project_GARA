@@ -540,12 +540,13 @@ namespace GARA.Combat
             }
 
             // A step's picks are decided once, so getting into position and
-            // the swing agree; a random pick that died since is re-picked.
+            // the swing agree; picks that died since are re-decided, so the
+            // dead are never swung at while anyone picked is alive.
             IReadOnlyList<ICombatTarget> TargetsOf(bool isFinale, int index)
             {
                 if (isFinale && card.finaleTargeting == FinaleTargeting.PicksStruckBySteps)
                 {
-                    return struck;
+                    return LivingOrAll(struck);
                 }
 
                 if (isFinale || index < 0)
@@ -553,8 +554,7 @@ namespace GARA.Combat
                     return StepTargets(card, actor, targets, isFinale, index);
                 }
 
-                if (!stepPicks.TryGetValue(index, out var picks)
-                    || (card.stepTargeting == StepTargeting.RandomLivingPick && AnyDefeated(picks)))
+                if (!stepPicks.TryGetValue(index, out var picks) || AnyDefeated(picks))
                 {
                     picks = StepTargets(card, actor, targets, false, index);
                     stepPicks[index] = picks;
@@ -660,7 +660,7 @@ namespace GARA.Combat
 
             if (isFinale)
             {
-                return card.finaleTargeting == FinaleTargeting.OneRandomPick ? new[] { RandomLivingPick(actor, targets) } : targets;
+                return card.finaleTargeting == FinaleTargeting.OneRandomPick ? new[] { RandomLivingPick(actor, targets) } : LivingOrAll(targets);
             }
 
             if (index < 0)
@@ -671,12 +671,48 @@ namespace GARA.Combat
             switch (card.stepTargeting)
             {
                 case StepTargeting.TakeTurns:
-                    return new[] { targets[index % targets.Count] };
+                    return new[] { TurnPick(targets, index) };
                 case StepTargeting.RandomLivingPick:
                     return RandomLivingPicks(actor, targets, card.randomPicksPerStep);
                 default:
-                    return targets;
+                    return LivingOrAll(targets);
             }
+        }
+
+        // The pick whose turn it is, or the next living one after it; the
+        // dead lose their turns.
+        private static ICombatTarget TurnPick(IReadOnlyList<ICombatTarget> targets, int index)
+        {
+            for (var i = 0; i < targets.Count; i++)
+            {
+                var pick = targets[(index + i) % targets.Count];
+                if (!pick.IsDefeated)
+                {
+                    return pick;
+                }
+            }
+
+            return targets[index % targets.Count];
+        }
+
+        // The living picks; all of them when none is left alive.
+        private static IReadOnlyList<ICombatTarget> LivingOrAll(IReadOnlyList<ICombatTarget> targets)
+        {
+            if (!AnyDefeated(targets))
+            {
+                return targets;
+            }
+
+            var living = new List<ICombatTarget>();
+            foreach (var target in targets)
+            {
+                if (!target.IsDefeated)
+                {
+                    living.Add(target);
+                }
+            }
+
+            return living.Count > 0 ? living : targets;
         }
 
         // count different picks, each a RandomLivingPick of those left.

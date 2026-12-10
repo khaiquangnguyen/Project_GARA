@@ -202,12 +202,24 @@ namespace GARA.Combat
         // selectable (a no-op if it wasn't in the pool) and refreshes the
         // turn-order display — fires the instant a participant dies,
         // regardless of whose turn it is or what killed them.
+        // The defeated leave everything: target picking, the turn order
+        // and every per-character display (HP heart, status bar, status
+        // icons, active-actor marker). The body stays, playing its death.
         private void OnParticipantDefeated(CombatParticipant participant)
         {
             targetSelector.RemoveCandidate(participant);
             if (IsPickingSkillCardTargets)
             {
                 RefreshTargetPreview();
+            }
+            else
+            {
+                ShowTargetDisplays(_targetDisplayTargets.ToArray());
+            }
+
+            if (participant == _actor)
+            {
+                AnnounceActiveActor(participant, false);
             }
 
             // Defeated fires mid-hit, so the damage source is the killer.
@@ -947,6 +959,22 @@ namespace GARA.Combat
                 ResetCardHighlight();
             }
             EndDebugPlay();
+
+            // A player killed during its own card (a counter, a reflect) has
+            // no turn left to play.
+            if (_phaseActive && _actor != null && _actor.IsPlayerControlled && _actor.IsDefeated)
+            {
+                _phaseActive = false;
+                RefreshSkillCardSlots(null);
+                StartCoroutine(EndDefeatedActorTurn());
+            }
+        }
+
+        // Lets the death reaction start before the turn passes on.
+        private IEnumerator EndDefeatedActorTurn()
+        {
+            yield return new WaitForSeconds(enemyTurnDelaySeconds);
+            EndCombatPhase();
         }
 
         private void BeginPhaseForCurrentActor()
@@ -978,6 +1006,16 @@ namespace GARA.Combat
             // Statuses tick at the start of the actor's own phase. A still
             // stunned actor skips it, taking only the stun's tick damage.
             _actor.TickStatuses();
+
+            // Killed by its own statuses: no turn.
+            if (_actor.IsDefeated)
+            {
+                _phaseActive = false;
+                RefreshSkillCardSlots(null);
+                StartCoroutine(EndDefeatedActorTurn());
+                return;
+            }
+
             if (_actor.turnsStarted++ > 0)
             {
                 _actor.GainAp(apPerTurn);
