@@ -540,7 +540,7 @@ namespace GARA.Combat
                 }
 
                 if (!stepPicks.TryGetValue(index, out var picks)
-                    || (card.stepTargeting == StepTargeting.RandomLivingPick && picks.Count > 0 && picks[0].IsDefeated))
+                    || (card.stepTargeting == StepTargeting.RandomLivingPick && AnyDefeated(picks)))
                 {
                     picks = StepTargets(card, actor, targets, false, index);
                     stepPicks[index] = picks;
@@ -659,10 +659,43 @@ namespace GARA.Combat
                 case StepTargeting.TakeTurns:
                     return new[] { targets[index % targets.Count] };
                 case StepTargeting.RandomLivingPick:
-                    return new[] { RandomLivingPick(actor, targets) };
+                    return RandomLivingPicks(actor, targets, card.randomPicksPerStep);
                 default:
                     return targets;
             }
+        }
+
+        // count different picks, each a RandomLivingPick of those left.
+        private static IReadOnlyList<ICombatTarget> RandomLivingPicks(ICombatTarget actor, IReadOnlyList<ICombatTarget> targets, int count)
+        {
+            var left = new List<ICombatTarget>(targets);
+            var picks = new List<ICombatTarget>();
+            while (picks.Count < Mathf.Max(1, count) && left.Count > 0)
+            {
+                var pick = RandomLivingPick(actor, left);
+                if (pick.IsDefeated && picks.Count > 0)
+                {
+                    break;
+                }
+
+                picks.Add(pick);
+                left.Remove(pick);
+            }
+
+            return picks;
+        }
+
+        private static bool AnyDefeated(IReadOnlyList<ICombatTarget> picks)
+        {
+            foreach (var pick in picks)
+            {
+                if (pick.IsDefeated)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // A living taunting opponent of actor's among them, if any (taunt

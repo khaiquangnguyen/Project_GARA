@@ -214,6 +214,8 @@ namespace GARA.Combat
         // Raised after every change to currentMp, so MP displays can follow.
         public static event Action<CombatParticipant> MpChanged;
 
+        public static event Action<CombatParticipant> ApChanged;
+
         // Raised when a passive's status-bar counter changes (e.g. fans).
         public static event Action<CombatParticipant> PassiveCounterChanged;
 
@@ -908,7 +910,12 @@ namespace GARA.Combat
 
         public void SetAp(int amount)
         {
+            var before = currentAp;
             currentAp = Mathf.Clamp(amount, 0, GetCurrentStats().MaxAp.Value);
+            if (currentAp != before)
+            {
+                ApChanged?.Invoke(this);
+            }
         }
 
         public void GainAp(int amount)
@@ -923,7 +930,7 @@ namespace GARA.Combat
                 return false;
             }
 
-            currentAp -= amount;
+            SetAp(currentAp - amount);
             return true;
         }
 
@@ -952,7 +959,7 @@ namespace GARA.Combat
                 return false;
             }
 
-            currentAp -= apCost;
+            SetAp(currentAp - apCost);
             currentMp -= mpCost;
             if (mpCost != 0)
             {

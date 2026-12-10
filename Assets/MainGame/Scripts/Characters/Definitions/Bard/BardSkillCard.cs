@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using GARA.Characters;
 using GARA.InputSets;
 using GARA.SkillCards.InputSets;
+using NaughtyAttributes;
 using UnityEngine;
 
 namespace GARA.Characters.Bard
@@ -20,6 +21,19 @@ namespace GARA.Characters.Bard
         [Tooltip("Costs-X cards: asks for one code per AP spent, going through the steps in order (and around again).")]
         [SerializeField]
         private bool stepPerXAp;
+
+        [Header("Targets (optional, per mood)")]
+        [Tooltip("The pick follows the Bard's mood: Joy Target Mode in Joy, Sadness Target Mode in Sadness, instead of Target Mode.")]
+        [SerializeField]
+        private bool targetsFollowMood;
+
+        [ShowIf(nameof(targetsFollowMood))]
+        [SerializeField]
+        private SpecialTargetMode joyTargetMode = SpecialTargetMode.OneFriendly;
+
+        [ShowIf(nameof(targetsFollowMood))]
+        [SerializeField]
+        private SpecialTargetMode sadnessTargetMode = SpecialTargetMode.OneEnemy;
 
         [Header("Step move (optional, per mood)")]
         [Tooltip("Played on a step with effects in Joy (the mood before that step's flip) instead of the Bard's shared joy special. Unset = the shared one.")]
@@ -56,6 +70,16 @@ namespace GARA.Characters.Bard
 
         // One timer for the whole song: the codes' limits summed.
         protected override bool SharesTimerAcrossSets => true;
+
+        public override SpecialTargetMode TargetModeFor(ICombatTarget user)
+        {
+            if (!targetsFollowMood)
+            {
+                return targetMode;
+            }
+
+            return MoodSwingPassive.EmotionOf(user) == Emotion.Joy ? joyTargetMode : sadnessTargetMode;
+        }
 
         protected override SkillPerformanceTiering TieringFor(CharacterDefinition actor)
         {

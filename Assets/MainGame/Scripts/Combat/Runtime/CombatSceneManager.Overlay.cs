@@ -192,6 +192,8 @@ namespace GARA.Combat
             CombatParticipant.HpChanged += RefreshStatusBar;
             CombatParticipant.MpChanged += RefreshStatusBar;
             CombatParticipant.MpChanged += RefreshSkillCardUsability;
+            CombatParticipant.ApChanged += RefreshStatusBar;
+            CombatParticipant.ApChanged += RefreshSkillCardUsability;
             CombatParticipant.PassiveCounterChanged += RefreshStatusBar;
         }
 
@@ -224,6 +226,8 @@ namespace GARA.Combat
             CombatParticipant.HpChanged -= RefreshStatusBar;
             CombatParticipant.MpChanged -= RefreshStatusBar;
             CombatParticipant.MpChanged -= RefreshSkillCardUsability;
+            CombatParticipant.ApChanged -= RefreshStatusBar;
+            CombatParticipant.ApChanged -= RefreshSkillCardUsability;
             CombatParticipant.PassiveCounterChanged -= RefreshStatusBar;
         }
 
@@ -356,7 +360,7 @@ namespace GARA.Combat
             {
                 var stats = participant.GetCurrentStats();
                 bar.SetHp(participant.currentHp, stats.MaxHp.Value);
-                bar.SetMp(participant.currentMp, stats.MaxMp.Value);
+                bar.SetAp(participant.currentAp, stats.MaxAp.Value);
                 bar.SetCounter(participant.Passives.TryGetCounter(out var counter) ? counter : null);
             }
         }

@@ -47,6 +47,11 @@ namespace GARA.Characters
         [FormerlySerializedAs("stepsTakeTurnsAmongTargets")]
         public StepTargeting stepTargeting;
 
+        [Tooltip("Random Living Pick: how many different living picks each step hits (fewer if fewer are alive).")]
+        [ShowIf(nameof(PicksRandomPerStep))]
+        [Min(1)]
+        public int randomPicksPerStep = 1;
+
         [Tooltip("Live cards: which picks the finale hits.")]
         [ShowIf(nameof(HasSeveralTargets))]
         [FormerlySerializedAs("finaleHitsOneRandomPick")]
@@ -90,6 +95,8 @@ namespace GARA.Characters
         private bool IsMultiTarget => targetMode.IsMulti();
 
         private bool HasSeveralTargets => targetMode.IsMulti() || targetMode.IsAll();
+
+        private bool PicksRandomPerStep => HasSeveralTargets && stepTargeting == StepTargeting.RandomLivingPick;
 
         public int apCost;
 
@@ -179,6 +186,10 @@ namespace GARA.Characters
         // stay as it is. Subclasses can make the flip conditional (e.g.
         // Interrogate only on a repeat target).
         public virtual SkillCardDefinition TurnsIntoAfter(ICombatTarget user, IReadOnlyList<ICombatTarget> targets) => turnsInto;
+
+        // Who user picks from with this card now (e.g. the Bard's mood
+        // deciding between an ally and a foe); targetMode by default.
+        public virtual SpecialTargetMode TargetModeFor(ICombatTarget user) => targetMode;
 
         // The one character user must pick with this card while it's
         // pickable (e.g. Catch on the stalked foe), or null to pick freely.

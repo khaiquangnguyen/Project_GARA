@@ -14,13 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
   cardId: chef_spicy_meatballs
   displayName: Spicy Meatballs
-  description: 'Per set cleared: 2 dmg and +1 Satiety to a random foe.'
+  description: 'Per set cleared: 2 random foes take 1 dmg and +1 Satiety each.'
   icon: {fileID: 0}
   targetMode: 1
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 2
+  randomPicksPerStep: 2
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
@@ -77,15 +78,15 @@ MonoBehaviour:
     - rid: 4819216809858695498
       type: {class: ChefHit, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
       data:
-        damage: 2
+        damage: 1
         satiety: 1
     - rid: 4819216809858695499
       type: {class: ChefHit, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
       data:
-        damage: 2
+        damage: 1
         satiety: 1
     - rid: 4819216809858695500
       type: {class: ChefHit, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
       data:
-        damage: 2
+        damage: 1
         satiety: 1

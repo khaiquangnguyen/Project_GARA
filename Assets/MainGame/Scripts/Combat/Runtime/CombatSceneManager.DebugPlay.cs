@@ -123,15 +123,15 @@ namespace GARA.Combat
                 return false;
             }
 
-            var targets = card.targetMode.IsSingle()
+            var targets = card.TargetModeFor(performer).IsSingle()
                 ? pool.OrderBy(_ => Random.value).Take(1).ToList()
-                : card.targetMode.PickRandomTargets(pool, card.multiTargetCount, allowRepeats);
+                : card.TargetModeFor(performer).PickRandomTargets(pool, card.multiTargetCount, allowRepeats);
 
             // Hard force: the usual picks are swapped for the chosen target,
             // one per pick (once for hit-everyone cards).
             if (forcedTarget != null)
             {
-                var count = card.targetMode.IsAll() ? 1 : Mathf.Max(1, targets.Count);
+                var count = card.TargetModeFor(performer).IsAll() ? 1 : Mathf.Max(1, targets.Count);
                 targets = Enumerable.Repeat(forcedTarget, count).ToList();
             }
             if (targets.Count > 0)
@@ -141,7 +141,7 @@ namespace GARA.Combat
 
             if (targets.Count == 0)
             {
-                error = $"No living targets for {card.displayName} ({card.targetMode}).";
+                error = $"No living targets for {card.displayName} ({card.TargetModeFor(performer)}).";
                 return false;
             }
 
@@ -149,7 +149,7 @@ namespace GARA.Combat
             if (forceParry && forcedTarget == null && !targets.Any(CanParryReact))
             {
                 var reactor = pool.Where(CanParryReact).OrderBy(_ => Random.value).First();
-                if (card.targetMode.IsSingle())
+                if (card.TargetModeFor(performer).IsSingle())
                 {
                     targets[0] = reactor;
                 }

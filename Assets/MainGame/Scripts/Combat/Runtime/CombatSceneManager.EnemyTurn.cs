@@ -71,7 +71,7 @@ namespace GARA.Combat
         // (the only one for a single-target card), taunts or not.
         private List<ICombatTarget> PicksIncluding(CombatParticipant actor, SkillCardDefinition card, CombatParticipant target)
         {
-            if (card.targetMode.IsSingle())
+            if (card.TargetModeFor(actor).IsSingle())
             {
                 return new List<ICombatTarget> { target };
             }
@@ -79,7 +79,7 @@ namespace GARA.Combat
             var picks = TryResolveEnemyTargets(actor, card, out var resolved) ? resolved.ToList() : new List<ICombatTarget>();
             if (!picks.Contains(target))
             {
-                if (picks.Count > 0 && !card.targetMode.IsAll())
+                if (picks.Count > 0 && !card.TargetModeFor(actor).IsAll())
                 {
                     picks[0] = target;
                 }
@@ -119,7 +119,7 @@ namespace GARA.Combat
         private bool TryResolveEnemyTargets(CombatParticipant actor, SkillCardDefinition card, out IReadOnlyList<ICombatTarget> targets)
         {
             var pool = LivingPoolFor(actor, card, out var allowRepeats);
-            var picks = card.targetMode.PickRandomTargets(pool, card.multiTargetCount, allowRepeats);
+            var picks = card.TargetModeFor(actor).PickRandomTargets(pool, card.multiTargetCount, allowRepeats);
             if (picks.Count > 0)
             {
                 picks.AddRange(RandomSecondTargets(actor, card));

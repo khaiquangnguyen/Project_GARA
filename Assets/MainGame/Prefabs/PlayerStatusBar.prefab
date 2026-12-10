@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 4160999878618780118}
   - component: {fileID: 1989027884152449655}
   m_Layer: 0
-  m_Name: MpHolder
+  m_Name: ApHolder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -558,7 +558,7 @@ GameObject:
   - component: {fileID: 3222101947783849512}
   - component: {fileID: 5999529438213048446}
   m_Layer: 0
-  m_Name: MpIcon
+  m_Name: ApIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -651,7 +651,7 @@ GameObject:
   - component: {fileID: 3798377906975807292}
   - component: {fileID: 4930798433533500578}
   m_Layer: 0
-  m_Name: MpNumber
+  m_Name: ApNumber
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1169,7 +1169,7 @@ MonoBehaviour:
     mask: {fileID: 4169699104650445199}
     number: {fileID: 5536967023257118638}
     fraction: 1
-  mp:
+  ap:
     fill: {fileID: 5413099855647987514}
     mask: {fileID: 8510447459685936678}
     number: {fileID: 4930798433533500578}
@@ -1187,7 +1187,7 @@ GameObject:
   - component: {fileID: 6889042445977092428}
   - component: {fileID: 5413099855647987514}
   m_Layer: 0
-  m_Name: MpFill
+  m_Name: ApFill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

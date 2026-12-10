@@ -421,7 +421,7 @@ namespace GARA.Combat
 
             var picks = _firstStagePicks;
             _firstStagePicks = null;
-            BeginTargetStage(_targetingCard.targetMode, _firstStagePool, _firstStageRequired, _firstStageAllowRepeats);
+            BeginTargetStage(_targetingCard.TargetModeFor(_actor), _firstStagePool, _firstStageRequired, _firstStageAllowRepeats);
             if (!_targetingMode.IsAll() && picks.Count > 1)
             {
                 _pickedTargets.AddRange(picks.Take(picks.Count - 1));
@@ -450,7 +450,7 @@ namespace GARA.Combat
             _targetingCard = card;
             _firstStagePicks = null;
             _phaseActionState = PhaseActionState.SkillCardTargeting;
-            BeginTargetStage(card.targetMode, pool, requiredTargetCount, allowRepeats);
+            BeginTargetStage(card.TargetModeFor(_actor), pool, requiredTargetCount, allowRepeats);
         }
 
         private void BeginTargetStage(SpecialTargetMode mode, List<CombatParticipant> pool, int requiredTargetCount, bool allowRepeats)
@@ -688,7 +688,7 @@ namespace GARA.Combat
             }
 
             var pool = LivingPoolFor(_actor, card, out var allowRepeats);
-            var requiredTargetCount = RequiredTargetCount(card, card.targetMode, pool.Count, allowRepeats);
+            var requiredTargetCount = RequiredTargetCount(card, card.TargetModeFor(_actor), pool.Count, allowRepeats);
             if (requiredTargetCount == 0)
             {
                 return false;
@@ -745,12 +745,13 @@ namespace GARA.Combat
             // Whoever plays it (the turn's owner, or a counter / test play
             // standing in) draws above its targets.
             SetSortingOrder(_actor, ActingSortingOrder);
-            if (card.targetMode.GetPool() == TargetPool.Friendlies && !card.targetMode.IsAll())
+            var targetMode = card.TargetModeFor(_actor);
+            if (targetMode.GetPool() == TargetPool.Friendlies && !targetMode.IsAll())
             {
                 targets = TargetRestrictions.DrawFriendlyTargeting<ICombatTarget>(_actor, targets, LivingWhere(_ => true));
             }
 
-            targets = TargetRestrictions.IncludeTaunter<ICombatTarget>(_actor, card.targetMode, targets, LivingEnemiesOf(_actor));
+            targets = TargetRestrictions.IncludeTaunter<ICombatTarget>(_actor, targetMode, targets, LivingEnemiesOf(_actor));
             _mirrorReplay = _actor.TakeDoublesNextCard();
             if (_mirrorReplay)
             {
@@ -1179,7 +1180,7 @@ namespace GARA.Combat
 
         private List<CombatParticipant> LivingPoolFor(CombatParticipant actor, SkillCardDefinition card, out bool allowRepeats)
         {
-            return LivingPoolFor(actor, card, card.targetMode, true, out allowRepeats);
+            return LivingPoolFor(actor, card, card.TargetModeFor(actor), true, out allowRepeats);
         }
 
         // applyForced: narrow to the card's forced target (first stage only).

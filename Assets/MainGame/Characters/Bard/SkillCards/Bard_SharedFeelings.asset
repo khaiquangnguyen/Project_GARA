@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
   cardId: bard_shared_feelings
   displayName: Shared Feelings
-  description: 'Joy: copy your buffs to an ally. Sadness: copy your debuffs to a foe.'
+  description: 'Joy: copy your buffs to an ally you pick. Sadness: copy your debuffs to a foe you pick.'
   icon: {fileID: 0}
   targetMode: 8
   multiTargetCount: 2
@@ -51,12 +51,6 @@ MonoBehaviour:
       timeLimit: 0
     move: {fileID: 0}
     effects: []
-  - clipSet: {fileID: 11400000, guid: c54d97a663534c70807763ea0ff32088, type: 2}
-    set:
-      inputs: []
-      timeLimit: 0
-    move: {fileID: 0}
-    effects: []
   movesWaitForRun: 0
   clipSkeleton: {fileID: 11400000, guid: e85c250e9fbd8451ba0069e937643d8c, type: 2}
   setClearedClips: []
@@ -64,6 +58,9 @@ MonoBehaviour:
   finaleEffects:
   - rid: 5100000000000000003
   stepPerXAp: 0
+  targetsFollowMood: 1
+  joyTargetMode: 2
+  sadnessTargetMode: 0
   joyFinale: {fileID: 11400000, guid: 4081e6c9d28d4a488a8f1f7e42321238, type: 2}
   sadnessFinale: {fileID: 11400000, guid: f1fcc8b7beff445aaecbe31e76e7178e, type: 2}
   references:

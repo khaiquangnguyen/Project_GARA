@@ -1,10 +1,11 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace GARA.Combat
 {
-    // A player's HP/MP bar: each fill is clipped by a rectangular SpriteMask
+    // A player's HP/AP bar: each fill is clipped by a rectangular SpriteMask
     // child that slides off it as the value falls, next to its number.
     public class StatusBarView : MonoBehaviour
     {
@@ -46,7 +47,8 @@ namespace GARA.Combat
         }
 
         [SerializeField] private Gauge hp = new();
-        [SerializeField] private Gauge mp = new();
+        [FormerlySerializedAs("mp")]
+        [SerializeField] private Gauge ap = new();
 
         [Tooltip("A passive's number (e.g. the Mermaid's fans); hidden when none.")]
         [SerializeField] private TMP_Text counter;
@@ -57,7 +59,7 @@ namespace GARA.Combat
         private void OnValidate()
         {
             hp.Apply(drainTowardIcons);
-            mp.Apply(drainTowardIcons);
+            ap.Apply(drainTowardIcons);
         }
 
         public void SetHp(int current, int max)
@@ -65,9 +67,9 @@ namespace GARA.Combat
             hp.Set(current, max, drainTowardIcons);
         }
 
-        public void SetMp(int current, int max)
+        public void SetAp(int current, int max)
         {
-            mp.Set(current, max, drainTowardIcons);
+            ap.Set(current, max, drainTowardIcons);
         }
 
         public void SetCounter(int? value)
