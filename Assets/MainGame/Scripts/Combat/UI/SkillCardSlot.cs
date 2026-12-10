@@ -53,7 +53,7 @@ namespace GARA.Combat
         [Tooltip("Shown while the card can't be played (e.g. not enough AP).")]
         [SerializeField] private Sprite unusableFrame;
 
-        [Tooltip("Optional. Shown behind the frame while the card is selected (hover or A/D), and while it's being played.")]
+        [Tooltip("Optional. Shown behind the frame while the card is selected (hover or A/D).")]
         [SerializeField] private SpriteRenderer hoverGlow;
 
         [Tooltip("Optional. Shown around the frame while the card is being played, cycling playedOutlineFrames.")]
@@ -238,7 +238,7 @@ namespace GARA.Combat
         {
             if (hoverGlow != null)
             {
-                hoverGlow.enabled = frame != null && frame.enabled && (_isLifted || _isPlaying);
+                hoverGlow.enabled = frame != null && frame.enabled && _isLifted;
             }
         }
 
@@ -319,9 +319,10 @@ namespace GARA.Combat
                 Clicked?.Invoke(this);
             }
 
-            // Up while selected (hover or A/D/arrows select, see HoverEntered),
-            // and while its card is being played, until it finishes.
-            var lifted = frame.enabled && (_isHighlighted || _isPlaying);
+            // Up while selected (hover or A/D/arrows select, see HoverEntered).
+            // The selection holds through targeting and clears once the card
+            // plays, so it drops for the input; the played outline stays.
+            var lifted = frame.enabled && _isHighlighted;
 
             if (lifted == _isLifted)
             {
