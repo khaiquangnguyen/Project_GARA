@@ -82,6 +82,9 @@ namespace GARA.SkillCards.InputSets
         // of cutting it off.
         protected virtual bool StepsPlayInOrder => false;
 
+        // False: clearing a set cues no clip; only step moves play.
+        protected internal virtual bool CuesClearedClips => true;
+
         protected abstract SkillPerformanceTiering TieringFor(CharacterDefinition actor);
 
         protected abstract InputSetScoreModel ScoreModelFor(CharacterDefinition actor);

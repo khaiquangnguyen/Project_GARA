@@ -35,6 +35,10 @@ namespace GARA.Characters.Bard
         [SerializeField]
         private SpecialTargetMode sadnessTargetMode = SpecialTargetMode.OneEnemy;
 
+        [Tooltip("Off: clearing a code plays no bar clip (atk-1..4); only step moves play (e.g. Feelings Are Ephemeral's idle-and-throw).")]
+        [SerializeField]
+        private bool playsBarClips = true;
+
         [Header("Step move (optional, per mood)")]
         [Tooltip("Played on a step with effects in Joy (the mood before that step's flip) instead of the Bard's shared joy special. Unset = the shared one.")]
         [SerializeField]
@@ -67,6 +71,8 @@ namespace GARA.Characters.Bard
 
         // Every code's move plays out, even when the next is cleared first.
         protected override bool StepsPlayInOrder => true;
+
+        protected override bool CuesClearedClips => playsBarClips;
 
         // One timer for the whole song: the codes' limits summed.
         protected override bool SharesTimerAcrossSets => true;

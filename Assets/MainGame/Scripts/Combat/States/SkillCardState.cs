@@ -45,6 +45,9 @@ namespace GARA.Combat
         private bool _impactInvoked;
         private bool _impactOnEveryHit;
 
+        // Impact on the first frame, for a move with Impact At Start.
+        private bool _impactPending;
+
         // Clip time at which the parry window opens; -1 when none.
         private float _parryLeadTime = -1f;
 
@@ -56,9 +59,11 @@ namespace GARA.Combat
             // Read before base.Enter consumes the one-play override.
             _impactOnEveryHit = (skillCard != null && skillCard.ImpactOnEveryHit)
                                 || (NextSpec != null && NextSpec.ImpactOnEveryHit);
+            var impactAtStart = NextSpec != null ? NextSpec.ImpactAtStart : DefaultSpec != null && DefaultSpec.ImpactAtStart;
             base.Enter(context);
             _context = context;
             _impactInvoked = false;
+            _impactPending = impactAtStart;
 
             // The parry window opens its lead of game time before the first
             // hit, or at the clip's start when the hit comes sooner.
@@ -72,6 +77,12 @@ namespace GARA.Combat
 
         private void Update()
         {
+            if (_impactPending)
+            {
+                _impactPending = false;
+                InvokeImpactIfNeeded();
+            }
+
             if (_parryLeadTime < 0f || ActiveAnimationTime < _parryLeadTime)
             {
                 return;
@@ -116,6 +127,7 @@ namespace GARA.Combat
         public override void Exit()
         {
             _parryLeadTime = -1f;
+            _impactPending = false;
             InvokeImpactIfNeeded();
             base.Exit();
         }

@@ -31,6 +31,10 @@ namespace GARA.Characters
         [SerializeField]
         private bool impactOnEveryHit;
 
+        [Tooltip("Impact as soon as the move starts instead of on a \"hit\" event — for clips with none (e.g. an idle that throws a projectile).")]
+        [SerializeField]
+        private bool impactAtStart;
+
         [Header("Projectile")]
         [Tooltip("Prefab flown from the attacker to each target on this move's hit in a live card; the hit's effects land when it arrives. Unset = they land at once.")]
         [SerializeField]
@@ -53,6 +57,15 @@ namespace GARA.Characters
         [Tooltip("Height above both characters' feet the flight runs at.")]
         [SerializeField]
         private float projectileHeight = 1f;
+
+        [Tooltip("The projectile's art is a SpineSlotPose of the attacker's own skeleton: it starts exactly where the attacker draws those slots (place, size, facing), as if the attacker threw its own. Projectile Height then only lifts the landing point.")]
+        [SerializeField]
+        private bool projectileFromUserArt;
+
+        [Tooltip("Its size on landing, as a multiple of its starting size; it grows along the flight.")]
+        [Min(0.01f)]
+        [SerializeField]
+        private float projectileEndScale = 1f;
 
         [Header("Parry")]
         [Tooltip("Real seconds the defender gets to enter its parry while time is slowed; the number of inputs asked for is worked out from it (see ParrySpec). The codes below must be at least that long.")]
@@ -78,11 +91,14 @@ namespace GARA.Characters
         public float Range => range;
         public GameObject HitFeedback => hitFeedback;
         public bool ImpactOnEveryHit => impactOnEveryHit;
+        public bool ImpactAtStart => impactAtStart;
         public GameObject Projectile => projectile;
         public float ProjectileSeconds => projectileSeconds;
         public float ProjectileArc => projectileArc;
         public float ProjectileFlipsPerSecond => projectileFlipsPerSecond;
         public float ProjectileHeight => projectileHeight;
+        public bool ProjectileFromUserArt => projectileFromUserArt;
+        public float ProjectileEndScale => projectileEndScale;
         public float ParryWindowSeconds => parryWindowSeconds;
         public IReadOnlyList<InputToken> ParrySequence => parrySequence;
         public IReadOnlyList<InputToken> ParrySet => parrySet;

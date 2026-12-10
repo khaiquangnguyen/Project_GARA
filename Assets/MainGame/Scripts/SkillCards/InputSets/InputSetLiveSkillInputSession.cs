@@ -85,7 +85,7 @@ namespace GARA.SkillCards.InputSets
         private void OnSetFinished(InputSetResult result)
         {
             var step = _card.Steps[result.SetIndex];
-            if (result.Outcome == InputSetOutcome.Cleared)
+            if (result.Outcome == InputSetOutcome.Cleared && _card.CuesClearedClips)
             {
                 CueSetClearedClip(step.ClearedClip);
             }

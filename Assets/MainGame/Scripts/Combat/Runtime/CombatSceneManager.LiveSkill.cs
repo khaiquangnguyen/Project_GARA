@@ -324,6 +324,7 @@ namespace GARA.Combat
                 void LaunchProjectiles(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move, int hit)
                 {
                     var from = executor.Participant.SceneTransform;
+                    var userSkeleton = executor.Participant.SceneRoot != null ? executor.Participant.SceneRoot.GetComponentInChildren<SkeletonAnimation>() : null;
                     var inFlight = 0;
                     foreach (var target in landingTargets)
                     {
@@ -342,7 +343,7 @@ namespace GARA.Combat
                             {
                                 ApplyStepEffects(landing, landingTargets, move, hit);
                             }
-                        });
+                        }, userSkeleton);
                     }
 
                     if (inFlight == 0)

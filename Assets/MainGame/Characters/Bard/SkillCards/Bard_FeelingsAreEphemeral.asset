@@ -21,6 +21,7 @@ MonoBehaviour:
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 2
+  randomPicksPerStep: 1
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
@@ -82,8 +83,14 @@ MonoBehaviour:
   totalTimeLimit: 0
   finaleEffects: []
   stepPerXAp: 1
+  targetsFollowMood: 0
+  joyTargetMode: 2
+  sadnessTargetMode: 0
+  playsBarClips: 0
   joyStepMove: {fileID: 11400000, guid: 447edbe8953349959933258de41cf069, type: 2}
   sadnessStepMove: {fileID: 11400000, guid: 3f99722702f640f78a9184df88c0db12, type: 2}
+  joyFinale: {fileID: 0}
+  sadnessFinale: {fileID: 0}
   references:
     version: 2
     RefIds:
