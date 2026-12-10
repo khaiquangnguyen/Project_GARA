@@ -56,7 +56,7 @@ namespace GARA.Combat
         [Tooltip("Optional. Shown behind the frame while the card is selected (hover or A/D).")]
         [SerializeField] private SpriteRenderer hoverGlow;
 
-        [Tooltip("Optional. Shown around the frame while the card is being played, cycling playedOutlineFrames.")]
+        [Tooltip("Optional. Shown around the frame while the card is picked and targeting (gone once it plays), cycling playedOutlineFrames.")]
         [SerializeField] private SpriteRenderer playedOutline;
 
         [SerializeField] private Sprite[] playedOutlineFrames;
@@ -249,7 +249,7 @@ namespace GARA.Combat
                 return;
             }
 
-            var shown = _isPlaying && frame != null && frame.enabled && playedOutlineFrames != null && playedOutlineFrames.Length > 0;
+            var shown = _isPlaying && _isHighlighted && frame != null && frame.enabled && playedOutlineFrames != null && playedOutlineFrames.Length > 0;
             playedOutline.enabled = shown;
             if (!shown)
             {
@@ -321,7 +321,7 @@ namespace GARA.Combat
 
             // Up while selected (hover or A/D/arrows select, see HoverEntered).
             // The selection holds through targeting and clears once the card
-            // plays, so it drops for the input; the played outline stays.
+            // plays, so it drops for the input, outline and all.
             var lifted = frame.enabled && _isHighlighted;
 
             if (lifted == _isLifted)
