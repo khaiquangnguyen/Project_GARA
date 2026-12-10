@@ -8,9 +8,10 @@ namespace GARA.Combat
 {
     // A finale's status carrier (see FinaleAttackAnimationSpec.StatusCarrier),
     // e.g. the Bard's rainbow or storm cloud for Shared Feelings. It appears
-    // above the user; the statuses it carries fly up out of the user into it
-    // and vanish, while it grows through Grow Widths one step at a time,
-    // each step a squash-and-stretch spring. Then it glides over the targets
+    // above the user; the statuses it carries burst outward from the user as
+    // particles, curve back in under its gravity field and fade into it.
+    // Once the last one is in, it grows once, with a squash-and-stretch
+    // spring. Then it glides over the targets
     // and the statuses fall out of it onto each one; the effects land once
     // the last one arrives, and it fades away. Every size is a fixed world
     // width, whatever the art. Put it at the prefab's root, with the art as
@@ -23,12 +24,9 @@ namespace GARA.Combat
         [Min(0.05f)]
         [SerializeField] private float appearWidth = 2f;
 
-        [Tooltip("World widths it grows to, in order, one step each.")]
-        [SerializeField] private float[] growWidths = { 2.6f, 3.3f, 4.2f };
-
-        [Tooltip("Seconds between two growth steps (the first follows the appearance by this much).")]
+        [Tooltip("World width it grows to, once every status is in.")]
         [Min(0.05f)]
-        [SerializeField] private float growInterval = 0.32f;
+        [SerializeField] private float grownWidth = 4.2f;
 
         [Header("Spring")]
         [Tooltip("How hard the size springs to its target.")]
@@ -59,6 +57,12 @@ namespace GARA.Combat
         [SerializeField] private float heightAboveTargets = 1.6f;
 
         [Header("Gathering")]
+        [Tooltip("Inactive template: copied once per status, which it emits as one particle showing the status icon (Texture Sheet Animation in Sprites mode; trails optional).")]
+        [SerializeField] private ParticleSystem absorbParticles;
+
+        [Tooltip("Pulls the status particles in; added to each copy's External Forces.")]
+        [SerializeField] private ParticleSystemForceField gravityField;
+
         [Tooltip("World size of a status icon as it leaves the user.")]
         [Min(0.05f)]
         [SerializeField] private float iconSize = 0.7f;
@@ -67,15 +71,42 @@ namespace GARA.Combat
         [Min(0f)]
         [SerializeField] private float gatherInterval = 0.18f;
 
-        [Tooltip("Seconds an icon takes to fly up into it.")]
+        [Tooltip("Sideways launch speed, away from the user; icons alternate sides.")]
+        [Min(0f)]
+        [SerializeField] private float launchOutward = 4f;
+
+        [Tooltip("Upward launch speed.")]
+        [SerializeField] private float launchUp = 1.5f;
+
+        [Tooltip("Random spread of the launch direction, in degrees either way.")]
+        [Range(0f, 60f)]
+        [SerializeField] private float launchSpread = 15f;
+
+        [Tooltip("Seconds of free flight before the icon also steers into it, so it can't orbit.")]
+        [Min(0f)]
+        [SerializeField] private float homingDelay = 0.25f;
+
+        [Tooltip("How quickly the steering takes over (it keeps strengthening).")]
+        [Min(0f)]
+        [SerializeField] private float homingRate = 6f;
+
+        [Tooltip("Slowest an icon flies once it steers in.")]
+        [Min(0.1f)]
+        [SerializeField] private float homingMinSpeed = 4f;
+
+        [Tooltip("Distance from its centre at which an icon starts shrinking and fading.")]
         [Min(0.05f)]
-        [SerializeField] private float gatherSeconds = 0.45f;
+        [SerializeField] private float enterRadius = 1.2f;
 
-        [Tooltip("Fraction of the flight, at its end, over which the icon shrinks and fades into it.")]
-        [Range(0.05f, 1f)]
-        [SerializeField] private float enterFraction = 0.4f;
+        [Tooltip("Distance from its centre at which an icon is gone.")]
+        [Min(0.01f)]
+        [SerializeField] private float absorbRadius = 0.25f;
 
-        [Tooltip("Seconds it holds at its full size before leaving for the targets.")]
+        [Tooltip("Longest an icon may fly; it's absorbed then regardless.")]
+        [Min(0.2f)]
+        [SerializeField] private float maxFlightSeconds = 2.5f;
+
+        [Tooltip("Seconds it holds after growing, before leaving for the targets.")]
         [Min(0f)]
         [SerializeField] private float holdSeconds = 0.2f;
 
@@ -144,22 +175,17 @@ namespace GARA.Combat
             SetVisible(true);
             StartCoroutine(Spring());
 
-            // Statuses fly up while it grows; it leaves once both are done.
+            // Statuses fly in; once the last is absorbed it grows, once.
             var landing = 0;
             for (var i = 0; i < icons.Count; i++)
             {
                 landing++;
-                StartCoroutine(Gather(icons[i], source.center, i * gatherInterval, () => landing--));
-            }
-
-            for (var step = 0; step < growWidths.Length; step++)
-            {
-                yield return new WaitForSeconds(growInterval);
-                _targetWidth = growWidths[step];
+                StartCoroutine(Gather(icons[i], source.center, i, () => landing--));
             }
 
             yield return new WaitUntil(() => landing <= 0);
-            yield return new WaitForSeconds(Mathf.Max(holdSeconds, growInterval * 0.5f));
+            _targetWidth = grownWidth;
+            yield return new WaitForSeconds(holdSeconds);
 
             // Glides over the targets.
             var from = transform.position;
@@ -243,34 +269,107 @@ namespace GARA.Combat
             transform.localScale = new Vector3(uniform * (1f + k), uniform / (1f + k), 1f);
         }
 
-        // An icon leaves the user, flies up into the carrier, and shrinks
-        // and fades into it over the end of the flight.
-        private IEnumerator Gather(Sprite sprite, Vector3 from, float delay, Action done)
+        // An icon bursts out of the user, sideways (alternating) and up, as a
+        // particle; the gravity field curves it back in, steering takes over
+        // after homingDelay so it can't orbit, and it shrinks and fades into
+        // the carrier inside enterRadius.
+        private IEnumerator Gather(Sprite sprite, Vector3 from, int index, Action done)
         {
+            var delay = index * gatherInterval;
             if (delay > 0f)
             {
                 yield return new WaitForSeconds(delay);
             }
 
-            var icon = SpawnIcon(sprite, from);
-            var size = IconScale(sprite);
-            var elapsed = 0f;
-            while (elapsed < gatherSeconds)
+            if (absorbParticles == null)
             {
-                elapsed += Time.deltaTime;
-                var t = Mathf.Clamp01(elapsed / gatherSeconds);
-                var eased = t * t;
-                var to = transform.position;
-                icon.transform.position = Vector3.Lerp(from, to, eased) + Vector3.right * (Mathf.Sin(t * Mathf.PI) * 0.3f);
-                var enter = Mathf.Clamp01((t - (1f - enterFraction)) / enterFraction);
-                var pop = t < 0.15f ? Mathf.Lerp(0.4f, 1f, t / 0.15f) : 1f;
-                icon.transform.localScale = Vector3.one * (size * pop * (1f - enter * 0.8f));
-                icon.color = new Color(1f, 1f, 1f, 1f - enter);
+                done();
+                yield break;
+            }
+
+            var system = Instantiate(absorbParticles, from, Quaternion.identity);
+            system.name = $"Absorbed Status ({sprite.name})";
+            system.gameObject.SetActive(true);
+            Prepare(system, sprite);
+
+            var side = index % 2 == 0 ? -1f : 1f;
+            var spread = UnityEngine.Random.Range(-launchSpread, launchSpread);
+            var launch = Quaternion.Euler(0f, 0f, spread) * new Vector3(side * launchOutward, launchUp, 0f);
+            system.Emit(new ParticleSystem.EmitParams
+            {
+                position = from,
+                velocity = launch,
+                startSize = iconSize,
+                startLifetime = maxFlightSeconds,
+                startColor = Color.white,
+                applyShapeToPosition = false
+            }, 1);
+
+            var particles = new ParticleSystem.Particle[1];
+            var age = 0f;
+            while (system.GetParticles(particles) > 0)
+            {
+                var dt = Time.deltaTime;
+                age += dt;
+                var particle = particles[0];
+                var target = transform.position;
+                var offset = (Vector2)(target - particle.position);
+                var distance = offset.magnitude;
+                if (age > homingDelay && distance > 0.0001f)
+                {
+                    var speed = Mathf.Max(particle.velocity.magnitude, homingMinSpeed);
+                    var want = (Vector3)(offset / distance * speed);
+                    var blend = 1f - Mathf.Exp(-homingRate * (age - homingDelay) * dt);
+                    particle.velocity = Vector3.Lerp(particle.velocity, want, blend);
+                }
+
+                var enter = Mathf.Clamp01((enterRadius - distance) / Mathf.Max(enterRadius - absorbRadius, 0.01f));
+                particle.startSize = iconSize * Mathf.Lerp(1f, 0.2f, enter);
+                particle.startColor = new Color(1f, 1f, 1f, 1f - enter);
+                if (distance <= absorbRadius || enter >= 1f)
+                {
+                    particle.remainingLifetime = 0f;
+                }
+
+                particles[0] = particle;
+                system.SetParticles(particles, 1);
                 yield return null;
             }
 
-            Destroy(icon.gameObject);
+            // Trails, if any, finish on their own.
+            Destroy(system.gameObject, 1f);
             done();
+        }
+
+        // Shows the icon, answers to the gravity field and draws over the
+        // carrier.
+        private void Prepare(ParticleSystem system, Sprite sprite)
+        {
+            var sheet = system.textureSheetAnimation;
+            sheet.enabled = true;
+            sheet.mode = ParticleSystemAnimationMode.Sprites;
+            while (sheet.spriteCount > 0)
+            {
+                sheet.RemoveSprite(0);
+            }
+
+            sheet.AddSprite(sprite);
+
+            var forces = system.externalForces;
+            forces.enabled = gravityField != null;
+            forces.influenceFilter = ParticleSystemGameObjectFilter.List;
+            forces.RemoveAllInfluences();
+            if (gravityField != null)
+            {
+                forces.AddInfluence(gravityField);
+            }
+
+            var particleRenderer = system.GetComponent<ParticleSystemRenderer>();
+            if (_renderers.Length > 0)
+            {
+                particleRenderer.sortingLayerID = _renderers[0].sortingLayerID;
+                particleRenderer.sortingOrder = _renderers[0].sortingOrder + 1;
+            }
         }
 
         // An icon drops out of the carrier and falls, speeding up, onto the
@@ -367,15 +466,7 @@ namespace GARA.Combat
 
         private void OnValidate()
         {
-            if (growWidths == null)
-            {
-                return;
-            }
-
-            for (var i = 0; i < growWidths.Length; i++)
-            {
-                growWidths[i] = Mathf.Max(0.05f, growWidths[i]);
-            }
+            absorbRadius = Mathf.Min(absorbRadius, enterRadius);
         }
     }
 }
