@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Spine.Unity;
 using UnityEngine;
 
 namespace GARA.Combat
@@ -12,8 +13,9 @@ namespace GARA.Combat
     // each step a squash-and-stretch spring. Then it glides over the targets
     // and the statuses fall out of it onto each one; the effects land once
     // the last one arrives, and it fades away. Every size is a fixed world
-    // width, whatever the sprite. Put it at the prefab's root, with the art
-    // as a SpriteRenderer on it or a child.
+    // width, whatever the art. Put it at the prefab's root, with the art as
+    // SpriteRenderers or Spine skeletons (see SpineSlotPose) on it or its
+    // children.
     public class StatusCarrier : MonoBehaviour
     {
         [Header("Size")]
@@ -98,7 +100,8 @@ namespace GARA.Combat
         [Min(0.05f)]
         [SerializeField] private float fadeSeconds = 0.35f;
 
-        private SpriteRenderer[] _renderers;
+        private Renderer[] _renderers;
+        private SkeletonRenderer[] _skeletons;
         private float _width;
         private float _targetWidth;
         private float _velocity;
@@ -125,7 +128,8 @@ namespace GARA.Combat
 
         private IEnumerator Play(Bounds source, IReadOnlyList<Bounds> targets, IReadOnlyList<Sprite> icons, Action onLanded)
         {
-            _renderers = GetComponentsInChildren<SpriteRenderer>();
+            _renderers = GetComponentsInChildren<Renderer>();
+            _skeletons = GetComponentsInChildren<SkeletonRenderer>();
             _baseSpriteWidth = MeasureWidth();
             _width = 0f;
             _targetWidth = appearWidth;
@@ -327,10 +331,7 @@ namespace GARA.Combat
             var width = 0f;
             foreach (var r in _renderers)
             {
-                if (r.sprite != null)
-                {
-                    width = Mathf.Max(width, r.bounds.size.x);
-                }
+                width = Mathf.Max(width, r.bounds.size.x);
             }
 
             transform.localScale = scale;
@@ -349,9 +350,18 @@ namespace GARA.Combat
         {
             foreach (var r in _renderers)
             {
-                var color = r.color;
-                color.a = alpha;
-                r.color = color;
+                if (r is SpriteRenderer sprite)
+                {
+                    var color = sprite.color;
+                    color.a = alpha;
+                    sprite.color = color;
+                }
+            }
+
+            foreach (var skeleton in _skeletons)
+            {
+                var color = skeleton.Skeleton.GetColor();
+                skeleton.Skeleton.SetColor(color.r, color.g, color.b, alpha);
             }
         }
 
