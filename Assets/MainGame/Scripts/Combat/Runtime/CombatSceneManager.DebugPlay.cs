@@ -14,6 +14,14 @@ namespace GARA.Combat
     public partial class CombatSceneManager
     {
         private bool _debugPlaying;
+
+        // Set by a parry test play: the card counts as an AI action and its
+        // parry always opens, whatever ParrySpec's chance.
+        private bool _debugForceParry;
+
+        // How a parry test's reaction plays: Off waits for real input,
+        // Perfect succeeds, RandomFail fails (see ParryReaction.AutoPlay).
+        private AutoPlayMode _debugParryAutoPlay;
         private CombatParticipant _debugSavedActor;
         private AttackExecutor _debugSavedExecutor;
 
@@ -44,7 +52,24 @@ namespace GARA.Combat
             }
         }
 
-        public bool DebugPlaySkillCard(CombatParticipant performer, SkillCardDefinition card, AutoPlayMode mode, out string error)
+        // forcedTarget: null picks targets the card's usual way (taunt,
+        // card-forced targets, random); otherwise every primary hit goes to it.
+        public bool DebugPlaySkillCard(CombatParticipant performer, SkillCardDefinition card, AutoPlayMode mode, CombatParticipant forcedTarget, out string error)
+        {
+            return DebugPlay(performer, card, mode, false, forcedTarget, out error);
+        }
+
+        // Plays card as an AI attack at a target that can parry it, with
+        // the parry reaction guaranteed to open. parryMode decides the
+        // defender's input: Off = real input, Perfect = success,
+        // RandomFail = failure.
+        public bool DebugPlayParryTest(CombatParticipant performer, SkillCardDefinition card, AutoPlayMode parryMode, CombatParticipant forcedTarget, out string error)
+        {
+            _debugParryAutoPlay = parryMode;
+            return DebugPlay(performer, card, AutoPlayMode.Off, true, forcedTarget, out error);
+        }
+
+        private bool DebugPlay(CombatParticipant performer, SkillCardDefinition card, AutoPlayMode mode, bool forceParry, CombatParticipant forcedTarget, out string error)
         {
             error = DebugPlayBlocker;
             if (error != null)
@@ -71,9 +96,44 @@ namespace GARA.Combat
             }
 
             var pool = LivingPoolFor(performer, card, out var allowRepeats);
+            if (forceParry)
+            {
+                if (performer.IsPlayerControlled)
+                {
+                    error = $"{performer.definition.displayName} is player-controlled: only AI attacks can be parried.";
+                    return false;
+                }
+
+                if (forcedTarget != null && !CanParryReact(forcedTarget))
+                {
+                    error = $"{forcedTarget.definition.displayName} can't parry: pick a player-controlled target with a parry reaction.";
+                    return false;
+                }
+
+                if (forcedTarget == null && !pool.Any(CanParryReact))
+                {
+                    error = $"No player-controlled target of {card.displayName} has a parry reaction.";
+                    return false;
+                }
+            }
+
+            if (forcedTarget != null && forcedTarget.IsDefeated)
+            {
+                error = $"{forcedTarget.definition.displayName} is defeated.";
+                return false;
+            }
+
             var targets = card.targetMode.IsSingle()
                 ? pool.OrderBy(_ => Random.value).Take(1).ToList()
                 : card.targetMode.PickRandomTargets(pool, card.multiTargetCount, allowRepeats);
+
+            // Hard force: the usual picks are swapped for the chosen target,
+            // one per pick (once for hit-everyone cards).
+            if (forcedTarget != null)
+            {
+                var count = card.targetMode.IsAll() ? 1 : Mathf.Max(1, targets.Count);
+                targets = Enumerable.Repeat(forcedTarget, count).ToList();
+            }
             if (targets.Count > 0)
             {
                 targets.AddRange(RandomSecondTargets(performer, card));
@@ -83,6 +143,20 @@ namespace GARA.Combat
             {
                 error = $"No living targets for {card.displayName} ({card.targetMode}).";
                 return false;
+            }
+
+            // The parry reactor is the first target that can parry.
+            if (forceParry && forcedTarget == null && !targets.Any(CanParryReact))
+            {
+                var reactor = pool.Where(CanParryReact).OrderBy(_ => Random.value).First();
+                if (card.targetMode.IsSingle())
+                {
+                    targets[0] = reactor;
+                }
+                else
+                {
+                    targets.Insert(0, reactor);
+                }
             }
 
             // Drop any half-picked card the player had open.
@@ -97,12 +171,25 @@ namespace GARA.Combat
             _debugSavedExecutor = _actorExecutor;
             _actor = performer;
             _actorExecutor = executor;
+            if (forceParry)
+            {
+                _debugForceParry = true;
+                _aiActionInProgress = true;
+                _aiActionCard = card;
+                _parriedEveryHit.Clear();
+            }
 
             skillCardInputHost.SetAutoPlay(mode);
 
-            Debug.Log($"[{nameof(CombatSceneManager)}] Test-playing {card.displayName} as {performer.definition.displayName} ({mode}) on {string.Join(", ", targets.Select(t => t.definition.displayName))}.");
+            var label = forceParry ? $"parry test, {_debugParryAutoPlay}" : mode.ToString();
+            Debug.Log($"[{nameof(CombatSceneManager)}] Test-playing {card.displayName} as {performer.definition.displayName} ({label}) on {string.Join(", ", targets.Select(t => t.definition.displayName))}.");
             StartSkillCard(card, targets.Cast<ICombatTarget>().ToList());
             return true;
+        }
+
+        private static bool CanParryReact(CombatParticipant target)
+        {
+            return target.IsPlayerControlled && target.definition.ParryInputStyle != ParryInputStyle.None;
         }
 
         // Hands the actor slot back to the turn's own actor after a test play.
@@ -115,6 +202,14 @@ namespace GARA.Combat
 
             _debugPlaying = false;
             skillCardInputHost.SetAutoPlay(AutoPlayMode.Off);
+            if (_debugForceParry)
+            {
+                _debugForceParry = false;
+                _debugParryAutoPlay = AutoPlayMode.Off;
+                _aiActionInProgress = false;
+                _aiActionCard = null;
+                _parriedEveryHit.Clear();
+            }
 
             var performer = _actor;
             _actor = _debugSavedActor;

@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GARA.Characters;
+using MoreMountains.Feedbacks;
+using MoreMountains.Tools;
 using Spine.Unity;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -34,12 +36,25 @@ namespace GARA.Combat
         private MoveBackwardState _moveBackwardState;
         private HitState _hitState;
         private ParryState _parryState;
+        private ParryStaggeredState _parryStaggeredState;
         private JumpState _jumpState;
         private DeathState _deathState;
         private Vector3 _standardPosition;
         private Coroutine _knockBack;
+        private Coroutine _stagger;
         // How far a knockback has the character from where it swings from.
         private float _knockBackOffset;
+
+        // A knockback tumble lifts, rolls and squashes the skeleton only
+        // (not the root, so the UI riding on it stays put). Built on the
+        // first tumble: skeleton's parent > _rollSquash (at the feet: lifts,
+        // and squashes against the ground) > _rollPivot (at the body's
+        // center: rolls) > skeleton.
+        private Coroutine _roll;
+        private Transform _rollPivot;
+        private MMSpringSquashAndStretch _rollSquash;
+        private Transform _rollSkeleton;
+        private Vector3 _rollSquashLocalPosition;
 
         private CharacterState _activeState;
         private Action _activeStateFinishedHandler;
@@ -48,6 +63,7 @@ namespace GARA.Combat
         private CharacterState _pendingAttackState;
         private IReadOnlyList<ICombatTarget> _pendingTargets;
         private Action _pendingOnImpact;
+        private ParryWindow _pendingParryWindow;
         private Func<float> _pendingBeforeAttack;
 
         private readonly Dictionary<GameObject, IAttackHitFeedback> _hitFeedbacks = new();
@@ -79,6 +95,7 @@ namespace GARA.Combat
             _moveBackwardState = _participant.SceneRoot.GetComponentInChildren<MoveBackwardState>(true);
             _hitState = _participant.SceneRoot.GetComponentInChildren<HitState>(true);
             _parryState = _participant.SceneRoot.GetComponentInChildren<ParryState>(true);
+            _parryStaggeredState = _participant.SceneRoot.GetComponentInChildren<ParryStaggeredState>(true);
             _jumpState = _participant.SceneRoot.GetComponentInChildren<JumpState>(true);
             _deathState = _participant.SceneRoot.GetComponentInChildren<DeathState>(true);
             _standardPosition = _participant.SceneTransform.position;
@@ -117,7 +134,8 @@ namespace GARA.Combat
         // after any move-in; it returns seconds to hold the attack back.
         // teleport (optional) snaps a MoveInFrontOfEnemy move-in into place
         // and swings at once, for steps too fast to walk between.
-        public void PlayAction(CharacterState assetSideState, IReadOnlyList<ICombatTarget> targets, ActionPositionMode positionMode, Action onImpact = null, AttackAnimationSpec spec = null, Func<float> beforeAttack = null, bool teleport = false)
+        // parryWindow (optional) is where the swing opens its parry.
+        public void PlayAction(CharacterState assetSideState, IReadOnlyList<ICombatTarget> targets, ActionPositionMode positionMode, Action onImpact = null, AttackAnimationSpec spec = null, Func<float> beforeAttack = null, bool teleport = false, ParryWindow parryWindow = null)
         {
             var liveState = _participant.ResolveLiveState(assetSideState);
             if (liveState == null)
@@ -135,6 +153,7 @@ namespace GARA.Combat
             _pendingAttackState = liveState;
             _pendingTargets = targets;
             _pendingOnImpact = onImpact;
+            _pendingParryWindow = parryWindow;
             _pendingBeforeAttack = beforeAttack;
 
             if (positionMode == ActionPositionMode.MoveInFrontOfEnemy
@@ -452,7 +471,7 @@ namespace GARA.Combat
             ReturnToIdle();
         }
 
-        // Played on every Parry press, hit or miss.
+        // Played by each defender that parries an attack (and by a Cut).
         public void PlayParry()
         {
             if (_parryState == null || _isBusy || IsDead)
@@ -466,6 +485,101 @@ namespace GARA.Combat
         private void OnParryFinished()
         {
             ReturnToIdle();
+        }
+
+        // Cancels the attack this character is making (its parried swing):
+        // knocked back away (sign of the X direction) per spec — up into
+        // the air, rolling, down with a squash and one bounce — staggered
+        // for the spec's seconds, then walks back to its standard spot. A
+        // cut swing's action finishes once it's there; busy throughout.
+        public void PlayParryStagger(float away, ParrySpec spec)
+        {
+            if (IsDead)
+            {
+                return;
+            }
+
+            // A swing (or the move-in to one) still owes its ActionFinished.
+            var wasSwinging = _isBusy && _pendingAttackState != null;
+            if (_emote != null)
+            {
+                _emote.Complete -= OnEmoteComplete;
+                _emote = null;
+            }
+
+            if (_activeState != null)
+            {
+                _activeState.Finished -= _activeStateFinishedHandler;
+            }
+
+            ClearPendingAttack();
+            _isBusy = true;
+            // The hit reaction plays first, then the stagger pose holds.
+            if (_hitState != null)
+            {
+                BeginState(_hitState, Array.Empty<ICombatTarget>(), BeginStaggerPose);
+            }
+            else
+            {
+                BeginStaggerPose();
+            }
+
+            var direction = Mathf.Sign(away);
+            KnockBack(direction * spec.KnockbackDistance, spec.KnockbackFlightSeconds, spec.KnockbackEase, 0f, false);
+            Tumble(direction, spec);
+            if (_stagger != null)
+            {
+                StopCoroutine(_stagger);
+            }
+
+            _stagger = StartCoroutine(StaggerThenReturn(spec.KnockbackFlightSeconds + spec.StaggerSeconds, wasSwinging));
+        }
+
+        private void BeginStaggerPose()
+        {
+            if (_parryStaggeredState != null)
+            {
+                BeginState(_parryStaggeredState, Array.Empty<ICombatTarget>(), OnStaggerAnimationFinished);
+            }
+            else if (_activeState != _hitState)
+            {
+                EnterDefaultState();
+            }
+        }
+
+        // The stagger is held by time, not by its clip.
+        private static void OnStaggerAnimationFinished()
+        {
+        }
+
+        private IEnumerator StaggerThenReturn(float staggerSeconds, bool raiseActionFinished)
+        {
+            yield return new WaitForSeconds(staggerSeconds);
+            _stagger = null;
+            if (IsDead || _moveBackwardState == null
+                || Vector3.Distance(_participant.SceneTransform.position, _standardPosition) <= AlreadyAtDestinationDistance)
+            {
+                if (!IsDead)
+                {
+                    _participant.SceneTransform.position = _standardPosition;
+                }
+
+                FinishStagger(raiseActionFinished);
+                yield break;
+            }
+
+            _moveBackwardState.SetDestination(_standardPosition);
+            BeginState(_moveBackwardState, Array.Empty<ICombatTarget>(), () => FinishStagger(raiseActionFinished));
+        }
+
+        private void FinishStagger(bool raiseActionFinished)
+        {
+            _isBusy = false;
+            ReturnToIdle();
+            if (raiseActionFinished)
+            {
+                ActionFinished?.Invoke();
+            }
         }
 
         // Played on every Jump press, hit or miss.
@@ -498,6 +612,7 @@ namespace GARA.Combat
                 return;
             }
 
+            StopRoll();
             BeginState(_deathState, Array.Empty<ICombatTarget>(), OnDeathAnimationFinished);
         }
 
@@ -522,8 +637,11 @@ namespace GARA.Combat
                 return;
             }
 
-            if (_moveBackwardState == null)
+            // Already there (e.g. walked back after a parry): no hop in place.
+            if (_moveBackwardState == null
+                || Vector3.Distance(_participant.SceneTransform.position, _standardPosition) <= AlreadyAtDestinationDistance)
             {
+                _isBusy = false;
                 ReturnToIdle();
                 return;
             }
@@ -559,11 +677,13 @@ namespace GARA.Combat
             MoveTo(_moveForwardState, destination);
         }
 
+        private static readonly MMTweenType RecoverEase = new(MMTween.MMTweenCurve.EaseInOutQuadratic);
+
         // Pushes the character distance along X (signed) from the spot it
-        // swings from, then slides it back there over recoverDuration, so the
-        // next hit of the same swing lands from in front of the target again.
-        // Runs on top of the swing; a move or jump taking over ends it.
-        public void KnockBack(float distance, float duration, float recoverDuration)
+        // swings from, eased by ease, then (if recover) slides it back there
+        // over recoverDuration. Runs on top of the current state; a move or
+        // jump taking over ends it.
+        public void KnockBack(float distance, float duration, MMTweenType ease, float recoverDuration, bool recover = true)
         {
             if (IsDead || Mathf.Approximately(distance, 0f))
             {
@@ -575,7 +695,7 @@ namespace GARA.Combat
                 StopCoroutine(_knockBack);
             }
 
-            _knockBack = StartCoroutine(KnockBackRoutine(distance, duration, recoverDuration));
+            _knockBack = StartCoroutine(KnockBackRoutine(distance, duration, ease, recoverDuration, recover));
         }
 
         // A new swing or move-in re-anchors from where the character is now.
@@ -588,6 +708,7 @@ namespace GARA.Combat
             }
 
             _knockBackOffset = 0f;
+            StopRoll();
         }
 
         private void ShiftKnockBackTo(float offset)
@@ -596,14 +717,14 @@ namespace GARA.Combat
             _knockBackOffset = offset;
         }
 
-        private IEnumerator KnockBackRoutine(float distance, float duration, float recoverDuration)
+        private IEnumerator KnockBackRoutine(float distance, float duration, MMTweenType ease, float recoverDuration, bool recover)
         {
             // A knock mid-recovery pushes from where it is, still to distance.
             var from = _knockBackOffset;
-            yield return SlideKnockBack(from, distance, duration, true);
-            if (!IsKnockBackOverridden)
+            yield return SlideKnockBack(from, distance, duration, ease);
+            if (recover && !IsKnockBackOverridden)
             {
-                yield return SlideKnockBack(distance, 0f, recoverDuration, false);
+                yield return SlideKnockBack(distance, 0f, recoverDuration, RecoverEase);
             }
 
             _knockBack = null;
@@ -612,7 +733,7 @@ namespace GARA.Combat
 
         private bool IsKnockBackOverridden => _activeState is MoveState || _activeState == _jumpState || IsDead;
 
-        private IEnumerator SlideKnockBack(float from, float to, float duration, bool easeOut)
+        private IEnumerator SlideKnockBack(float from, float to, float duration, MMTweenType ease)
         {
             var elapsed = 0f;
             while (true)
@@ -624,14 +745,222 @@ namespace GARA.Combat
 
                 elapsed += Time.deltaTime;
                 var t = duration <= 0f ? 1f : Mathf.Clamp01(elapsed / duration);
-                var eased = easeOut ? 1f - (1f - t) * (1f - t) : t * t * (3f - 2f * t);
-                ShiftKnockBackTo(Mathf.Lerp(from, to, eased));
+                ShiftKnockBackTo(Mathf.LerpUnclamped(from, to, ease.Evaluate(t)));
                 if (t >= 1f)
                 {
                     yield break;
                 }
 
                 yield return null;
+            }
+        }
+
+        // The knockback's airborne half, on the skeleton: knocked up and
+        // rolled backward (direction = sign of the slide along X), stretched
+        // tall through the fall, compressed flat against the ground, sprung
+        // back up into one smaller bounce, then a last squash and recovery. A move or jump taking over (or death) snaps it
+        // all back.
+        private void Tumble(float direction, ParrySpec spec)
+        {
+            StopRoll();
+            if (IsDead || !EnsureRollRig())
+            {
+                return;
+            }
+
+            // Re-centers the rig on the body as posed now.
+            var meshRenderer = _rollSkeleton.GetComponent<MeshRenderer>();
+            var skeletonPosition = _rollSkeleton.position;
+            var bounds = meshRenderer != null ? meshRenderer.bounds : new Bounds(skeletonPosition, Vector3.zero);
+            var squash = _rollSquash.transform;
+            squash.position = new Vector3(bounds.center.x, bounds.min.y, squash.position.z);
+            _rollPivot.position = new Vector3(bounds.center.x, bounds.center.y, _rollPivot.position.z);
+            _rollSkeleton.position = skeletonPosition;
+            _rollSquashLocalPosition = squash.localPosition;
+            _rollSquash.FloatSpring.Damping = spec.KnockbackSquashDamping;
+            _rollSquash.FloatSpring.Frequency = spec.KnockbackSquashFrequency;
+
+            _roll = StartCoroutine(TumbleRoutine(direction, spec));
+        }
+
+        private IEnumerator TumbleRoutine(float direction, ParrySpec spec)
+        {
+            // Head away from the parrier: clockwise when sliding to +X.
+            var rollDegrees = -direction * 360f * spec.KnockbackRollCount;
+            var apex = spec.KnockbackApexFraction;
+            var duration = spec.KnockbackDurationSeconds;
+            var elapsed = 0f;
+            while (true)
+            {
+                if (IsKnockBackOverridden)
+                {
+                    _roll = null;
+                    StopRoll();
+                    yield break;
+                }
+
+                elapsed += Time.deltaTime;
+                var t = Mathf.Clamp01(elapsed / duration);
+                if (t >= 1f)
+                {
+                    break;
+                }
+
+                LiftRig(spec.KnockbackHeight * ArcHeight(t, apex, spec));
+                PoseRoll(rollDegrees * spec.KnockbackRollEase.Evaluate(t));
+                var fall = t <= apex ? 0f : (t - apex) / (1f - apex);
+                ScaleRig(Mathf.Lerp(1f, spec.KnockbackFallStretch, fall * fall));
+                yield return null;
+            }
+
+            // Ground contact: grounded and upright, compressing into the
+            // deepest squash before the spring pops it back up.
+            LiftRig(0f);
+            _rollPivot.localRotation = Quaternion.identity;
+            elapsed = 0f;
+            while (spec.KnockbackLandContactSeconds > 0f)
+            {
+                if (IsKnockBackOverridden)
+                {
+                    _roll = null;
+                    StopRoll();
+                    yield break;
+                }
+
+                elapsed += Time.deltaTime;
+                var t = Mathf.Clamp01(elapsed / spec.KnockbackLandContactSeconds);
+                ScaleRig(Mathf.LerpUnclamped(spec.KnockbackFallStretch, spec.KnockbackLandSquash, spec.KnockbackLandContactEase.Evaluate(t)));
+                if (t >= 1f)
+                {
+                    break;
+                }
+
+                yield return null;
+            }
+
+            LandRig(spec.KnockbackLandSquash);
+            if (spec.KnockbackBounceHeight > 0f)
+            {
+                elapsed = 0f;
+                while (true)
+                {
+                    if (IsKnockBackOverridden)
+                    {
+                        _roll = null;
+                        StopRoll();
+                        yield break;
+                    }
+
+                    elapsed += Time.deltaTime;
+                    var t = Mathf.Clamp01(elapsed / spec.KnockbackBounceSeconds);
+                    if (t >= 1f)
+                    {
+                        break;
+                    }
+
+                    // The landing squash springs back on its own meanwhile.
+                    LiftRig(spec.KnockbackBounceHeight * ArcHeight(t, 0.5f, spec));
+                    yield return null;
+                }
+
+                LandRig(spec.KnockbackBounceLandSquash);
+            }
+
+            _roll = null;
+        }
+
+        // 0 → 1 → 0 over t: the spec's rise ease up to apex, its fall
+        // ease after.
+        private static float ArcHeight(float t, float apex, ParrySpec spec)
+        {
+            if (t <= apex)
+            {
+                return spec.KnockbackRiseEase.Evaluate(t / apex);
+            }
+
+            return 1f - spec.KnockbackFallEase.Evaluate((t - apex) / (1f - apex));
+        }
+
+        private void LiftRig(float height)
+        {
+            var squash = _rollSquash.transform;
+            squash.position = squash.parent.TransformPoint(_rollSquashLocalPosition) + Vector3.up * height;
+        }
+
+        // Same shape MMSpringSquashAndStretch (X to Y) gives a value.
+        private void ScaleRig(float width)
+        {
+            _rollSquash.transform.localScale = new Vector3(width, 1f / Mathf.Sqrt(width), 1f);
+        }
+
+        // Back on the ground upright, flattened to squash, and handed to
+        // the spring to recover.
+        private void LandRig(float squash)
+        {
+            LiftRig(0f);
+            _rollPivot.localRotation = Quaternion.identity;
+            _rollSquash.MoveToInstant(squash);
+            _rollSquash.MoveTo(1f);
+        }
+
+        private bool EnsureRollRig()
+        {
+            if (_rollSquash != null)
+            {
+                return true;
+            }
+
+            var skeleton = _participant.SceneRoot.GetComponentInChildren<SkeletonAnimation>();
+            if (skeleton == null)
+            {
+                return false;
+            }
+
+            _rollSkeleton = skeleton.transform;
+            var parent = _rollSkeleton.parent;
+            var siblingIndex = _rollSkeleton.GetSiblingIndex();
+
+            // Built inactive so the spring's Awake sees its Target.
+            var squashObject = new GameObject("KnockbackSquashAndStretch");
+            squashObject.SetActive(false);
+            squashObject.transform.SetParent(parent, false);
+            squashObject.transform.SetSiblingIndex(siblingIndex);
+            _rollSquash = squashObject.AddComponent<MMSpringSquashAndStretch>();
+            _rollSquash.Target = squashObject.transform;
+            _rollSquash.Axis = MMSpringSquashAndStretch.PossibleAxis.XtoY;
+
+            _rollPivot = new GameObject("KnockbackRollPivot").transform;
+            _rollPivot.SetParent(squashObject.transform, false);
+            _rollSkeleton.SetParent(_rollPivot, true);
+            squashObject.SetActive(true);
+            _rollSquashLocalPosition = squashObject.transform.localPosition;
+            return true;
+        }
+
+        // World-space, so a mirrored (flipped) parent rolls the same way.
+        private void PoseRoll(float degrees)
+        {
+            var parentRotation = _rollPivot.parent.rotation;
+            _rollPivot.rotation = Quaternion.AngleAxis(degrees, Vector3.forward) * parentRotation;
+        }
+
+        // Cuts the tumble short: grounded, upright, full size.
+        private void StopRoll()
+        {
+            if (_roll != null)
+            {
+                StopCoroutine(_roll);
+                _roll = null;
+            }
+
+            if (_rollSquash != null)
+            {
+                _rollSquash.transform.localPosition = _rollSquashLocalPosition;
+                _rollPivot.localRotation = Quaternion.identity;
+                _rollSquash.MoveToInstant(1f);
+                _rollSquash.Finish();
+                _rollSquash.enabled = false;
+                _rollSquash.transform.localScale = Vector3.one;
             }
         }
 
@@ -652,6 +981,7 @@ namespace GARA.Combat
 
         public void SnapToStandardPosition()
         {
+            StopRoll();
             _isBusy = false;
             _participant.SceneTransform.position = _standardPosition;
             ReturnToIdle();
@@ -708,20 +1038,32 @@ namespace GARA.Combat
 
         private void PlayPendingAttackState()
         {
-            BeginState(_pendingAttackState, _pendingTargets, OnAttackStateFinished, _pendingOnImpact);
+            // Cancelled (e.g. parried) while it waited.
+            if (_pendingAttackState == null)
+            {
+                return;
+            }
+
+            BeginState(_pendingAttackState, _pendingTargets, OnAttackStateFinished, _pendingOnImpact, _pendingParryWindow);
         }
 
         private void OnAttackStateFinished()
         {
             _isBusy = false;
-            _pendingAttackState = null;
-            _pendingTargets = null;
-            _pendingOnImpact = null;
-            _pendingBeforeAttack = null;
+            ClearPendingAttack();
             ActionFinished?.Invoke();
         }
 
-        private void BeginState(CharacterState state, IReadOnlyList<ICombatTarget> targets, Action onFinished, Action onImpact = null)
+        private void ClearPendingAttack()
+        {
+            _pendingAttackState = null;
+            _pendingTargets = null;
+            _pendingOnImpact = null;
+            _pendingParryWindow = null;
+            _pendingBeforeAttack = null;
+        }
+
+        private void BeginState(CharacterState state, IReadOnlyList<ICombatTarget> targets, Action onFinished, Action onImpact = null, ParryWindow parryWindow = null)
         {
             if (_activeState != null)
             {
@@ -732,7 +1074,7 @@ namespace GARA.Combat
             _activeStateFinishedHandler = onFinished;
             _activeState.Finished += _activeStateFinishedHandler;
 
-            stateMachine.ChangeState(_activeState, new CharacterStateContext(_battleQuery, _participant, targets, onImpact));
+            stateMachine.ChangeState(_activeState, new CharacterStateContext(_battleQuery, _participant, targets, onImpact, parryWindow));
         }
     }
 }

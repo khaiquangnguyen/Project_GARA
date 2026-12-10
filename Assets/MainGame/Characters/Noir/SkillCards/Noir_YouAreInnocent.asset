@@ -14,22 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.SkillCardDefinition
   cardId: noir_you_are_innocent
   displayName: You Are Innocent
-  description: No damage. Clears every clue off one foe and scatters them at random onto the other foes.
+  description: Move all clues from a foe onto other random foes.
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 0
   effects:
   - {fileID: 11400000, guid: b7dde7b86ea8b4172ad44ef47bae9caf, type: 2}
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
   endDelay: 0.3

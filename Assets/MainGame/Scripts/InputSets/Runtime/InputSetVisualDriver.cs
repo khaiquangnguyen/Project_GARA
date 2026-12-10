@@ -54,6 +54,30 @@ namespace GARA.InputSets
         [Min(0)]
         private float finishedSetHold = 0.3f;
 
+        [Header("Miss Shake")]
+        [Tooltip("Shaken on a wrong input, for the runner's miss pause. Empty = this object.")]
+        [SerializeField]
+        private Transform missShakeTarget;
+
+        [Tooltip("Peak side-to-side offset, in world units.")]
+        [SerializeField]
+        [Min(0)]
+        private float missShakeStrength = 0.3f;
+
+        [Tooltip("Peak tilt in degrees, around the row anchor.")]
+        [SerializeField]
+        [Min(0)]
+        private float missShakeRotation = 1f;
+
+        [Tooltip("Swings per second.")]
+        [SerializeField]
+        [Min(0)]
+        private float missShakeFrequency = 8f;
+
+        [Tooltip("Shake amount over the pause (0..1 time).")]
+        [SerializeField]
+        private AnimationCurve missShakeAttenuation = new(new Keyframe(0f, 0f), new Keyframe(0.2f, 1f), new Keyframe(1f, 0f));
+
         [Header("Feedbacks (optional)")]
         [Tooltip("Played at the row anchor when a set collection starts showing.")]
         [SerializeField]
@@ -105,7 +129,32 @@ namespace GARA.InputSets
         /// <summary>True while either timer is on screen or appearing.</summary>
         public bool AreTimersShown => _areTimersShown;
 
+        /// <summary>Runs feedbacks, timers and the background on unscaled time (e.g. a parry in slow motion).</summary>
+        public bool UseUnscaledTime
+        {
+            get => _useUnscaledTime;
+            set
+            {
+                _useUnscaledTime = value;
+                if (setTimer != null)
+                {
+                    setTimer.SetUnscaledTime(value);
+                }
+
+                if (setCollectionTimer != null)
+                {
+                    setCollectionTimer.SetUnscaledTime(value);
+                }
+
+                if (background != null && background.TryGetComponent<SlideInPanel>(out var panel))
+                {
+                    panel.UseUnscaledTime = value;
+                }
+            }
+        }
+
         private bool _areTimersShown;
+        private bool _useUnscaledTime;
         private readonly List<InputSetTokenView> _row = new List<InputSetTokenView>();
         private readonly HashSet<int> _warnedUnmappedTokenIds = new HashSet<int>();
         private InputSetCollectionRunner _boundRunner;
@@ -114,6 +163,9 @@ namespace GARA.InputSets
         private bool _isRowFinished;
         private bool _isFinishedRowCleared;
         private Coroutine _hideRoutine;
+        private Coroutine _missShakeRoutine;
+        private Vector3 _missShakeBasePosition;
+        private Quaternion _missShakeBaseRotation;
 
         private void Awake()
         {
@@ -143,6 +195,11 @@ namespace GARA.InputSets
             {
                 setCollectionTimer.ShownChanged += HandleTimerShownChanged;
             }
+        }
+
+        private void OnDisable()
+        {
+            StopMissShake();
         }
 
         private void OnDestroy()
@@ -229,7 +286,15 @@ namespace GARA.InputSets
 
         private IEnumerator HideAfterHold(InputSetCollectionRunner runner)
         {
-            yield return new WaitForSeconds(finishedSetHold);
+            if (_useUnscaledTime)
+            {
+                yield return new WaitForSecondsRealtime(finishedSetHold);
+            }
+            else
+            {
+                yield return new WaitForSeconds(finishedSetHold);
+            }
+
             _hideRoutine = null;
             FinishHide(runner);
         }
@@ -274,6 +339,7 @@ namespace GARA.InputSets
         private void Unbind(bool instant = false)
         {
             DetachRunner();
+            StopMissShake();
             if (_hideRoutine != null)
             {
                 StopCoroutine(_hideRoutine);
@@ -368,6 +434,10 @@ namespace GARA.InputSets
             }
 
             PlayFeedback(wrongInputFeedback, position);
+            if (failure.Reason == InputSetFailureReason.WrongInput && _boundRunner.IsInMissPause)
+            {
+                StartMissShake(_boundRunner.MissPauseSeconds);
+            }
         }
 
         private void HandleSetFinished(InputSetResult result)
@@ -425,6 +495,7 @@ namespace GARA.InputSets
 
                 pooled.SetActive(true);
                 var view = pooled.GetComponent<InputSetTokenView>();
+                view.SetUnscaledTime(_useUnscaledTime);
                 var sprite = IconFor(inputs[i], out var rotation);
                 view.Place(center + axis * ((i - halfSpan) * spec.TokenSpacing), sprite, rotation);
                 view.SetState(InputSetTokenState.Pending, spec.ColorFor(InputSetTokenState.Pending), spec.SpriteFor(InputSetTokenState.Pending));
@@ -545,10 +616,67 @@ namespace GARA.InputSets
             return sprite;
         }
 
-        private static void PlayFeedback(MMF_Player feedback, Vector3 position)
+        private void StartMissShake(float duration)
+        {
+            StopMissShake();
+            if ((missShakeStrength <= 0f && missShakeRotation <= 0f) || duration <= 0f || !isActiveAndEnabled)
+            {
+                return;
+            }
+
+            var target = missShakeTarget != null ? missShakeTarget : transform;
+            _missShakeBasePosition = target.localPosition;
+            _missShakeBaseRotation = target.localRotation;
+            _missShakeRoutine = StartCoroutine(MissShake(target, duration));
+        }
+
+        private IEnumerator MissShake(Transform target, float duration)
+        {
+            var elapsed = 0f;
+            while (elapsed < duration)
+            {
+                RestoreMissShakeTarget(target);
+                var amount = missShakeAttenuation.Evaluate(elapsed / duration);
+                var phase = elapsed * missShakeFrequency * 2f * Mathf.PI;
+
+                // Tilt around the row's center, then slide along the row;
+                // the tilt runs off-phase so the two don't move in lockstep.
+                var pivot = rowAnchor.position;
+                target.RotateAround(pivot, rowAnchor.forward, Mathf.Sin(phase + 1.3f) * missShakeRotation * amount);
+                target.position += rowAnchor.right * (Mathf.Sin(phase) * missShakeStrength * amount);
+
+                yield return null;
+                elapsed += _useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            }
+
+            RestoreMissShakeTarget(target);
+            _missShakeRoutine = null;
+        }
+
+        private void StopMissShake()
+        {
+            if (_missShakeRoutine == null)
+            {
+                return;
+            }
+
+            StopCoroutine(_missShakeRoutine);
+            _missShakeRoutine = null;
+            RestoreMissShakeTarget(missShakeTarget != null ? missShakeTarget : transform);
+        }
+
+        private void RestoreMissShakeTarget(Transform target)
+        {
+            target.localPosition = _missShakeBasePosition;
+            target.localRotation = _missShakeBaseRotation;
+        }
+
+        private void PlayFeedback(MMF_Player feedback, Vector3 position)
         {
             if (feedback != null)
             {
+                feedback.ForceTimescaleMode = _useUnscaledTime;
+                feedback.ForcedTimescaleMode = TimescaleModes.Unscaled;
                 feedback.PlayFeedbacks(position);
             }
         }

@@ -178,6 +178,7 @@ namespace GARA.Combat
         // doesn't mirror the numbers.
         private void LateUpdate()
         {
+            RefreshPassivePopup();
             if (statusIcons == null || _battle == null)
             {
                 return;

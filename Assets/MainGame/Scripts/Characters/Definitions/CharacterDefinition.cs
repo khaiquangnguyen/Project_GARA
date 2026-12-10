@@ -91,6 +91,9 @@ namespace GARA.Characters
 
         public IReadOnlyList<PassiveDefinition> Passives => passives;
 
+        // The reaction this character parries an AI attack with; None can't.
+        public virtual ParryInputStyle ParryInputStyle => ParryInputStyle.None;
+
         [Header("HP Heart (enemies)")]
         [Tooltip("Where this enemy's HP heart sits.")]
         public Transform hpHeartAnchor;

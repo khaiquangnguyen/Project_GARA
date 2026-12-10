@@ -36,6 +36,7 @@ namespace GARA.Rhythm
         public float ElapsedTime => _elapsedTime;
         public RhythmSequenceDefinition Definition => _definition;
         public IReadOnlyList<RhythmNoteResult> ResultsSoFar => _results;
+        public int StrayPresses => _strayPresses;
 
         public event Action<int> NoteWindowOpened;
         public event Action<RhythmNoteResult> NoteJudged;

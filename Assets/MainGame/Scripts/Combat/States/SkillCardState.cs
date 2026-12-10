@@ -45,6 +45,12 @@ namespace GARA.Combat
         private bool _impactInvoked;
         private bool _impactOnEveryHit;
 
+        // Clip time at which the parry window opens; -1 when none.
+        private float _parryLeadTime = -1f;
+
+        // Clip time of the first hit; -1 when the clip has none.
+        private float _hitTime = -1f;
+
         public override void Enter(CharacterStateContext context)
         {
             // Read before base.Enter consumes the one-play override.
@@ -53,6 +59,34 @@ namespace GARA.Combat
             base.Enter(context);
             _context = context;
             _impactInvoked = false;
+
+            // The parry window opens its lead of game time before the first
+            // hit, or at the clip's start when the hit comes sooner.
+            _parryLeadTime = -1f;
+            _hitTime = TryGetEventClipTime(ActiveClipName, HitEventName, out var hitTime) ? hitTime : -1f;
+            if (context.ParryWindow != null && _hitTime >= 0f)
+            {
+                _parryLeadTime = Mathf.Max(0f, _hitTime - context.ParryWindow.LeadSeconds * ActivePlaybackSpeed);
+            }
+        }
+
+        private void Update()
+        {
+            if (_parryLeadTime < 0f || ActiveAnimationTime < _parryLeadTime)
+            {
+                return;
+            }
+
+            _parryLeadTime = -1f;
+            OpenParryWindow();
+        }
+
+        // Game-time seconds left until the first hit (-1 once past it or
+        // when the clip has none).
+        private void OpenParryWindow()
+        {
+            var clipSecondsLeft = _hitTime - ActiveAnimationTime;
+            _context.ParryWindow?.Open(_hitTime >= 0f && clipSecondsLeft > 0f ? clipSecondsLeft / ActivePlaybackSpeed : -1f);
         }
 
         protected override void OnSpineEvent(string eventName)
@@ -81,6 +115,7 @@ namespace GARA.Combat
         // deliver the impact.
         public override void Exit()
         {
+            _parryLeadTime = -1f;
             InvokeImpactIfNeeded();
             base.Exit();
         }

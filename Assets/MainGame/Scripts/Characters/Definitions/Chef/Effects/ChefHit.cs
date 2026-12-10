@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GARA.Characters.Chef
 {
-    // Hits each target for damage (+ the Chef's Proficiency) and adds
+    // Hits each target for damage (+ the Chef's Cooking Master) and adds
     // Satiety to it (see MasterchefPassive).
     [Serializable]
     public class ChefHit : ChefEffect
@@ -17,7 +17,7 @@ namespace GARA.Characters.Chef
 
         public override void ApplyEffect(in SkillEffectContext context)
         {
-            var amount = damage + MasterchefPassive.ProficiencyOf(context.Self);
+            var amount = damage + MasterchefPassive.CookingMasterOf(context.Self);
             foreach (var target in context.Targets)
             {
                 if (target.IsDefeated)

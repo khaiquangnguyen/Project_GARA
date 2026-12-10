@@ -14,21 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.SkillCardDefinition
   cardId: filmmaker_focus_focus
   displayName: Focus!Focus!
-  description: 'One foe can''t apply regular status effects (buffs and debuffs like Slow, Weaken, Shield, Taunt) through its next turn. Special class statuses still apply.'
+  description: A foe can't apply regular statuses through its next turn.
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 0
   effects:
   - {fileID: 11400000, guid: 0c700e3b934864122b19522b81d66e90, type: 2}
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}

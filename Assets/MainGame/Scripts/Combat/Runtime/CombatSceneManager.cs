@@ -12,7 +12,7 @@ namespace GARA.Combat
     //   .Phase     — the turn loop, player input and targeting broadcasts
     //   .EnemyTurn — placeholder enemy AI
     //   .LiveSkill — live skill cards that play steps during their minigame
-    //   .Parry     — the player's parry window during an enemy's swing
+    //   .Parry     — the parry reaction (slow motion) to an AI swing
     //   .Jump      — the player's jump (dodge) window during an enemy's swing
     //   .Overlay   — turn order, announcements and the minigame visual drivers
     //   .Vfx       — hit impact and heal particle effects

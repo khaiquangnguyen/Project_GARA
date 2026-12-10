@@ -16,12 +16,17 @@ namespace GARA.Characters
         // knowing anything about skill cards. Null when no one is listening.
         public readonly Action OnImpact;
 
-        public CharacterStateContext(IBattleQuery battle, ICombatTarget self, IReadOnlyList<ICombatTarget> targets = null, Action onImpact = null)
+        // Where the swing opens its parry reaction. Null when no one can
+        // parry it.
+        public readonly ParryWindow ParryWindow;
+
+        public CharacterStateContext(IBattleQuery battle, ICombatTarget self, IReadOnlyList<ICombatTarget> targets = null, Action onImpact = null, ParryWindow parryWindow = null)
         {
             Battle = battle;
             Self = self;
             Targets = targets ?? Array.Empty<ICombatTarget>();
             OnImpact = onImpact;
+            ParryWindow = parryWindow;
         }
     }
 }

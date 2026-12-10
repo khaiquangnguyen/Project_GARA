@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
   cardId: bard_shared_feelings
   displayName: Shared Feelings
-  description: '2 codes of 6 inputs. Clear both. Joy: copies every positive status on the Bard to one ally. Sadness: copies every negative status on the Bard to one foe.'
+  description: 'Joy: copy your buffs to an ally. Sadness: copy your debuffs to a foe.'
   icon: {fileID: 0}
   targetMode: 8
   multiTargetCount: 2

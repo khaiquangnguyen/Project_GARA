@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
   cardId: bard_feelings_are_ephemeral
   displayName: Feelings Are Ephemeral
-  description: 'Costs X AP. One code of 4 inputs per AP spent. Each cleared code flips the Bard''s mood, then hits a random foe for 1 damage and removes 1 stack of a positive status from it; if it has none, the hit deals 2 instead. A failed code does nothing.'
+  description: 'Costs all AP. Per code cleared: flip mood, hit a random foe for 1 and strip 1 buff (2 dmg if it has none).'
   icon: {fileID: 0}
   targetMode: 1
   multiTargetCount: 2

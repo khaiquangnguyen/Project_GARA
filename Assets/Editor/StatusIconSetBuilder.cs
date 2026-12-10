@@ -1,20 +1,27 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using GARA.Characters;
 using GARA.Combat;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TextCore;
 
 namespace GARA.EditorTools
 {
     // Fills the StatusIconSet from UI/StatusIcons: each <StatusEffectKind>.png
     // is imported as a sprite, and its main colour (the most common strong
     // hue) becomes the status's tint. Colours already edited by hand are
-    // kept unless the icon changed.
+    // kept unless the icon changed. The icons are also packed into a
+    // TextMeshPro sprite asset (one sprite per kind) for inline text.
     public static class StatusIconSetBuilder
     {
         private const string Folder = "Assets/MainGame/UI/StatusIcons";
         private const string AssetPath = Folder + "/StatusIcons.asset";
+        private const string TextAtlasPath = Folder + "/Text/StatusIconsText.png";
+        private const string TextSpritesPath = Folder + "/Text/StatusIconsText.asset";
+        private const int TextIconSize = 128;
 
         [MenuItem("GARA/Characters/Rebuild Status Icons")]
         public static void Rebuild()
@@ -54,10 +61,99 @@ namespace GARA.EditorTools
             }
 
             set.entries.Sort((a, b) => a.kind.CompareTo(b.kind));
+            set.textSprites = BuildTextSprites(set);
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
             Selection.activeObject = set;
             Debug.Log($"Status icons rebuilt: {set.entries.Count} icons, {missing} statuses have no icon in {Folder}.", set);
+        }
+
+        // Packs every icon into one atlas and maps each to a sprite named
+        // after its kind. Glyphs have no point size of their own, so TMP sizes
+        // them to the font's ascent line.
+        private static TMP_SpriteAsset BuildTextSprites(StatusIconSet set)
+        {
+            var icons = new List<Texture2D>();
+            var kinds = new List<StatusEffectKind>();
+            foreach (var entry in set.entries)
+            {
+                if (entry.icon != null)
+                {
+                    icons.Add(ReadTexture(entry.icon.texture));
+                    kinds.Add(entry.kind);
+                }
+            }
+
+            var atlas = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            var rects = atlas.PackTextures(icons.ToArray(), 2, 2048);
+            Directory.CreateDirectory(Path.GetDirectoryName(TextAtlasPath)!);
+            File.WriteAllBytes(TextAtlasPath, atlas.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(atlas);
+            foreach (var icon in icons)
+            {
+                UnityEngine.Object.DestroyImmediate(icon);
+            }
+
+            AssetDatabase.ImportAsset(TextAtlasPath);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(TextAtlasPath);
+            importer.textureType = TextureImporterType.Default;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+            var sheet = AssetDatabase.LoadAssetAtPath<Texture2D>(TextAtlasPath);
+
+            var sprites = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>(TextSpritesPath);
+            if (sprites == null)
+            {
+                sprites = ScriptableObject.CreateInstance<TMP_SpriteAsset>();
+                AssetDatabase.CreateAsset(sprites, TextSpritesPath);
+                var material = new Material(Shader.Find("TextMeshPro/Sprite")) { name = "StatusIconsText Material" };
+                AssetDatabase.AddObjectToAsset(material, sprites);
+                sprites.material = material;
+
+                // Without a version TMP "upgrades" the asset, wiping its tables.
+                var so = new SerializedObject(sprites);
+                so.FindProperty("m_Version").stringValue = "1.1.0";
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            sprites.spriteSheet = sheet;
+            sprites.material.SetTexture(ShaderUtilities.ID_MainTex, sheet);
+            sprites.spriteGlyphTable.Clear();
+            sprites.spriteCharacterTable.Clear();
+            for (var i = 0; i < kinds.Count; i++)
+            {
+                var rect = rects[i];
+                var x = Mathf.RoundToInt(rect.x * sheet.width);
+                var y = Mathf.RoundToInt(rect.y * sheet.height);
+                var w = Mathf.RoundToInt(rect.width * sheet.width);
+                var h = Mathf.RoundToInt(rect.height * sheet.height);
+                var metrics = new GlyphMetrics(w, h, 0f, h * 0.85f, w * 1.1f);
+                var glyph = new TMP_SpriteGlyph((uint)i, metrics, new GlyphRect(x, y, w, h), 1f, 0);
+                sprites.spriteGlyphTable.Add(glyph);
+                sprites.spriteCharacterTable.Add(new TMP_SpriteCharacter(0xFFFE, sprites, glyph) { name = kinds[i].ToString() });
+            }
+
+            sprites.UpdateLookupTables();
+            EditorUtility.SetDirty(sprites);
+            return sprites;
+        }
+
+        // A readable copy, scaled to TextIconSize.
+        private static Texture2D ReadTexture(Texture2D texture)
+        {
+            var target = RenderTexture.GetTemporary(TextIconSize, TextIconSize, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var previous = RenderTexture.active;
+            Graphics.Blit(texture, target);
+            RenderTexture.active = target;
+            var copy = new Texture2D(TextIconSize, TextIconSize, TextureFormat.RGBA32, false);
+            copy.ReadPixels(new Rect(0, 0, TextIconSize, TextIconSize), 0, 0);
+            copy.Apply();
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(target);
+            return copy;
         }
 
         private static void ImportAsSprite(string path)

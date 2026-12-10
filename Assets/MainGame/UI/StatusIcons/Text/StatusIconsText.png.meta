@@ -1,0 +1,1035 @@
+fileFormatVersion: 2
+guid: 82b1de7c1d1e74e00a641a7c6b575081
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1049626193153632218
+    second: StatusIconsText_0
+  - first:
+      213: -8236443635806430273
+    second: StatusIconsText_1
+  - first:
+      213: -7034912550877990480
+    second: StatusIconsText_2
+  - first:
+      213: -8147709000116279474
+    second: StatusIconsText_3
+  - first:
+      213: -5474050959129278674
+    second: StatusIconsText_4
+  - first:
+      213: -7017012996498638098
+    second: StatusIconsText_5
+  - first:
+      213: -1538763172676371926
+    second: StatusIconsText_6
+  - first:
+      213: -3617116386896688471
+    second: StatusIconsText_7
+  - first:
+      213: 5220422432799122089
+    second: StatusIconsText_8
+  - first:
+      213: -3518376927249876530
+    second: StatusIconsText_9
+  - first:
+      213: -1793435864997535542
+    second: StatusIconsText_10
+  - first:
+      213: 4331240951261550178
+    second: StatusIconsText_11
+  - first:
+      213: -5862434630948020075
+    second: StatusIconsText_12
+  - first:
+      213: 2598738620440270656
+    second: StatusIconsText_13
+  - first:
+      213: -8915124141231915886
+    second: StatusIconsText_14
+  - first:
+      213: 2687926515983730123
+    second: StatusIconsText_15
+  - first:
+      213: -4488229666996726776
+    second: StatusIconsText_16
+  - first:
+      213: -364668438717868918
+    second: StatusIconsText_17
+  - first:
+      213: -6944068477025660698
+    second: StatusIconsText_18
+  - first:
+      213: -7571524768820501887
+    second: StatusIconsText_19
+  - first:
+      213: -7374556416111748951
+    second: StatusIconsText_20
+  - first:
+      213: 7472086038519804301
+    second: StatusIconsText_21
+  - first:
+      213: 3058756110852348469
+    second: StatusIconsText_22
+  - first:
+      213: -6686417194034583879
+    second: StatusIconsText_23
+  - first:
+      213: -8205084941201820887
+    second: StatusIconsText_24
+  - first:
+      213: 548686888570099722
+    second: StatusIconsText_25
+  - first:
+      213: 5817455482956574871
+    second: StatusIconsText_26
+  - first:
+      213: 8332397757869833632
+    second: StatusIconsText_27
+  - first:
+      213: -3866581423274790075
+    second: StatusIconsText_28
+  - first:
+      213: -1873361431772973064
+    second: StatusIconsText_29
+  - first:
+      213: 1261889588839827678
+    second: StatusIconsText_30
+  - first:
+      213: -1344671413802834334
+    second: StatusIconsText_31
+  - first:
+      213: 7692593570381648596
+    second: StatusIconsText_32
+  - first:
+      213: -2641174149834567656
+    second: StatusIconsText_33
+  - first:
+      213: 2473284542264188756
+    second: StatusIconsText_34
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: StatusIconsText_0
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 793
+        width: 105
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad72ed52675019e00800000000000000
+      internalID: 1049626193153632218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_1
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 805
+        width: 89
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbb1b3bd62642bd80800000000000000
+      internalID: -8236443635806430273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_2
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 660
+        width: 106
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b1fafabe48fe5e90800000000000000
+      internalID: -7034912550877990480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_3
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 672
+        width: 82
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e47e0d235d58dee80800000000000000
+      internalID: -8147709000116279474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_4
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 534
+        width: 106
+        height: 99
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2786bac7a34804b0800000000000000
+      internalID: -5474050959129278674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_5
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 540
+        width: 88
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eea366f7bdf8e9e90800000000000000
+      internalID: -7017012996498638098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_6
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 403
+        width: 106
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2afb231c0735aae0800000000000000
+      internalID: -1538763172676371926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_7
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 417
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aa47c77fcb6dcdc0800000000000000
+      internalID: -3617116386896688471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_8
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 280
+        width: 86
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a2e87c2b8aa27840800000000000000
+      internalID: 5220422432799122089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_9
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 271
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec9375963d63c2fc0800000000000000
+      internalID: -3518376927249876530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_10
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 232
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac06063359f6c17e0800000000000000
+      internalID: -1793435864997535542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_11
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 141
+        width: 104
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 266d19082b8ab1c30800000000000000
+      internalID: 4331240951261550178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_12
+      rect:
+        serializedVersion: 2
+        x: 148
+        y: 193
+        width: 43
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 590256f73c274aea0800000000000000
+      internalID: -5862434630948020075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_13
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 197
+        width: 44
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0475e6fa103901420800000000000000
+      internalID: 2598738620440270656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_14
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 182
+        width: 51
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29cbc51f3dd174480800000000000000
+      internalID: -8915124141231915886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_15
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 182
+        width: 51
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc5409fccee6d4520800000000000000
+      internalID: 2687926515983730123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_16
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 151
+        width: 89
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8045a44c5ea96b1c0800000000000000
+      internalID: -4488229666996726776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_17
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 157
+        width: 60
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a84dc61bcff60faf0800000000000000
+      internalID: -364668438717868918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_18
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 152
+        width: 86
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e0d5eae286b1af90800000000000000
+      internalID: -6944068477025660698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_19
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 150
+        width: 89
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 182e162a65a8ce690800000000000000
+      internalID: -7571524768820501887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_20
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 148
+        width: 48
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a8d499f20058a990800000000000000
+      internalID: -7374556416111748951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_21
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 150
+        width: 37
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d81f029c9ae22b760800000000000000
+      internalID: 7472086038519804301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_22
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 143
+        width: 102
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53ad8e11a72e27a20800000000000000
+      internalID: 3058756110852348469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_23
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 151
+        width: 60
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b62189fcf21533a0800000000000000
+      internalID: -6686417194034583879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_24
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 21
+        width: 85
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92332c7e7bea12e80800000000000000
+      internalID: -8205084941201820887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_25
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 11
+        width: 108
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a08922e61d35d9700800000000000000
+      internalID: 548686888570099722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_26
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 21
+        width: 107
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 790764680f0cbb050800000000000000
+      internalID: 5817455482956574871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_27
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 27
+        width: 97
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0adb7152d9f92a370800000000000000
+      internalID: 8332397757869833632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_28
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 30
+        width: 109
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 543f49a7ea4275ac0800000000000000
+      internalID: -3866581423274790075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_29
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 79
+        width: 67
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f7314b04bb7006e0800000000000000
+      internalID: -1873361431772973064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_30
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 77
+        width: 28
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed8cf8035e1238110800000000000000
+      internalID: 1261889588839827678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_31
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 14
+        width: 99
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 266e8a83974c65de0800000000000000
+      internalID: -1344671413802834334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_32
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 15
+        width: 24
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d25d0c581591ca60800000000000000
+      internalID: 7692593570381648596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_33
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 33
+        width: 85
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8109a21ba1aa85bd0800000000000000
+      internalID: -2641174149834567656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StatusIconsText_34
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 22
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45f1f1aef2fd25220800000000000000
+      internalID: 2473284542264188756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      StatusIconsText_0: 1049626193153632218
+      StatusIconsText_1: -8236443635806430273
+      StatusIconsText_10: -1793435864997535542
+      StatusIconsText_11: 4331240951261550178
+      StatusIconsText_12: -5862434630948020075
+      StatusIconsText_13: 2598738620440270656
+      StatusIconsText_14: -8915124141231915886
+      StatusIconsText_15: 2687926515983730123
+      StatusIconsText_16: -4488229666996726776
+      StatusIconsText_17: -364668438717868918
+      StatusIconsText_18: -6944068477025660698
+      StatusIconsText_19: -7571524768820501887
+      StatusIconsText_2: -7034912550877990480
+      StatusIconsText_20: -7374556416111748951
+      StatusIconsText_21: 7472086038519804301
+      StatusIconsText_22: 3058756110852348469
+      StatusIconsText_23: -6686417194034583879
+      StatusIconsText_24: -8205084941201820887
+      StatusIconsText_25: 548686888570099722
+      StatusIconsText_26: 5817455482956574871
+      StatusIconsText_27: 8332397757869833632
+      StatusIconsText_28: -3866581423274790075
+      StatusIconsText_29: -1873361431772973064
+      StatusIconsText_3: -8147709000116279474
+      StatusIconsText_30: 1261889588839827678
+      StatusIconsText_31: -1344671413802834334
+      StatusIconsText_32: 7692593570381648596
+      StatusIconsText_33: -2641174149834567656
+      StatusIconsText_34: 2473284542264188756
+      StatusIconsText_4: -5474050959129278674
+      StatusIconsText_5: -7017012996498638098
+      StatusIconsText_6: -1538763172676371926
+      StatusIconsText_7: -3617116386896688471
+      StatusIconsText_8: 5220422432799122089
+      StatusIconsText_9: -3518376927249876530
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+  blockCollection:
+    blocks: []
+  references:
+    version: 2
+    RefIds: []

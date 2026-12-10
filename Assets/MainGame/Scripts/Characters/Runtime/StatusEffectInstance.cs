@@ -27,7 +27,10 @@ namespace GARA.Characters
         Unfocused,
         Rush,
         Marked,
-        Rehearsed
+        Rehearsed,
+        Satiety,
+        Clamor,
+        CookingMaster
     }
 
     // One active status inflicted on a participant. Deliberately data-only and
@@ -128,6 +131,9 @@ namespace GARA.Characters
         // CombatParticipant.TakeDoublesNextCard).
         public bool doublesNextCard;
 
+        // A counter status's stack count (see IsCounter); unused otherwise.
+        public int stacks;
+
         public string sourceId;
 
         public StatusEffectInstance(StatusEffectKind kind, int remainingTurns, string sourceId)
@@ -141,6 +147,12 @@ namespace GARA.Characters
         public static StatusEffectInstance Permanent(StatusEffectKind kind, string sourceId)
         {
             return new StatusEffectInstance(kind, 0, sourceId) { permanent = true };
+        }
+
+        // A passive's tally (Satiety, Clamor, ...): permanent, stacks add up.
+        public static StatusEffectInstance Counter(StatusEffectKind kind, int stacks, string sourceId)
+        {
+            return new StatusEffectInstance(kind, 0, sourceId) { permanent = true, stacks = stacks };
         }
 
         public static StatusEffectInstance Charm(FactionTag side, int turns, string sourceId)

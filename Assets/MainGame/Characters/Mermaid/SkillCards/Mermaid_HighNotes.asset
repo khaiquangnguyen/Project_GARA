@@ -14,18 +14,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Mermaid::GARA.Characters.Mermaid.MermaidSkillCard
   cardId: mermaid_high_notes
   displayName: High Notes
-  description: 4 notes. Each note hit strikes a random foe for 8 damage.
+  description: 'Per note hit: 8 dmg to a random foe.'
   icon: {fileID: 0}
   targetMode: 1
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
+  teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 0
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: c7cf5599fce8a49c282acbfa32231bee, type: 2}
   finalePositionMode: 0
+  finaleDelay: 0.5
   perfectEffects: []
   bars:
   - notes:

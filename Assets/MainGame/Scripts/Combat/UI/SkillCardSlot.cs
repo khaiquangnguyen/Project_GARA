@@ -17,7 +17,8 @@ namespace GARA.Combat
     // losing it plays the drop one; without a frame, selection shows the area
     // in highlightColor instead. Optional extras on the frame: a glow behind it
     // while selected, and an animated outline around it while its card is
-    // being played (picked, targeting, performing).
+    // being played (picked, targeting, performing). An optional shared info
+    // popup shows the card's text while it's selected but not being played.
     [RequireComponent(typeof(SpriteRenderer))]
     public class SkillCardSlot : MonoBehaviour
     {
@@ -81,6 +82,9 @@ namespace GARA.Combat
         [Tooltip("Added to the frame's order while the card is lifted or selected, so it draws over its neighbours.")]
         [SerializeField] private int raisedOrderOffset = 100;
 
+        [Tooltip("Optional. Shared popup with the card's name and description, shown while the card is selected (hover or A/D) but not being played.")]
+        [SerializeField] private SkillCardInfoPopup infoPopup;
+
         private SpriteRenderer _icon;
         private TextMeshPro _name;
         private float _contentRestY;
@@ -91,6 +95,8 @@ namespace GARA.Combat
         private bool _isHovered;
         private SortingGroup _sortingGroup;
         private float _playingSince;
+        private SkillCardDefinition _card;
+        private bool _isPopupShown;
 
         // Raised when the card is left-clicked while hovered.
         public event Action<SkillCardSlot> Clicked;
@@ -145,6 +151,9 @@ namespace GARA.Combat
                 Clear();
                 return;
             }
+
+            _card = card;
+            HidePopup();
 
             if (sharedArt != null)
             {
@@ -294,6 +303,7 @@ namespace GARA.Combat
 
             RefreshOutline();
             RefreshRaised();
+            RefreshPopup();
             var hovered = frame.enabled && IsHovered();
             if (hovered && !_isHovered)
             {
@@ -415,8 +425,44 @@ namespace GARA.Combat
             _name.enabled = true;
         }
 
+        private void RefreshPopup()
+        {
+            var shown = frame.enabled && _card != null && _isHighlighted && !_isPlaying;
+            if (shown == _isPopupShown || infoPopup == null)
+            {
+                return;
+            }
+
+            if (shown)
+            {
+                _isPopupShown = true;
+                infoPopup.Show(this, _card, frame);
+            }
+            else
+            {
+                HidePopup();
+            }
+        }
+
+        private void HidePopup()
+        {
+            if (_isPopupShown && infoPopup != null)
+            {
+                infoPopup.Hide(this);
+            }
+
+            _isPopupShown = false;
+        }
+
+        private void OnDisable()
+        {
+            HidePopup();
+        }
+
         public void Clear()
         {
+            _card = null;
+            HidePopup();
             if (_icon != null)
             {
                 _icon.enabled = false;

@@ -14,21 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.SkillCardDefinition
   cardId: filmmaker_show_by_example
   displayName: Show by Example
-  description: Until the Filmmaker's next turn, its next perfect parry turns the Filmmaker into the attacker, who then plays the parried attack straight back at it.
+  description: Until your next turn, your next perfect parry throws that attack back.
   icon: {fileID: 0}
   targetMode: 12
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 0
   effects:
   - {fileID: 11400000, guid: 9b5304cdaa41247328b980e87b81a0d9, type: 2}
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}

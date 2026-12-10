@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.MasterchefPassive
   passiveId: masterchef
   displayName: Masterchef
-  description: 'The Chef''s cards add Satiety. At max Satiety (6), an ally gets 2 stacks of Well Fed (heals 5 HP each turn); a foe falls into a Food Coma (can''t be healed) for 2 turns. Each feeding gives the Chef 1 Proficiency for the rest of the battle: +1 to every hit and heal from the Chef, Well Fed included.'
+  description: "The Chef's dishes fill friend and foe with Satiety.\n\nAt 6 Satiety, an ally is Well Fed (heals 5 HP a turn, 2 turns); a foe sinks into a Food Coma (can't be healed, 2 turns).\n\nEach Well Fed or Food Coma grants the Chef 1 Cooking Master: +1 to all its damage and healing."
   icon: {fileID: 0}
   maxSatiety: 6
   wellFedStacks: 2

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GARA.Characters.Chef
 {
-    // Heals each target for heal (+ the Chef's Proficiency) and adds Satiety
+    // Heals each target for heal (+ the Chef's Cooking Master) and adds Satiety
     // to it (see MasterchefPassive).
     [Serializable]
     public class ChefHeal : ChefEffect
@@ -17,7 +17,7 @@ namespace GARA.Characters.Chef
 
         public override void ApplyEffect(in SkillEffectContext context)
         {
-            var amount = heal + MasterchefPassive.ProficiencyOf(context.Self);
+            var amount = heal + MasterchefPassive.CookingMasterOf(context.Self);
             foreach (var target in context.Targets)
             {
                 if (target.IsDefeated)

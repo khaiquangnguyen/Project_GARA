@@ -7,6 +7,8 @@ namespace GARA.Characters.Mermaid
     // Holds what every Mermaid card shares.
     public class Mermaid : CharacterDefinition
     {
+        public override ParryInputStyle ParryInputStyle => ParryInputStyle.InputSequence;
+
         [Header("Specials (shared by every Mermaid card)")]
         [SerializeField]
         private SkillPerformanceTiering specialTiering = SkillPerformanceTiering.Default;

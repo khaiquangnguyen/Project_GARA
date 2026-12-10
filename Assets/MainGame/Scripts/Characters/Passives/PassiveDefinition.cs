@@ -52,7 +52,7 @@ namespace GARA.Characters
         {
         }
 
-        // The owner parried one hit of attacker's skill.
+        // The owner parried a swing of attacker's skill.
         public virtual void OnParried(ICombatTarget self, ICombatTarget attacker, PassiveRuntimeState state)
         {
         }
@@ -72,12 +72,12 @@ namespace GARA.Characters
         // play it again at once, with no damage or statuses.
         public virtual bool ForcesHarmlessReplay(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card, PassiveRuntimeState state) => false;
 
-        // A hit of attacker's card reached the owner outside a parry window.
+        // A hit of attacker's card reached the owner (it wasn't parried).
         public virtual void OnSkillHitNotParried(ICombatTarget self, ICombatTarget attacker, SkillCardDefinition card, PassiveRuntimeState state)
         {
         }
 
-        // Seconds added to the owner's parry window against card.
+        // Seconds added to the owner's parry reaction time limit against card.
         public virtual float GetParryWindowBonus(ICombatTarget self, SkillCardDefinition card, PassiveRuntimeState state) => 0f;
 
         // Any participant (the owner included) just gained or extended a status.

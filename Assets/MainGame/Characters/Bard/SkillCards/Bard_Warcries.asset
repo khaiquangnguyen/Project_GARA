@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
   cardId: bard_warcries
   displayName: Warcries
-  description: '3 codes of 4 inputs. Clear all 3 for Joy: every ally gets 1 stack of Powerful. Sadness: every foe gets 1 stack of Vulnerable. Then switches the Bard to Sadness.'
+  description: 'Joy: all allies Powerful (+50% dmg). Sadness: all foes Vulnerable. Switch to Sadness.'
   icon: {fileID: 0}
   targetMode: 12
   multiTargetCount: 2

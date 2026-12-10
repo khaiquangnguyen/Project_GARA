@@ -69,6 +69,7 @@ namespace GARA.Combat
                 var participant = CombatParticipant.FromManagedCharacter(managedCharacter, definition, FactionTag.Player);
                 participant.playerControlled = players[i].IsPlayerControlled;
                 _battle.playerParty.Slots[i].occupant = participant;
+                participant.slot = _battle.playerParty.Slots[i];
 
                 SpawnAndBind(participant, definition.gameObject, isLeft: true, i);
             }
@@ -85,6 +86,7 @@ namespace GARA.Combat
                 participant.playerControlled = enemies[i].IsPlayerControlled;
                 participant.charmedToPlayerSide = enemies[i].charmedToPlayerSide;
                 _battle.enemyParty.Slots[i].occupant = participant;
+                participant.slot = _battle.enemyParty.Slots[i];
 
                 SpawnAndBind(participant, encounter.definition.gameObject, isLeft: false, i);
             }

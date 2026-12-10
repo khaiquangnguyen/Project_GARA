@@ -80,11 +80,41 @@ namespace GARA.Combat
             return Skeleton.AnimationState.SetAnimation(0, clip, Loop);
         }
 
+        // The clip playing since Enter, or null.
+        protected string ActiveClipName => _activeTrackEntry != null ? _activeTrackEntry.Animation.Name : null;
+
+        // Clip-time seconds into the playing clip, or -1 when none plays.
+        protected float ActiveAnimationTime => _activeTrackEntry != null ? _activeTrackEntry.AnimationTime : -1f;
+
+        // Clip seconds played per game second (skeleton and track speed).
+        protected float ActivePlaybackSpeed
+        {
+            get
+            {
+                var skeleton = Skeleton;
+                var speed = (skeleton != null ? skeleton.timeScale : 1f) * (_activeTrackEntry != null ? _activeTrackEntry.TimeScale : 1f);
+                return speed > 0f ? speed : 1f;
+            }
+        }
+
         // Seconds from the clip's start to its first eventName user event, at
         // the skeleton's current time scale. False if the clip has none.
         protected bool TryGetEventSeconds(string clip, string eventName, out float seconds)
         {
-            seconds = 0f;
+            if (!TryGetEventClipTime(clip, eventName, out seconds))
+            {
+                return false;
+            }
+
+            var skeleton = Skeleton;
+            seconds = skeleton.timeScale > 0f ? seconds / skeleton.timeScale : seconds;
+            return true;
+        }
+
+        // Clip time of the clip's first eventName user event, unscaled.
+        protected bool TryGetEventClipTime(string clip, string eventName, out float time)
+        {
+            time = 0f;
             var skeleton = Skeleton;
             var animation = skeleton != null && clip != null ? skeleton.Skeleton.Data.FindAnimation(clip) : null;
             if (animation == null)
@@ -103,7 +133,7 @@ namespace GARA.Combat
                 {
                     if (string.Equals(e.Data.Name, eventName, StringComparison.OrdinalIgnoreCase))
                     {
-                        seconds = skeleton.timeScale > 0f ? e.Time / skeleton.timeScale : e.Time;
+                        time = e.Time;
                         return true;
                     }
                 }

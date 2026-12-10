@@ -53,6 +53,9 @@ namespace GARA.Combat
         [Tooltip("PlayerEffectDummy's OnParrySuccessEffect child.")]
         [SerializeField] private GameObject playerParrySuccessEffectTemplate;
 
+        [Tooltip("PlayerEffectDummy's OnParriedEffect child.")]
+        [SerializeField] private GameObject playerParriedEffectTemplate;
+
         [Tooltip("PlayerEffectDummy's OnJumpSuccessEffect child.")]
         [SerializeField] private GameObject playerJumpSuccessEffectTemplate;
 
@@ -83,6 +86,9 @@ namespace GARA.Combat
 
         [Tooltip("EnemyEffectDummy's OnParrySuccessEffect child.")]
         [SerializeField] private GameObject enemyParrySuccessEffectTemplate;
+
+        [Tooltip("EnemyEffectDummy's OnParriedEffect child.")]
+        [SerializeField] private GameObject enemyParriedEffectTemplate;
 
         [Tooltip("EnemyEffectDummy's OnJumpSuccessEffect child.")]
         [SerializeField] private GameObject enemyJumpSuccessEffectTemplate;
@@ -136,6 +142,13 @@ namespace GARA.Combat
         [Header("View Shake")]
         [SerializeField] private MMPositionShaker viewPositionShaker;
         [SerializeField] private MMRotationShaker viewRotationShaker;
+
+        [Tooltip("Played when a bar (one set) of a skill's input set is cleared.")]
+        [SerializeField] private ViewShakeSpec inputSetBarShake = new()
+        {
+            positionRange = 20f, positionDuration = 0.2f, positionSpeed = 25f,
+            rotationRange = 1f, rotationDuration = 0.2f, rotationSpeed = 25f
+        };
 
         private bool _hasClonedCharacterEffects;
 
@@ -238,6 +251,7 @@ namespace GARA.Combat
 
                 CloneEffectOntoEveryCharacter(playerHitEffectTemplate, enemyHitEffectTemplate);
                 CloneEffectOntoEveryCharacter(playerParrySuccessEffectTemplate, enemyParrySuccessEffectTemplate);
+                CloneEffectOntoEveryCharacter(playerParriedEffectTemplate, enemyParriedEffectTemplate);
                 CloneEffectOntoEveryCharacter(playerJumpSuccessEffectTemplate, enemyJumpSuccessEffectTemplate);
                 CloneEffectOntoEveryCharacter(playerEvadeSuccessEffectTemplate, enemyEvadeSuccessEffectTemplate);
                 CloneEffectOntoEveryCharacter(playerInvulnerableBlockEffectTemplate, enemyInvulnerableBlockEffectTemplate);
@@ -558,7 +572,8 @@ namespace GARA.Combat
 
         private void ShowRhythmSequence(RhythmSequenceRunner runner)
         {
-            if (rhythmVisualDriver != null)
+            // The parry reaction holds the driver; it restores it when done.
+            if (rhythmVisualDriver != null && !IsParryReactionActive)
             {
                 rhythmVisualDriver.Show(runner);
             }
@@ -566,7 +581,8 @@ namespace GARA.Combat
 
         private void HideRhythmSequence(RhythmSequenceRunner runner)
         {
-            if (rhythmVisualDriver != null)
+            // The parry reaction holds the driver; it restores it when done.
+            if (rhythmVisualDriver != null && !IsParryReactionActive)
             {
                 rhythmVisualDriver.Hide();
             }
@@ -574,7 +590,10 @@ namespace GARA.Combat
 
         private void ShowInputSetCollection(InputSetCollectionRunner runner)
         {
-            if (inputSetVisualDriver != null)
+            runner.SetFinished += OnInputSetBarFinished;
+
+            // The parry reaction holds the driver; it restores it when done.
+            if (inputSetVisualDriver != null && !IsParryReactionActive)
             {
                 inputSetVisualDriver.Show(runner);
             }
@@ -582,9 +601,20 @@ namespace GARA.Combat
 
         private void HideInputSetCollection(InputSetCollectionRunner runner)
         {
-            if (inputSetVisualDriver != null)
+            runner.SetFinished -= OnInputSetBarFinished;
+
+            // The parry reaction holds the driver; it restores it when done.
+            if (inputSetVisualDriver != null && !IsParryReactionActive)
             {
                 inputSetVisualDriver.Hide();
+            }
+        }
+
+        private void OnInputSetBarFinished(InputSetResult result)
+        {
+            if (result.Outcome == InputSetOutcome.Cleared)
+            {
+                inputSetBarShake.Play(viewPositionShaker, viewRotationShaker);
             }
         }
     }

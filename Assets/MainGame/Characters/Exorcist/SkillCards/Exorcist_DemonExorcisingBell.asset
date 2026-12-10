@@ -14,21 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: exorcist_demon_exorcising_bell
   displayName: Demon Exorcising Bell
-  description: Six rings of the bell, each a light strike. Hit every note of a ring to brand the target with a Seal.
+  description: Six strikes of 2 dmg on a foe. Each note hit adds 1 Seal.
   icon: {fileID: 21300000, guid: 472ac21e5b78c4e63bedc5622e90faa4, type: 3}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 1
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
   endDelay: 0.5

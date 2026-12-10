@@ -14,22 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Noir::GARA.Characters.Noir.FollowUpSkillCard
   cardId: noir_case_closed
   displayName: Case Closed
-  description: Aimed at the twice-interrogated foe. Spends every clue on it for 8 damage each, then executes it if it's at or below 25% HP or a Suspect. Then turns back into Interrogate.
+  description: 'Spend all clues on the foe: 8 dmg each. Execute it if at 25% HP or less, or a Suspect. Turns into Interrogate.'
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 1
   effects:
   - {fileID: 11400000, guid: 08a006e8c60ca4e06b3492ba1a4fa732, type: 2}
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 11400000, guid: 8f2c178895baf422382c44018a95d676, type: 2}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}

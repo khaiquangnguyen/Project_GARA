@@ -15,6 +15,9 @@ namespace GARA.Rhythm
         private Vector3 _restScale;
         private Coroutine _pulseRoutine;
 
+        /// <summary>Pulses on unscaled time (e.g. while a parry slows time).</summary>
+        public bool UseUnscaledTime { get; set; }
+
         private void Reset()
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
@@ -67,7 +70,7 @@ namespace GARA.Rhythm
             var elapsed = 0f;
             while (elapsed < duration)
             {
-                elapsed += Time.deltaTime;
+                elapsed += UseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
                 var t = elapsed / duration;
                 transform.localScale = Vector3.Lerp(peakScale, _restScale, t);
                 spriteRenderer.color = Color.Lerp(flashColor, _restColor, t);

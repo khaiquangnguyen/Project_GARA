@@ -6,6 +6,8 @@ namespace GARA.Characters.Gambler
     // Holds what every Gambler card shares.
     public class Gambler : CharacterDefinition
     {
+        public override ParryInputStyle ParryInputStyle => ParryInputStyle.Qte;
+
         [Header("Specials (shared by every Gambler card)")]
         [SerializeField]
         private SkillPerformanceTiering specialTiering = SkillPerformanceTiering.Default;

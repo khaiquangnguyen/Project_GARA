@@ -37,6 +37,8 @@ namespace GARA.Rhythm
         private bool[] _autoHandled;
         public RhythmSequenceRunner CurrentRunner => _currentRunner;
 
+        public InputTokenMap InputMap => inputMap;
+
         public event Action<RhythmCompletionReport> SequenceCompleted;
 
         /// <summary>Raised by any player when it starts a sequence, so scene-level visuals can present it without referencing the character.</summary>

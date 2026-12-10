@@ -7,6 +7,8 @@ namespace GARA.Characters.Mimic
     // AspiringActorPassive), each played in the form of an opponent that has it.
     public class Mimic : CharacterDefinition
     {
+        public override ParryInputStyle ParryInputStyle => ParryInputStyle.Qte;
+
         private void OnValidate()
         {
             if (SkillCards.Count > 0)

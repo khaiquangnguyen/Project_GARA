@@ -5,6 +5,7 @@ using GARA.Characters;
 using GARA.Characters.Bard;
 using GARA.Combat;
 using GARA.Input;
+using MoreMountains.Feedbacks;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -18,8 +19,10 @@ namespace GARA.EditorTools
     // participant's skill cards right now (turn order, costs, loadout and
     // side ignored), normally, perfectly or with random misses, and swaps
     // any roster slot for another character (restarting the battle),
-    // previews the noir looks (one character noirified, or the Noir World),
-    // and applies or clears a participant's statuses.
+    // and applies or clears a participant's statuses. The Effects tab
+    // fires any participant's character effects (the On<X>Effect clones
+    // from the effect dummy) or single feedbacks inside them, plus the
+    // Noir World screen look.
     public class CharacterManagerWindow : EditorWindow
     {
         private CharacterDefinition _character;
@@ -29,6 +32,13 @@ namespace GARA.EditorTools
         private int _statusAmount = 2;
         private int _healAmount = 20;
         [NonSerialized] private CharacterDefinition[] _characterPrefabs;
+        private static readonly string[] TabNames = { "Character", "Effects" };
+        private int _tab;
+        private readonly HashSet<string> _openEffects = new();
+
+        // Test plays' target: null = the card's usual pick (taunt,
+        // card-forced targets, random); otherwise every hit goes to it.
+        [NonSerialized] private CombatParticipant _forcedTarget;
 
         [MenuItem("GARA/Characters/Character Manager")]
         public static void Open()
@@ -83,7 +93,15 @@ namespace GARA.EditorTools
             _character = (CharacterDefinition)EditorGUILayout.ObjectField(
                 "Character", _character, typeof(CharacterDefinition), true);
 
+            _tab = GUILayout.Toolbar(_tab, TabNames);
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
+
+            if (_tab == 1)
+            {
+                DrawEffectsTab();
+                EditorGUILayout.EndScrollView();
+                return;
+            }
 
             if (EditorApplication.isPlaying)
             {
@@ -211,26 +229,14 @@ namespace GARA.EditorTools
                 return;
             }
 
-            DrawNoirWorldLook();
-
-            var current = participants.FindIndex(IsSelected);
-            var picked = EditorGUILayout.Popup("Participant", current, participants.Select(Describe).ToArray());
-            if (picked != current && picked >= 0)
-            {
-                var root = participants[picked].SceneRoot;
-                _character = root != null ? root.GetComponent<CharacterDefinition>() : participants[picked].definition;
-                current = picked;
-            }
-
-            if (current < 0)
+            var participant = DrawParticipantPicker(participants);
+            if (participant == null)
             {
                 EditorGUILayout.HelpBox("Pick a participant to test its cards.", MessageType.Info);
                 EditorGUILayout.Space();
                 return;
             }
 
-            var participant = participants[current];
-            DrawNoirifiedLook(participant);
             DrawStatusTools(participant);
             DrawMoodTools(participant);
 
@@ -239,6 +245,8 @@ namespace GARA.EditorTools
             {
                 EditorGUILayout.HelpBox(blocker, MessageType.None);
             }
+
+            DrawTargetPicker(participants);
 
             using (new EditorGUI.DisabledScope(blocker != null))
             {
@@ -254,6 +262,155 @@ namespace GARA.EditorTools
             }
 
             EditorGUILayout.Space();
+        }
+
+        // "Default" leaves targeting to the card; any other entry hard-forces
+        // that participant as the target of Play and Parry tests.
+        private void DrawTargetPicker(List<CombatParticipant> participants)
+        {
+            var living = participants.Where(participant => !participant.IsDefeated).ToList();
+            if (_forcedTarget != null && !living.Contains(_forcedTarget))
+            {
+                _forcedTarget = null;
+            }
+
+            var labels = new[] { "Default" }.Concat(living.Select(Describe)).ToArray();
+            var current = _forcedTarget != null ? living.IndexOf(_forcedTarget) + 1 : 0;
+            var content = new GUIContent("Target", "Default: the card's usual pick (taunt, card-forced targets, random). Otherwise every hit goes to the chosen participant.");
+            var picked = EditorGUILayout.Popup(content, current, labels.Select(label => new GUIContent(label)).ToArray());
+            _forcedTarget = picked > 0 ? living[picked - 1] : null;
+        }
+
+        // The participant the Character field names, picked from (and
+        // written back to) that field; null when none matches.
+        private CombatParticipant DrawParticipantPicker(List<CombatParticipant> participants)
+        {
+            var current = SelectedIndex(participants);
+            var picked = EditorGUILayout.Popup("Participant", current, participants.Select(Describe).ToArray());
+            if (picked != current && picked >= 0)
+            {
+                var root = participants[picked].SceneRoot;
+                _character = root != null ? root.GetComponent<CharacterDefinition>() : participants[picked].definition;
+                current = picked;
+            }
+
+            return current >= 0 ? participants[current] : null;
+        }
+
+        // Play mode: a participant's character effects, each fired whole
+        // (Trigger/Done, as its event would) or one feedback at a time.
+        private void DrawEffectsTab()
+        {
+            if (!EditorApplication.isPlaying)
+            {
+                EditorGUILayout.HelpBox("Enter Play mode with a battle running to test effects.", MessageType.Info);
+                return;
+            }
+
+            var manager = FindAnyObjectByType<CombatSceneManager>();
+            var participants = manager != null ? manager.DebugParticipants.ToList() : new List<CombatParticipant>();
+            if (participants.Count == 0)
+            {
+                EditorGUILayout.HelpBox("No battle running yet.", MessageType.Info);
+                return;
+            }
+
+            EditorGUILayout.LabelField("Screen", EditorStyles.boldLabel);
+            DrawNoirWorldLook();
+            EditorGUILayout.Space();
+
+            EditorGUILayout.LabelField("Character effects", EditorStyles.boldLabel);
+            var participant = DrawParticipantPicker(participants);
+            var root = participant?.SceneRoot;
+            if (root == null)
+            {
+                EditorGUILayout.HelpBox("Pick a participant to test its effects.", MessageType.Info);
+                return;
+            }
+
+            var effects = CharacterEffectsOn(root);
+            if (effects.Count == 0)
+            {
+                EditorGUILayout.HelpBox("No character effects on this participant (are they on its side's effect dummy?).", MessageType.None);
+                return;
+            }
+
+            foreach (var effect in effects)
+            {
+                DrawEffect(participant, effect);
+            }
+        }
+
+        // The On<X>Effect clones under a character: any behaviour with an
+        // OnTrigger (no args, or OnActiveActorEffect's bool) and an OnDone.
+        private static List<MonoBehaviour> CharacterEffectsOn(GameObject root)
+        {
+            return root.GetComponentsInChildren<MonoBehaviour>(true)
+                .Where(behaviour => behaviour != null && TriggerOf(behaviour.GetType()) != null && behaviour.GetType().GetMethod("OnDone", Type.EmptyTypes) != null)
+                .OrderBy(behaviour => behaviour.GetType().Name)
+                .ThenBy(behaviour => behaviour.gameObject.name)
+                .ToList();
+        }
+
+        private static System.Reflection.MethodInfo TriggerOf(Type type)
+        {
+            return type.GetMethod("OnTrigger", Type.EmptyTypes) ?? type.GetMethod("OnTrigger", new[] { typeof(bool) });
+        }
+
+        private void DrawEffect(CombatParticipant participant, MonoBehaviour effect)
+        {
+            var type = effect.GetType();
+            var name = ObjectNames.NicifyVariableName(type.Name);
+            var key = effect.GetEntityId().ToString();
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    var open = EditorGUILayout.Foldout(_openEffects.Contains(key), new GUIContent(name, effect.gameObject.name), true);
+                    if (open)
+                    {
+                        _openEffects.Add(key);
+                    }
+                    else
+                    {
+                        _openEffects.Remove(key);
+                    }
+
+                    if (GUILayout.Button(new GUIContent("Trigger", "Fire it as its event would."), GUILayout.Width(60)))
+                    {
+                        var trigger = TriggerOf(type);
+                        // OnActiveActorEffect picks its look by who controls the actor.
+                        trigger.Invoke(effect, trigger.GetParameters().Length == 0 ? null : new object[] { participant.IsPlayerControlled });
+                    }
+
+                    if (GUILayout.Button(new GUIContent("Done", "End or restore it."), GUILayout.Width(48)))
+                    {
+                        type.GetMethod("OnDone", Type.EmptyTypes).Invoke(effect, null);
+                    }
+                }
+
+                if (!_openEffects.Contains(key))
+                {
+                    return;
+                }
+
+                foreach (var player in effect.GetComponentsInChildren<MMF_Player>(true))
+                {
+                    foreach (var feedback in player.FeedbacksList)
+                    {
+                        using (new EditorGUILayout.HorizontalScope())
+                        {
+                            GUILayout.Space(16);
+                            var label = string.IsNullOrEmpty(feedback.Label) ? feedback.GetType().Name : feedback.Label;
+                            EditorGUILayout.LabelField(new GUIContent(label, $"{player.name} / {feedback.GetType().Name}"), GUILayout.MinWidth(80));
+                            if (GUILayout.Button(new GUIContent("Play", "Play only this feedback, at the effect's position."), GUILayout.Width(44)))
+                            {
+                                feedback.Play(player.transform.position);
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         // Look only: no Noir World is entered, nothing ticks or ends it.
@@ -280,34 +437,6 @@ namespace GARA.EditorTools
             if (screenEffect == null)
             {
                 EditorGUILayout.HelpBox("No NoirWorldScreenEffect in the scene.", MessageType.None);
-            }
-        }
-
-        // Look only: the participant isn't given the Noirified status.
-        private static void DrawNoirifiedLook(CombatParticipant participant)
-        {
-            var root = participant.SceneRoot;
-            var effect = root != null ? root.GetComponentInChildren<OnNoirifiedEffect>(true) : null;
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                EditorGUILayout.LabelField("Noirified look (this character)");
-                using (new EditorGUI.DisabledScope(effect == null))
-                {
-                    if (GUILayout.Button("Noirify", GUILayout.Width(70)))
-                    {
-                        effect.OnTrigger();
-                    }
-
-                    if (GUILayout.Button("Restore", GUILayout.Width(70)))
-                    {
-                        effect.OnDone();
-                    }
-                }
-            }
-
-            if (effect == null)
-            {
-                EditorGUILayout.HelpBox("No OnNoirifiedEffect on this character (is it on its side's effect dummy?).", MessageType.None);
             }
         }
 
@@ -475,45 +604,107 @@ namespace GARA.EditorTools
             participant.ApplyStatus(status);
         }
 
-        // The Character field names this participant (its live instance, or
-        // the prefab it was spawned from).
-        private bool IsSelected(CombatParticipant participant)
+        // The participant the Character field names: its live instance
+        // first (so repeated enemies stay apart), else the first spawned
+        // from that prefab.
+        private int SelectedIndex(List<CombatParticipant> participants)
         {
             if (_character == null)
             {
-                return false;
+                return -1;
             }
 
-            return participant.definition == _character
-                   || (participant.SceneRoot != null && participant.SceneRoot == _character.gameObject);
+            var exact = participants.FindIndex(participant => participant.SceneRoot != null && participant.SceneRoot == _character.gameObject);
+            return exact >= 0 ? exact : participants.FindIndex(participant => participant.definition == _character);
         }
 
         private void DrawCard(CombatSceneManager manager, CombatParticipant participant, SkillCardDefinition card)
         {
-            using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox))
+            var inHand = participant.SkillCards.Contains(card);
+            var label = new GUIContent(card.displayName + (inHand ? "" : "  (not in hand)"), card.description);
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                var inHand = participant.SkillCards.Contains(card);
-                EditorGUILayout.LabelField(new GUIContent(card.displayName + (inHand ? "" : "  (not in hand)"), card.description), GUILayout.MinWidth(120));
-                if (GUILayout.Button("Play", GUILayout.Width(60)))
+                using (new EditorGUILayout.HorizontalScope())
                 {
-                    Play(manager, participant, card, AutoPlayMode.Off);
+                    EditorGUILayout.LabelField(label, GUILayout.MinWidth(80));
+                    if (GUILayout.Button("Play", GUILayout.Width(44)))
+                    {
+                        Play(manager, participant, card, AutoPlayMode.Off);
+                    }
+
+                    // AI attacks always land perfect: no input modes.
+                    if (participant.IsPlayerControlled)
+                    {
+                        if (GUILayout.Button(new GUIContent("Perfect", "Auto-play every input right."), GUILayout.Width(56)))
+                        {
+                            Play(manager, participant, card, AutoPlayMode.Perfect);
+                        }
+
+                        if (GUILayout.Button(new GUIContent("Fail", "Auto-play, fumbling some inputs."), GUILayout.Width(40)))
+                        {
+                            Play(manager, participant, card, AutoPlayMode.RandomFail);
+                        }
+                    }
                 }
 
-                if (GUILayout.Button("Perfect", GUILayout.Width(70)))
+                if (participant.IsPlayerControlled)
                 {
-                    Play(manager, participant, card, AutoPlayMode.Perfect);
+                    return;
                 }
 
-                if (GUILayout.Button("Random Fail", GUILayout.Width(90)))
+                // AI attacks: at a player-controlled target, the parry
+                // reaction always opens.
+                using (new EditorGUILayout.HorizontalScope())
                 {
-                    Play(manager, participant, card, AutoPlayMode.RandomFail);
+                    GUILayout.FlexibleSpace();
+                    if (GUILayout.Button(new GUIContent("Parry", "Parry reaction guaranteed; you enter it."), GUILayout.Width(48)))
+                    {
+                        PlayParry(manager, participant, card, AutoPlayMode.Off);
+                    }
+
+                    if (GUILayout.Button(new GUIContent("Parry OK", "Parry reaction guaranteed; the defender enters it right."), GUILayout.Width(64)))
+                    {
+                        PlayParry(manager, participant, card, AutoPlayMode.Perfect);
+                    }
+
+                    if (GUILayout.Button(new GUIContent("Parry Fail", "Parry reaction guaranteed; the defender gets an input wrong."), GUILayout.Width(70)))
+                    {
+                        PlayParry(manager, participant, card, AutoPlayMode.RandomFail);
+                    }
                 }
             }
         }
 
         private void Play(CombatSceneManager manager, CombatParticipant participant, SkillCardDefinition card, AutoPlayMode mode)
         {
-            _testMessage = manager.DebugPlaySkillCard(participant, card, mode, out var error) ? null : error;
+            var started = manager.DebugPlaySkillCard(participant, card, mode, _forcedTarget, out var error);
+            _testMessage = started ? null : error;
+
+            // A hand-played card on a player-controlled character waits for
+            // keyboard input, which only reaches the game from the Game view.
+            if (started && mode == AutoPlayMode.Off && participant.IsPlayerControlled)
+            {
+                EditorApplication.delayCall += FocusGameView;
+            }
+        }
+
+        private void PlayParry(CombatSceneManager manager, CombatParticipant participant, SkillCardDefinition card, AutoPlayMode parryMode)
+        {
+            var started = manager.DebugPlayParryTest(participant, card, parryMode, _forcedTarget, out var error);
+            _testMessage = started ? null : error;
+
+            // Clicking leaves keyboard focus on this window, and the Input
+            // System only feeds keys to the game while the Game view is
+            // focused. Deferred so this window finishes its GUI pass first.
+            if (started)
+            {
+                EditorApplication.delayCall += FocusGameView;
+            }
+        }
+
+        private static void FocusGameView()
+        {
+            EditorApplication.ExecuteMenuItem("Window/General/Game");
         }
 
         // Every card the participant can play: its own pool, plus anything
@@ -529,7 +720,10 @@ namespace GARA.EditorTools
             var state = participant.IsDefeated ? "defeated" : $"HP {participant.currentHp}";
             var prefab = participant.definition.gameObject.name;
             var name = prefab == participant.definition.displayName ? prefab : $"{participant.definition.displayName} [{prefab}]";
-            return $"{name} ({side}, {state})";
+            // The slot keeps repeated characters apart (a popup drops
+            // duplicate labels).
+            var slot = participant.slot != null ? $"{participant.faction} {participant.slot.index + 1}: " : "";
+            return $"{slot}{name} ({side}, {state})";
         }
     }
 }

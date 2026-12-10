@@ -82,6 +82,19 @@ namespace GARA.InputSets
             }
         }
 
+        /// <summary>Runs this token's feedbacks on unscaled time (true) or their own settings (false).</summary>
+        public void SetUnscaledTime(bool unscaled)
+        {
+            foreach (var feedback in new[] { currentFeedback, acceptedFeedback, wrongFeedback, resetFeedback, clearedExitFeedback, failedExitFeedback })
+            {
+                if (feedback != null)
+                {
+                    feedback.ForceTimescaleMode = unscaled;
+                    feedback.ForcedTimescaleMode = TimescaleModes.Unscaled;
+                }
+            }
+        }
+
         /// <summary>Call right after taking this token from the pool (and activating it). <paramref name="sprite"/> null keeps the prefab's sprite; <paramref name="rotation"/> turns the icon only.</summary>
         public void Place(Vector3 position, Sprite sprite, Quaternion rotation)
         {

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: dancer_shadow_dance
   displayName: Mirror Practice
-  description: Self. One bar of 6 notes. Hit every note and a glass pane rises behind the Dancer with a black-and-white figure of the Dancer inside. Once the Dancer's next card ends, the figure breaks out of the glass and replays that card, with the same hits and misses.
+  description: 'Perfect: your mirror figure replays the landed hits of your next card.'
   icon: {fileID: 21300000, guid: 683b0b7dc510b4bf59e0925a8091b328, type: 3}
   targetMode: 12
   multiTargetCount: 2

@@ -58,6 +58,12 @@ namespace GARA.Characters
         // duration, otherwise one instance. False if it had none.
         bool RemoveStatusStack(StatusEffectKind kind);
 
+        // A counter status's stacks (see IsCounter); 0 if it has none.
+        int StacksOf(StatusEffectKind kind);
+
+        // Takes count stacks off a counter status, dropping it at 0.
+        void SpendStacks(StatusEffectKind kind, int count);
+
         // What this character is and can play — lets a passive copy its
         // skills (see FormReplaySkillCard). Implementation lives on
         // CombatParticipant.

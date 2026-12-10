@@ -4,7 +4,7 @@ using UnityEngine;
 // Lives on the root of each side's effect dummy prefab (PlayerEffectDummy,
 // EnemyEffectDummy) — exposes which child GameObjects hold this dummy's
 // per-character effect components (OnNotTargetedEffect — fade and shrink —
-// OnHitEffect, OnParrySuccessEffect, OnJumpSuccessEffect, OnEvadeSuccessEffect,
+// OnHitEffect, OnParrySuccessEffect, OnParriedEffect, OnJumpSuccessEffect, OnEvadeSuccessEffect,
 // OnInvulnerableBlockEffect, OnActiveActorEffect, OnNoirifiedEffect and
 // OnExorcisedEffect) via direct Inspector-assigned references.
 // CombatSceneManager references those children directly as the templates
@@ -29,6 +29,9 @@ public class EffectDummy : MonoBehaviour
 
     [Tooltip("The child GameObject holding this dummy's OnParrySuccessEffect component — cloned onto every character at combat start.")]
     [SerializeField] private GameObject onParrySuccessEffect;
+
+    [Tooltip("The child GameObject holding this dummy's OnParriedEffect component — cloned onto every character at combat start.")]
+    [SerializeField] private GameObject onParriedEffect;
 
     [Tooltip("The child GameObject holding this dummy's OnJumpSuccessEffect component — cloned onto every character at combat start.")]
     [SerializeField] private GameObject onJumpSuccessEffect;
@@ -56,6 +59,7 @@ public class EffectDummy : MonoBehaviour
     public GameObject OnNotTargetedShrinkEffect => onNotTargetedShrinkEffect;
     public GameObject OnHitEffect => onHitEffect;
     public GameObject OnParrySuccessEffect => onParrySuccessEffect;
+    public GameObject OnParriedEffect => onParriedEffect;
     public GameObject OnJumpSuccessEffect => onJumpSuccessEffect;
     public GameObject OnEvadeSuccessEffect => onEvadeSuccessEffect;
     public GameObject OnInvulnerableBlockEffect => onInvulnerableBlockEffect;
@@ -67,6 +71,7 @@ public class EffectDummy : MonoBehaviour
     private readonly List<OnNotTargetedEffect> _previewNotTargetedEffects = new();
     private OnHitEffect _previewHitEffect;
     private OnParrySuccessEffect _previewParrySuccessEffect;
+    private OnParriedEffect _previewParriedEffect;
     private OnJumpSuccessEffect _previewJumpSuccessEffect;
     private OnEvadeSuccessEffect _previewEvadeSuccessEffect;
     private OnInvulnerableBlockEffect _previewInvulnerableBlockEffect;
@@ -183,6 +188,38 @@ public class EffectDummy : MonoBehaviour
         if (_previewParrySuccessEffect != null)
         {
             _previewParrySuccessEffect.OnDone();
+        }
+    }
+
+    [ContextMenu("Preview/Play Parried Effect")]
+    public void PreviewParried()
+    {
+        if (previewCharacterPrefab == null || onParriedEffect == null)
+        {
+            Debug.LogWarning("EffectDummy.PreviewParried: assign both previewCharacterPrefab and onParriedEffect first.", this);
+            return;
+        }
+
+        EnsurePreviewInstance();
+
+        var effectClone = Instantiate(onParriedEffect, _previewInstance.transform, false);
+        _previewParriedEffect = effectClone.GetComponent<OnParriedEffect>();
+
+        if (_previewParriedEffect == null)
+        {
+            Debug.LogWarning("EffectDummy.PreviewParried: onParriedEffect has no OnParriedEffect component.", this);
+            return;
+        }
+
+        _previewParriedEffect.OnTrigger();
+    }
+
+    [ContextMenu("Preview/Restore Parried Effect")]
+    public void RestoreParriedPreview()
+    {
+        if (_previewParriedEffect != null)
+        {
+            _previewParriedEffect.OnDone();
         }
     }
 
@@ -428,6 +465,7 @@ public class EffectDummy : MonoBehaviour
         _previewNotTargetedEffects.Clear();
         _previewHitEffect = null;
         _previewParrySuccessEffect = null;
+        _previewParriedEffect = null;
         _previewJumpSuccessEffect = null;
         _previewEvadeSuccessEffect = null;
         _previewInvulnerableBlockEffect = null;

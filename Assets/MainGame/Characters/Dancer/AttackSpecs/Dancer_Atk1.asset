@@ -16,3 +16,15 @@ MonoBehaviour:
   animationName: atk-1
   range: 2
   hitFeedback: {fileID: 825474723826213862, guid: 4a8702edd17214aa0a494b6df619a75d, type: 3}
+  parrySequence:
+  - id: 4
+  - id: 2
+  - id: 4
+  - id: 3
+  - id: 1
+  parrySet:
+  - id: 2
+  - id: 3
+  - id: 3
+  - id: 2
+  - id: 1

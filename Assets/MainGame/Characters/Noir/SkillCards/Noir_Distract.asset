@@ -14,23 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.SkillCardDefinition
   cardId: noir_distract
   displayName: Distract
-  description: Hits one foe for 8 and plants 1 clue. Then turns into Backstab, aimed at that foe.
+  description: Deal 8 dmg to a foe and plant 1 clue. Turns into Backstab.
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 0
   effects:
   - {fileID: 11400000, guid: 2f643fce0630b4449a9232d2bc277e6c, type: 2}
   - {fileID: 11400000, guid: 9e806becd2f034277b2d1bd9e478d2d9, type: 2}
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 11400000, guid: aa529b16f9574488685627c2c90b3451, type: 2}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}

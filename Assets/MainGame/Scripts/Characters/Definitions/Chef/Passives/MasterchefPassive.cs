@@ -2,11 +2,9 @@ using UnityEngine;
 
 namespace GARA.Characters.Chef
 {
-    // Chef passive: the Chef's cards add Satiety to whoever they feed (see
-    // ChefHit, ChefHeal). At max Satiety the character is fed: an ally gets
-    // Well Fed (heals each turn), a foe falls into a Food Coma (can't be
-    // healed), and the Chef gains 1 Proficiency for the rest of the battle:
-    // +1 to every hit and heal from the Chef, Well Fed included.
+    // Chef passive: the Chef's dishes add Satiety (a status) to whoever they
+    // feed. At max Satiety an ally turns Well Fed, a foe falls into a Food
+    // Coma, and the Chef gains 1 Cooking Master: +1 to its damage and heals.
     [CreateAssetMenu(menuName = "GARA/Characters/Passives/Masterchef", fileName = "MasterchefPassive")]
     public class MasterchefPassive : PassiveDefinition<MasterchefState>
     {
@@ -19,7 +17,7 @@ namespace GARA.Characters.Chef
         [Min(1)]
         [SerializeField] private int wellFedStacks = 2;
 
-        [Tooltip("Plus the Chef's Proficiency.")]
+        [Tooltip("Plus the Chef's Cooking Master.")]
         [Min(1)]
         [SerializeField] private int wellFedHealPerTurn = 5;
 
@@ -30,70 +28,62 @@ namespace GARA.Characters.Chef
 
         public int MaxSatiety => maxSatiety;
 
-        // 0 when self has no Masterchef passive.
-        public static int ProficiencyOf(ICombatTarget self)
+        // Bonus to every hit and heal from self; 0 without Cooking Master.
+        public static int CookingMasterOf(ICombatTarget self)
         {
-            return TryFind(self, out _, out var state) ? state.Proficiency : 0;
+            return self?.StacksOf(StatusEffectKind.CookingMaster) ?? 0;
         }
 
         // No-op when self has no Masterchef passive.
         public static void AddSatiety(ICombatTarget self, ICombatTarget target, int amount)
         {
-            if (amount > 0 && TryFind(self, out var masterchef, out var state))
+            if (amount > 0 && TryFind(self, out var masterchef))
             {
-                masterchef.Fill(self, target, amount, state);
+                masterchef.Fill(self, target, amount);
             }
         }
 
-        private void Fill(ICombatTarget self, ICombatTarget target, int amount, MasterchefState state)
+        private void Fill(ICombatTarget self, ICombatTarget target, int amount)
         {
             if (target == null || target.IsDefeated)
             {
                 return;
             }
 
-            var satiety = state.AddSatiety(target, amount);
-            Debug.Log($"[{nameof(MasterchefPassive)}] satiety {Mathf.Min(satiety, maxSatiety)}/{maxSatiety}.");
-            if (satiety < maxSatiety)
+            target.ApplyStatus(StatusEffectInstance.Counter(StatusEffectKind.Satiety, amount, passiveId));
+            if (target.StacksOf(StatusEffectKind.Satiety) < maxSatiety)
             {
                 return;
             }
 
-            var wellFedHeal = wellFedHealPerTurn + state.Proficiency;
-            state.Feed(target);
+            var wellFedHeal = wellFedHealPerTurn + CookingMasterOf(self);
+            target.SpendStacks(StatusEffectKind.Satiety, int.MaxValue);
             target.ApplyStatus(target.Faction == self.Faction
                 ? new StatusEffectInstance(StatusEffectKind.WellFed, wellFedStacks, passiveId) { healPerTurn = wellFedHeal }
                 : new StatusEffectInstance(StatusEffectKind.FoodComa, foodComaTurns, passiveId) { blocksHealing = true });
+            self.ApplyStatus(StatusEffectInstance.Counter(StatusEffectKind.CookingMaster, 1, passiveId));
         }
 
         protected override void OnSkillCardResolved(in PassiveContext context, MasterchefState state)
         {
         }
 
-        protected override bool TryGetCounter(MasterchefState state, out int value)
-        {
-            value = state.Proficiency;
-            return true;
-        }
-
-        private static bool TryFind(ICombatTarget character, out MasterchefPassive masterchef, out MasterchefState state)
+        private static bool TryFind(ICombatTarget character, out MasterchefPassive masterchef)
         {
             var passives = character?.Passives;
             if (passives != null)
             {
                 foreach (var passive in passives.Passives)
                 {
-                    if (passive is MasterchefPassive found && passives.GetState(passive) is MasterchefState foundState)
+                    if (passive is MasterchefPassive found)
                     {
                         masterchef = found;
-                        state = foundState;
                         return true;
                     }
                 }
             }
 
             masterchef = null;
-            state = null;
             return false;
         }
     }

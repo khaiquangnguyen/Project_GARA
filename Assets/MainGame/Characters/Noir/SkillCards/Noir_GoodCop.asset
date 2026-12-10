@@ -14,22 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Noir::GARA.Characters.Noir.FollowUpSkillCard
   cardId: noir_good_cop
   displayName: Good Cop
-  description: Aimed at Bad Cop's last target. Takes 1 stack off each Weaken, Slow and Vulnerable on it and plants 1 clue per kind removed. Then turns into Bad Cop. Turns back into Bad Cop if that foe is down.
+  description: Remove 1 Weakened, Slowed and Vulnerable from Bad Cop's target; +1 clue per type removed. Turns into Bad Cop.
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 0
   effects:
   - {fileID: 11400000, guid: a8366e5ffb17d4f14829423f941ee7e9, type: 2}
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 11400000, guid: 91a8028c0480a49b4a8b8f9309d5c080, type: 2}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}

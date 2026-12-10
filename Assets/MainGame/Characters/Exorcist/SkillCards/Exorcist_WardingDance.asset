@@ -14,21 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: exorcist_warding_dance
   displayName: Warding Dance
-  description: 'A warding dance: every ally gains 1 Harden (less damage taken) and every enemy gains 1 Vulnerable (more damage taken).'
+  description: All allies Hardened (-25% dmg taken), all foes Vulnerable (+25%) for 1 turn.
   icon: {fileID: 21300000, guid: 343de0ba1e287411a962f5f2f75f41cc, type: 3}
   targetMode: 9
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 1
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
   endDelay: 0.5

@@ -63,6 +63,19 @@ namespace GARA.InputSets
             }
         }
 
+        /// <summary>Runs the appear / disappear feedbacks on unscaled time (true) or their own settings (false).</summary>
+        public void SetUnscaledTime(bool unscaled)
+        {
+            foreach (var feedback in new[] { appearFeedback, disappearFeedback })
+            {
+                if (feedback != null)
+                {
+                    feedback.ForceTimescaleMode = unscaled;
+                    feedback.ForcedTimescaleMode = TimescaleModes.Unscaled;
+                }
+            }
+        }
+
         /// <summary><paramref name="normalizedRemaining"/>: 1 = full, 0 = out of time.</summary>
         public void SetFill(float normalizedRemaining, Color color)
         {

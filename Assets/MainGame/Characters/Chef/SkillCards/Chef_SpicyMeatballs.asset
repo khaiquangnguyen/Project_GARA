@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
   cardId: chef_spicy_meatballs
   displayName: Spicy Meatballs
-  description: '3 input sets of 6 inputs each. Each set cleared throws a meatball at a random foe: 2 damage and +1 Satiety.'
+  description: 'Per set cleared: 2 dmg and +1 Satiety to a random foe.'
   icon: {fileID: 0}
   targetMode: 1
   multiTargetCount: 2

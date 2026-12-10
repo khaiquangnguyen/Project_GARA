@@ -14,20 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Gambler::GARA.Characters.Gambler.GamblerSkillCard
   cardId: gambler_dices_drop
   displayName: Dices Drop
-  description: 
+  description: 'Roll 3 dice: deal the total. Combos earn coins; straights and triples add Vulnerable.'
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 2
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 1
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
   endDelay: 0.5
@@ -42,7 +51,10 @@ MonoBehaviour:
   - rid: 609404963404120229
   - rid: 609404963404120230
   decisionSeconds: 5
+  refillTimerOnPress: 0
   moreLabel: Reroll
+  coinsEarned: 1
+  showOutcome: 1
   references:
     version: 2
     RefIds:

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
   cardId: chef_big_juicy_steak
   displayName: Big Juicy Steak
-  description: 1 input set of 8 inputs. Clear it to heal one ally for 20 HP.
+  description: Heal one ally 20.
   icon: {fileID: 0}
   targetMode: 2
   multiTargetCount: 2

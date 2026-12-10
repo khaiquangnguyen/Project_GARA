@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
   cardId: bard_deep_note
   displayName: Deep Note
-  description: '1 code of 8 inputs. Deals 6 damage to one foe. Joy: also gives it 1 stack of Slow. Sadness: also gives it 1 stack of Vulnerable.'
+  description: 'Deal 6 dmg to a foe. Joy: +1 Slowed. Sadness: +1 Vulnerable.'
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2

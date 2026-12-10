@@ -8,6 +8,8 @@ namespace GARA.Characters.Bard
     // Holds what every Bard card shares.
     public class Bard : CharacterDefinition
     {
+        public override ParryInputStyle ParryInputStyle => ParryInputStyle.InputSet;
+
         [Header("Specials (shared by every Bard card)")]
         [SerializeField]
         private SkillPerformanceTiering specialTiering = SkillPerformanceTiering.Default;

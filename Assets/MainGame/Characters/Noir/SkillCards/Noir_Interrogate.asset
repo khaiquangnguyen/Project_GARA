@@ -14,23 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Noir::GARA.Characters.Noir.RepeatTargetSkillCard
   cardId: noir_interrogate
   displayName: Interrogate
-  description: Plants 2 clues on one foe, and deals 20 damage if it's already a Suspect. Played on the same foe as the last Interrogate, it turns into Case Closed.
+  description: 'Plant 2 clues on a foe; 20 dmg if it''s a Suspect. Same foe twice: turns into Case Closed.'
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 1
   effects:
   - {fileID: 11400000, guid: 968d5c2bb5f9c43c098c3b48a2cc0d10, type: 2}
   - {fileID: 11400000, guid: 0d042b2fba8974ce2aded793915700bd, type: 2}
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 11400000, guid: 9e95e1ba85558448cba0175cdd585f4d, type: 2}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}

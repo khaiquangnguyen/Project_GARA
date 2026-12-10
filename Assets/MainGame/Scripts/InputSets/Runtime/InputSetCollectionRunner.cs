@@ -33,6 +33,11 @@ namespace GARA.InputSets
         private float _gapRemaining;
         private float _gapSetTimeRemaining;
 
+        // After a wrong input: timers frozen and input ignored until the
+        // retry (or exhaust) goes ahead.
+        private bool _inMissPause;
+        private float _missPauseRemaining;
+
         public event Action<int, int> SetStarted;
         public event Action<int, int> InputAccepted;
         public event Action<InputSetFailure> SetFailed;
@@ -47,6 +52,11 @@ namespace GARA.InputSets
         }
 
         public bool IsRunning => _isRunning;
+
+        /// <summary>Seconds a wrong input holds the set (timers frozen, input ignored) before it resets. 0 resets at once.</summary>
+        public float MissPauseSeconds { get; set; }
+
+        public bool IsInMissPause => _inMissPause;
 
         public float ElapsedTime => _elapsedTime;
 
@@ -95,7 +105,7 @@ namespace GARA.InputSets
         {
             get
             {
-                if (!_isRunning || _inGap || _currentSetIndex >= _sets.Length)
+                if (!_isRunning || _inGap || _inMissPause || _currentSetIndex >= _sets.Length)
                 {
                     return null;
                 }
@@ -118,6 +128,7 @@ namespace GARA.InputSets
             _completedRaised = false;
             _timedOut = false;
             _inGap = false;
+            _inMissPause = false;
             Array.Clear(_results, 0, _results.Length);
 
             if (_sets.Length == 0)
@@ -133,6 +144,18 @@ namespace GARA.InputSets
         {
             if (!_isRunning)
             {
+                return;
+            }
+
+            if (_inMissPause)
+            {
+                _missPauseRemaining -= deltaSeconds;
+                if (_missPauseRemaining <= 0f)
+                {
+                    _inMissPause = false;
+                    ContinueAfterFailedAttempt();
+                }
+
                 return;
             }
 
@@ -172,7 +195,7 @@ namespace GARA.InputSets
 
         public void Press(InputToken token)
         {
-            if (!_isRunning || _inGap || _currentSetIndex >= _sets.Length)
+            if (!_isRunning || _inGap || _inMissPause || _currentSetIndex >= _sets.Length)
             {
                 return;
             }
@@ -196,6 +219,15 @@ namespace GARA.InputSets
 
             var expectedToken = _currentInputIndex < inputs.Length ? inputs[_currentInputIndex] : default;
             FailAttempt(InputSetFailureReason.WrongInput, expectedToken, token);
+        }
+
+        // Adds seconds to the collection timer; it may exceed TotalTimeLimit.
+        public void AddTotalTime(float seconds)
+        {
+            if (_isRunning && _definition.TotalTimeLimit > 0f)
+            {
+                _totalTimeRemaining += seconds;
+            }
         }
 
         public void Abort()
@@ -300,8 +332,23 @@ namespace GARA.InputSets
         private void FailAttempt(InputSetFailureReason reason, InputToken expected, InputToken received)
         {
             var failure = new InputSetFailure(_currentSetIndex, _currentAttempt, _currentInputIndex, expected, received, reason);
-            SetFailed?.Invoke(failure);
+            // Entered before SetFailed so listeners can see the pause.
+            var pauses = reason == InputSetFailureReason.WrongInput && MissPauseSeconds > 0f;
+            if (pauses)
+            {
+                _inMissPause = true;
+                _missPauseRemaining = MissPauseSeconds;
+            }
 
+            SetFailed?.Invoke(failure);
+            if (!pauses)
+            {
+                ContinueAfterFailedAttempt();
+            }
+        }
+
+        private void ContinueAfterFailedAttempt()
+        {
             var maxAttempts = _definition.RetryPolicy.maxAttemptsPerSet;
             var nextAttempt = _currentAttempt + 1;
 
@@ -370,6 +417,7 @@ namespace GARA.InputSets
 
             _isRunning = false;
             _inGap = false;
+            _inMissPause = false;
             _completedRaised = true;
             _timedOut = setCollectionTimedOut;
 

@@ -4,7 +4,8 @@
   "references": [
     "spine-unity",
     "spine-csharp",
-    "NaughtyAttributes.Core"
+    "NaughtyAttributes.Core",
+    "GARA.Input"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

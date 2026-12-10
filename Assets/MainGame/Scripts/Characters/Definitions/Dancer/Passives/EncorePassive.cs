@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace GARA.Characters.Dancer
 {
-    // Dancer passive: each note hit (any judgement but a miss) adds a stack. Reaching the threshold
-    // spends it and grants one extra turn after the current turn ends.
+    // Dancer passive: each note hit (any judgement but a miss) adds a Clamor
+    // stack (a status). At the threshold they're spent for an extra turn.
     [CreateAssetMenu(menuName = "GARA/Characters/Passives/Encore", fileName = "EncorePassive")]
     public class EncorePassive : PassiveDefinition<EncoreState>
     {
@@ -25,11 +25,16 @@ namespace GARA.Characters.Dancer
                 return;
             }
 
-            state.stacks += report.HitNotes;
-
-            if (!state.extraTurnPending && stackThreshold > 0 && state.stacks >= stackThreshold)
+            var self = context.Self;
+            if (self == null || report.HitNotes <= 0)
             {
-                state.stacks -= stackThreshold;
+                return;
+            }
+
+            self.ApplyStatus(StatusEffectInstance.Counter(StatusEffectKind.Clamor, report.HitNotes, passiveId));
+            if (!state.extraTurnPending && stackThreshold > 0 && self.StacksOf(StatusEffectKind.Clamor) >= stackThreshold)
+            {
+                self.SpendStacks(StatusEffectKind.Clamor, stackThreshold);
                 state.extraTurnPending = true;
             }
         }

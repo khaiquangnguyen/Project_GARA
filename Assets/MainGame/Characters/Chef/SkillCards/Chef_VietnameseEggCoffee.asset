@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
   cardId: chef_vietnamese_egg_coffee
   displayName: Vietnamese Egg Coffee
-  description: 2 input sets of 4 inputs each. Clear both sets to give every ally Rush (+25% speed). Like Slow, Rush stacks count the turns left; more stacks don't add speed.
+  description: 'Clear every set: all allies gain Rush (+25% Speed) for 1 turn.'
   icon: {fileID: 0}
   targetMode: 3
   multiTargetCount: 2

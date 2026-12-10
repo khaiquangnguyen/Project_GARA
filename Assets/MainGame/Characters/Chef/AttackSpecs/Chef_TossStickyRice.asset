@@ -22,3 +22,15 @@ MonoBehaviour:
   projectileArc: 0
   projectileFlipsPerSecond: 0
   projectileHeight: 1.2
+  parrySequence:
+  - id: 4
+  - id: 2
+  - id: 3
+  - id: 4
+  - id: 2
+  parrySet:
+  - id: 1
+  - id: 4
+  - id: 1
+  - id: 4
+  - id: 1

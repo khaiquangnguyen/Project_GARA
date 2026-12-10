@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
   cardId: chef_sticky_rice
   displayName: Sticky Rice
-  description: 2 input sets of 4 inputs each. Each set cleared deals 2 damage to every foe and gives each 1 stack of Slow (-25% speed), up to 2.
+  description: 'Per set cleared: 2 dmg to all foes and Slowed (-25% Speed), up to 2 turns.'
   icon: {fileID: 0}
   targetMode: 1
   multiTargetCount: 2

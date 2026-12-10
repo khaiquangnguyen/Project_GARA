@@ -25,7 +25,7 @@ namespace GARA.Combat
 
         private void OnJump(InputAction.CallbackContext ctx)
         {
-            if (!_aiActionInProgress)
+            if (!_aiActionInProgress || IsParryReactionActive)
             {
                 return;
             }

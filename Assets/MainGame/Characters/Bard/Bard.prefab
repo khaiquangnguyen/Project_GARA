@@ -269,7 +269,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9d5c246ad9be64aab9583c55e3a0413b, type: 2}
+  - {fileID: 2100000, guid: 8bb7d9307add9428f8579aa22c1b41a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -598,7 +598,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 749f4d289bd3d46788c48d1636cfddc5, type: 2}
   hpHeartAnchor: {fileID: 0}
   statusBarAnchor: {fileID: 0}
-  hitImpactVfx: []
+  hitImpactVfx:
+  - {fileID: 6428360111888083402, guid: 519315c4c1ad4274bb7bfaf25e6d3f90, type: 3}
   specialTiering:
     okThreshold: 0.35
     goodThreshold: 0.65

@@ -14,23 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Noir::GARA.Characters.Noir.CatchSkillCard
   cardId: noir_catch
   displayName: Catch
-  description: 'Only while Noir is still invisible: hits the stalked foe for 20, +5 per clue on it, and plants 2 clues. Then turns back into Stalk.'
+  description: 'Only while invisible: hit the stalked foe for 20 +5 per clue, then plant 2 clues. Turns into Stalk.'
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 1
   effects:
   - {fileID: 11400000, guid: ae6499745f8854aaf99860c719466ebe, type: 2}
   - {fileID: 11400000, guid: 49c09326d0a224627bba6de30d69350e, type: 2}
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 11400000, guid: 2f7a770a20a27414299905e1b93d991d, type: 2}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}

@@ -79,8 +79,8 @@ namespace GARA.Combat
         }
 
         // Turn-based statuses count their turns left (stacks are turns);
-        // per-hit ones (Evasive, Shielded) count their copies; permanent ones
-        // show no number.
+        // per-hit ones (Evasive, Shielded) count their copies; counters their
+        // stacks; other permanent ones show no number.
         private void CollectCounts()
         {
             _counts.Clear();
@@ -91,9 +91,20 @@ namespace GARA.Combat
 
             foreach (var status in _participant.Statuses)
             {
-                var add = status.kind.ExtendsOnReapply()
-                    ? (status.permanent ? 0 : status.remainingTurns)
-                    : 1;
+                int add;
+                if (status.kind.IsCounter())
+                {
+                    add = status.stacks;
+                }
+                else if (status.kind.ExtendsOnReapply())
+                {
+                    add = status.permanent ? 0 : status.remainingTurns;
+                }
+                else
+                {
+                    add = 1;
+                }
+
                 _counts[status.kind] = _counts.TryGetValue(status.kind, out var current) ? current + add : add;
                 if (!_seen.Contains(status.kind))
                 {

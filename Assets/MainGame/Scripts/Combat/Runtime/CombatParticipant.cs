@@ -328,22 +328,30 @@ namespace GARA.Combat
             }
         }
 
-        // Parry/jump windows use scaled time, so a freeze frame pauses them.
-        public bool IsParrying => Time.time < _parryEndsAt;
-
-        private float _parryEndsAt = float.NegativeInfinity;
-
-        public void BeginParry(float durationSeconds)
-        {
-            _parryEndsAt = Time.time + durationSeconds;
-        }
-
-        public static event Action<CombatParticipant> ParrySucceeded;
-
-        // A hit reached this character outside a parry window, whatever
-        // else stopped it.
+        // A hit reached this character (it wasn't parried), whatever else
+        // stopped it.
         public static event Action<CombatParticipant> HitNotParried;
 
+        // This character parried attacker's swing (see
+        // CombatSceneManager.Parry): its parry effect and passives react.
+        public void NotifyParrySucceeded(CombatParticipant attacker)
+        {
+            MMEventManager.TriggerEvent(new ParrySuccessStateEvent(SceneRoot));
+            _reactingToParry = true;
+            try
+            {
+                if (attacker != null && attacker != this)
+                {
+                    Passives.NotifyParried(this, attacker);
+                }
+            }
+            finally
+            {
+                _reactingToParry = false;
+            }
+        }
+
+        // Jump windows use scaled time, so a freeze frame pauses them.
         public bool IsJumping => Time.time < _jumpEndsAt;
 
         private float _jumpEndsAt = float.NegativeInfinity;
@@ -353,9 +361,9 @@ namespace GARA.Combat
             _jumpEndsAt = Time.time + durationSeconds;
         }
 
-        // A hit inside a parry or jump window is negated (parry wins if both
-        // are open). A hit on an already-defeated character is ignored
-        // outright — no parry/jump success, no hit effect or reaction.
+        // A hit inside a jump window is negated (parried hits never get
+        // here). A hit on an already-defeated character is ignored
+        // outright — no jump success, no hit effect or reaction.
         public void ApplyDamage(int amount)
         {
             if (IsDefeated)
@@ -364,26 +372,6 @@ namespace GARA.Combat
             }
 
             var source = DamageSource;
-            if (IsParrying)
-            {
-                MMEventManager.TriggerEvent(new ParrySuccessStateEvent(SceneRoot));
-                _reactingToParry = true;
-                try
-                {
-                    ParrySucceeded?.Invoke(this);
-                    if (source != null && source != this)
-                    {
-                        Passives.NotifyParried(this, source);
-                    }
-                }
-                finally
-                {
-                    _reactingToParry = false;
-                }
-
-                return;
-            }
-
             HitNotParried?.Invoke(this);
 
             if (IsHarmless)
@@ -664,12 +652,29 @@ namespace GARA.Combat
                 return;
             }
 
-            if (!status.endsOnInteraction)
+            // A counter is a passive's bookkeeping, not an interaction.
+            if (!status.endsOnInteraction && !status.kind.IsCounter())
             {
                 EndInteractionBoundStatuses();
             }
 
             var isNew = !HasStatus(status.kind);
+            if (status.kind.IsCounter())
+            {
+                var counter = _statuses.Find(active => active.kind == status.kind);
+                if (counter != null)
+                {
+                    counter.stacks += status.stacks;
+                }
+                else
+                {
+                    _statuses.Add(status);
+                }
+
+                StatusApplied?.Invoke(this, status);
+                MMEventManager.TriggerEvent(new StatusAppliedStateEvent(SceneRoot, status.kind));
+                return;
+            }
 
             // Stacks as duration: each stack is a turn, one lost per turn.
             var existing = status.kind.ExtendsOnReapply()
@@ -743,7 +748,11 @@ namespace GARA.Combat
             }
 
             var status = _statuses[index];
-            if (kind.ExtendsOnReapply() && !status.permanent && status.remainingTurns > 1)
+            if (kind.IsCounter() && status.stacks > 1)
+            {
+                status.stacks--;
+            }
+            else if (kind.ExtendsOnReapply() && !status.permanent && status.remainingTurns > 1)
             {
                 status.remainingTurns--;
             }
@@ -753,6 +762,27 @@ namespace GARA.Combat
             }
 
             return true;
+        }
+
+        public int StacksOf(StatusEffectKind kind)
+        {
+            var counter = _statuses.Find(status => status.kind == kind && !status.IsExpired);
+            return counter?.stacks ?? 0;
+        }
+
+        public void SpendStacks(StatusEffectKind kind, int count)
+        {
+            var index = _statuses.FindIndex(status => status.kind == kind && !status.IsExpired);
+            if (index < 0 || count <= 0)
+            {
+                return;
+            }
+
+            _statuses[index].stacks -= count;
+            if (_statuses[index].stacks <= 0)
+            {
+                RemoveStatusAt(index);
+            }
         }
 
         // Raises StatusEndedStateEvent once the last status of its kind goes.

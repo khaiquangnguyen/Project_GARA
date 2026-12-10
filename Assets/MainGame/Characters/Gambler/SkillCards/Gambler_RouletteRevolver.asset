@@ -14,20 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Gambler::GARA.Characters.Gambler.PerPressGambleSkillCard
   cardId: gambler_roulette_revolver
   displayName: Roulette Revolver
-  description: 
+  description: 'Pull up to 6 times: a click deals 2 but costs 1 coin; the bullet deals 20 and ends it.'
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 0
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
@@ -47,6 +55,7 @@ MonoBehaviour:
   showOutcome: 1
   maxPresses: 0
   spendsSlotCoins: 0
+  burst: 1
   stopsOnLanded: 1
   coinsPerWhiff: 1
   references:

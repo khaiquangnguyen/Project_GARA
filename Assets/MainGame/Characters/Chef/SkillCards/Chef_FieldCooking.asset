@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
   cardId: chef_field_cooking
   displayName: Field Cooking
-  description: 1 input set of 6 inputs. Pick a foe, then an ally. Clear the set to drain 10 HP from the foe and restore 10 HP to the ally.
+  description: Deal 10 dmg to a foe and heal an ally 10.
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2

@@ -85,3 +85,13 @@ MonoBehaviour:
   - kind: 23
     icon: {fileID: 21300000, guid: f0836184391ed7940b11c703174d1e0a, type: 3}
     color: {r: 1, g: 0.20216167, b: 0.09363204, a: 1}
+  - kind: 24
+    icon: {fileID: 21300000, guid: 159a973599dcb43558e26af365b11e7b, type: 3}
+    color: {r: 0.03348279, g: 1, b: 0.1700694, a: 1}
+  - kind: 25
+    icon: {fileID: 21300000, guid: c81e8c40ca9a94fe68512d6f51882f3d, type: 3}
+    color: {r: 1, g: 0.88174736, b: 0.3511709, a: 1}
+  - kind: 26
+    icon: {fileID: 21300000, guid: 2b4550e4aaaa04d06adb2b0d00776344, type: 3}
+    color: {r: 0.80626154, g: 0.99526495, b: 1, a: 1}
+  textSprites: {fileID: 11400000, guid: f894402db9c724eeba8ad02c9dad651b, type: 2}

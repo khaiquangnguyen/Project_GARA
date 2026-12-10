@@ -92,6 +92,27 @@ namespace GARA.Rhythm
 
         public float TravelDuration => spec.TravelDuration;
 
+        /// <summary>Runs feedbacks, notes, the timer and the background on unscaled time (e.g. a parry in slow motion).</summary>
+        public bool UseUnscaledTime
+        {
+            get => _useUnscaledTime;
+            set
+            {
+                _useUnscaledTime = value;
+                if (timer != null)
+                {
+                    timer.SetUnscaledTime(value);
+                }
+
+                if (background != null && background.TryGetComponent<SlideInPanel>(out var panel))
+                {
+                    panel.UseUnscaledTime = value;
+                }
+            }
+        }
+
+        private bool _useUnscaledTime;
+
         private void Awake()
         {
             if (spec == null)
@@ -258,6 +279,7 @@ namespace GARA.Rhythm
 
             pooled.SetActive(true);
             var view = pooled.GetComponent<RhythmNoteView>();
+            view.SetUnscaledTime(_useUnscaledTime);
             view.Place(spawnPoint.position, targetPoint.position, NoteRotationFor(_boundRunner.Definition.Notes[noteIndex].input));
             view.SetProgress(0f, spec.ApproachCircleScaleAt(0f), spec.IsApproachCircleShownAt(0f));
             _activeNotes[noteIndex] = view;
@@ -362,10 +384,12 @@ namespace GARA.Rhythm
             }
         }
 
-        private static void PlayFeedback(MMF_Player feedback, Vector3 position)
+        private void PlayFeedback(MMF_Player feedback, Vector3 position)
         {
             if (feedback != null)
             {
+                feedback.ForceTimescaleMode = _useUnscaledTime;
+                feedback.ForcedTimescaleMode = TimescaleModes.Unscaled;
                 feedback.PlayFeedbacks(position);
             }
         }

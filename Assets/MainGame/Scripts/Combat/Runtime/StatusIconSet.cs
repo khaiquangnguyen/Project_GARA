@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using GARA.Characters;
+using TMPro;
 using UnityEngine;
 
 namespace GARA.Combat
 {
     // Each status's icon and the colour its apply effect is tinted (the
-    // icon's main colour). Built from UI/StatusIcons by
+    // icon's main colour), plus the icons as an inline text sprite sheet.
+    // Built from UI/StatusIcons by
     // GARA/Characters/Rebuild Status Icons.
     [CreateAssetMenu(menuName = "GARA/Status Icon Set", fileName = "StatusIcons")]
     public class StatusIconSet : ScriptableObject
@@ -20,6 +22,9 @@ namespace GARA.Combat
         }
 
         public List<Entry> entries = new();
+
+        [Tooltip("The same icons for inline text (<sprite name=\"<kind>\">). Built with the set.")]
+        public TMP_SpriteAsset textSprites;
 
         [NonSerialized] private Dictionary<StatusEffectKind, Entry> _byKind;
 

@@ -14,18 +14,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Mermaid::GARA.Characters.Mermaid.MermaidSkillCard
   cardId: mermaid_charm_voice
   displayName: Charm Voice
-  description: One note. Hit it to strike one foe for 8 damage and taunt for 1 turn - foes must pick the Mermaid.
+  description: 'Deal 8 dmg to a foe. Perfect: Taunt for 1 turn.'
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
+  teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 1
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: aaf2da3471a734c6786673429a338e8b, type: 2}
   finalePositionMode: 1
+  finaleDelay: 0.5
   perfectEffects: []
   bars:
   - notes:

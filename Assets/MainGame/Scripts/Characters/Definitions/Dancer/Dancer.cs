@@ -10,6 +10,8 @@ namespace GARA.Characters.Dancer
     // without needing a generic "personality" system on the base class.
     public class Dancer : CharacterDefinition
     {
+        public override ParryInputStyle ParryInputStyle => ParryInputStyle.InputSequence;
+
         [Header("Specials (shared by every Dancer card)")]
         [SerializeField]
         private SkillPerformanceTiering specialTiering = SkillPerformanceTiering.Default;

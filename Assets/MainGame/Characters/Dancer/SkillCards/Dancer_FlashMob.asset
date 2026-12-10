@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: dancer_flash_mob
   displayName: Flash Mob
-  description: Two bars of four notes; each cleared bar heals the Dancer for 4 HP. Then the allies join in and everyone dances through a bar of eight notes; clearing it heals the whole party for 4 HP. Hit every note and the whole party is healed for another 2 HP.
+  description: 'Heal self 4 twice, then all allies 4. Perfect: all allies heal 2 more.'
   icon: {fileID: 21300000, guid: 93baf545ce849416a97884164e5ef972, type: 3}
   targetMode: 3
   multiTargetCount: 2

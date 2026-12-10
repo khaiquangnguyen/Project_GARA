@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using GARA.Input;
 using Spine.Unity;
 using UnityEngine;
 
@@ -52,6 +54,26 @@ namespace GARA.Characters
         [SerializeField]
         private float projectileHeight = 1f;
 
+        [Header("Parry")]
+        [Tooltip("Real seconds the defender gets to enter its parry while time is slowed; the number of inputs asked for is worked out from it (see ParrySpec). The codes below must be at least that long.")]
+        [Min(0.1f)]
+        [SerializeField]
+        private float parryWindowSeconds = 1.7f;
+
+        [Tooltip("The fixed code a rhythm-style defender (Dancer, Exorcist, Mermaid) plays to parry this attack, one note per token. Empty = not parryable that way.")]
+        [SerializeField]
+        private InputToken[] parrySequence =
+        {
+            new InputToken(1), new InputToken(2), new InputToken(3), new InputToken(4), new InputToken(1)
+        };
+
+        [Tooltip("The fixed code an input-set-style defender (Chef, Bard, and QTE classes for now) enters to parry this attack. Empty = not parryable that way.")]
+        [SerializeField]
+        private InputToken[] parrySet =
+        {
+            new InputToken(1), new InputToken(2), new InputToken(3), new InputToken(4), new InputToken(1)
+        };
+
         public string AnimationName => animationName;
         public float Range => range;
         public GameObject HitFeedback => hitFeedback;
@@ -61,5 +83,8 @@ namespace GARA.Characters
         public float ProjectileArc => projectileArc;
         public float ProjectileFlipsPerSecond => projectileFlipsPerSecond;
         public float ProjectileHeight => projectileHeight;
+        public float ParryWindowSeconds => parryWindowSeconds;
+        public IReadOnlyList<InputToken> ParrySequence => parrySequence;
+        public IReadOnlyList<InputToken> ParrySet => parrySet;
     }
 }

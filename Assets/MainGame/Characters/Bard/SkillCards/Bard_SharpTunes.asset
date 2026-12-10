@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
   cardId: bard_sharp_tunes
   displayName: Sharp Tunes
-  description: 'A code of 8 inputs, then a code of 4. Clear both to hit the chosen foe for 4 damage, +1 per positive status on it in Joy, or +1 per negative status on it in Sadness. Keeps the mood. Costs 4 AP.'
+  description: Deal 4 dmg to a foe, +1 per buff type on it (Joy) or debuff type (Sadness).
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2

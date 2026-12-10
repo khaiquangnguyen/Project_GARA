@@ -33,7 +33,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Distortion_Texture:
-        m_Texture: {fileID: 2800000, guid: 7605196420d204945843c4c794c58361, type: 3}
+        m_Texture: {fileID: 2800000, guid: 94ae5615bfae447d18d6125c64dca17f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
@@ -67,7 +67,7 @@ Material:
     - _Blend: 0
     - _CastShadows: 0
     - _Cull: 2
-    - _Distortion_Strength: 10
+    - _Distortion_Strength: 75
     - _DstBlend: 10
     - _EnableExternalAlpha: 0
     - _Propagation: 3.65

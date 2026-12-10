@@ -6,7 +6,7 @@ namespace GARA.Characters.Chef
 {
     // Drains the foes among the targets and feeds it to the allies among
     // them: each foe takes damage, each ally heals heal (both + the Chef's
-    // Proficiency). Meant for a two-stage card (a foe, then an ally).
+    // Cooking Master). Meant for a two-stage card (a foe, then an ally).
     [Serializable]
     public class ChefDrain : ChefEffect
     {
@@ -19,7 +19,7 @@ namespace GARA.Characters.Chef
         public override void ApplyEffect(in SkillEffectContext context)
         {
             var self = context.Self;
-            var proficiency = MasterchefPassive.ProficiencyOf(self);
+            var cookingMaster = MasterchefPassive.CookingMasterOf(self);
             foreach (var target in context.Targets)
             {
                 if (target.IsDefeated || self == null)
@@ -31,12 +31,12 @@ namespace GARA.Characters.Chef
                 {
                     if (damage > 0)
                     {
-                        target.ApplyDamage(damage + proficiency);
+                        target.ApplyDamage(damage + cookingMaster);
                     }
                 }
                 else if (heal > 0)
                 {
-                    target.Heal(heal + proficiency);
+                    target.Heal(heal + cookingMaster);
                 }
             }
         }

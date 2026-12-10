@@ -14,22 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.SkillCardDefinition
   cardId: noir_stalk
   displayName: Stalk
-  description: Noir turns invisible and stalks one foe. Then turns into Catch, which reverts to Stalk if Noir is seen before playing it.
+  description: Turn invisible and mark a foe. Turns into Catch.
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 0
   effects:
   - {fileID: 11400000, guid: 3c66e291b27ff4dcd9c2a3325143468c, type: 2}
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 11400000, guid: 621911c2c505644db947957ab3591122, type: 2}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}

@@ -360,7 +360,8 @@ namespace GARA.Characters
             return false;
         }
 
-        // Sum of every passive's parry window bonus against card, in seconds.
+        // Seconds every passive adds to the parry reaction's time limit
+        // against card.
         public float ParryWindowBonus(ICombatTarget self, SkillCardDefinition card)
         {
             var bonus = 0f;

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: dancer_quick_feet
   displayName: Tap Dance
-  description: Six quick taps, each dealing 1 damage to one foe. Hit every note to give it 1 stack of Vulnerable.
+  description: 'Deal 1 dmg per note to a foe. Perfect: Vulnerable (+25% dmg taken) for 1 turn.'
   icon: {fileID: 21300000, guid: 472ac21e5b78c4e63bedc5622e90faa4, type: 3}
   targetMode: 0
   multiTargetCount: 2

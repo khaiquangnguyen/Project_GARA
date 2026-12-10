@@ -8,6 +8,8 @@ namespace GARA.Characters.Chef
     // Holds what every Chef card shares.
     public class Chef : CharacterDefinition
     {
+        public override ParryInputStyle ParryInputStyle => ParryInputStyle.InputSet;
+
         [Header("Specials (shared by every Chef card)")]
         [SerializeField]
         private SkillPerformanceTiering specialTiering = SkillPerformanceTiering.Default;

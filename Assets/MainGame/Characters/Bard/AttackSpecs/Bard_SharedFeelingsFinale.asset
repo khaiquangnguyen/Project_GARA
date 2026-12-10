@@ -19,3 +19,15 @@ MonoBehaviour:
   impactOnEveryHit: 0
   lightEffect: {fileID: 0}
   perfectAnnouncementDrop: {fileID: 0}
+  parrySequence:
+  - id: 3
+  - id: 1
+  - id: 4
+  - id: 2
+  - id: 3
+  parrySet:
+  - id: 2
+  - id: 1
+  - id: 3
+  - id: 1
+  - id: 2

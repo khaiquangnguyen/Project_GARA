@@ -98,7 +98,6 @@ namespace GARA.Combat
             _skillLeft = map.FindAction("SkillLeft");
             _skillRight = map.FindAction("SkillRight");
             _passiveAction = map.FindAction("PassiveAction");
-            _parry = map.FindAction("Parry");
             _jump = map.FindAction("Jump");
         }
 
@@ -173,6 +172,7 @@ namespace GARA.Combat
         // component never gets disabled, mid-minigame.
         private void AbortActiveSkillCardSession()
         {
+            AbortParryReaction();
             if (_activeSession != null)
             {
                 _activeSession.Abort();
@@ -598,7 +598,8 @@ namespace GARA.Combat
         }
 
         // Esc is a soft undo while picking — undoes the last pick, then
-        // drops the card; skips a card offer.
+        // drops the card; skips a card offer. Otherwise it clears the card
+        // selection (hover or A/D), back to nothing selected.
         private void OnCancel(InputAction.CallbackContext ctx)
         {
             if (IsOfferingSkillCard)
@@ -612,9 +613,19 @@ namespace GARA.Combat
                 return;
             }
 
-            if (IsPickingSkillCardTargets && !UndoSkillCardTarget())
+            if (IsPickingSkillCardTargets)
             {
-                CancelSkillCardTargeting();
+                if (!UndoSkillCardTarget())
+                {
+                    CancelSkillCardTargeting();
+                }
+
+                return;
+            }
+
+            if (_highlightedCardIndex >= 0)
+            {
+                ResetCardHighlight();
             }
         }
 
@@ -812,8 +823,24 @@ namespace GARA.Combat
             var actingParticipant = _actor;
             var performerExecutor = _performerExecutor;
             var mirrorReplay = _mirrorReplay;
-            performerExecutor.PlayAction(PerformerStateOf(card), targets, card.positionMode, onImpact: () =>
+            var parried = false;
+            var parry = BeginParryAttempt(actingParticipant, performerExecutor, card, card.animationSpec, targets, OnParried);
+            performerExecutor.PlayAction(PerformerStateOf(card), targets, card.positionMode, parryWindow: ParryWindowOf(parry), onImpact: () =>
             {
+                if (!InterceptImpact(parry, Impact))
+                {
+                    Impact();
+                }
+            });
+            performerExecutor.ActionFinished += OnSkillCardActionFinished;
+
+            void Impact()
+            {
+                if (parried)
+                {
+                    return;
+                }
+
                 CombatParticipant.DamageSource = actingParticipant;
                 try
                 {
@@ -833,8 +860,14 @@ namespace GARA.Combat
                 }
 
                 actingParticipant.NotifySkillCardResolved(battleQuery, card, targets, performance);
-            });
-            performerExecutor.ActionFinished += OnSkillCardActionFinished;
+            }
+
+            // Parried: no effects land, but the card still counts as played.
+            void OnParried()
+            {
+                parried = true;
+                actingParticipant.NotifySkillCardResolved(battleQuery, card, targets, performance);
+            }
 
             void OnSkillCardActionFinished()
             {
@@ -845,6 +878,7 @@ namespace GARA.Combat
             // Mirror Practice: the mirror replays the swing before the card ends.
             IEnumerator FinishInstantSkillCard()
             {
+                yield return new WaitUntil(() => !IsParryReactionActive && !performerExecutor.IsBusy);
                 if (mirrorReplay)
                 {
                     var effects = card.effects.Where(effect => effect != null).Select(effect => (ISkillEffect)new ResolveSkillEffect(effect)).ToList();

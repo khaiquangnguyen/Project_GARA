@@ -14,20 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Gambler::GARA.Characters.Gambler.GamblerSkillCard
   cardId: gambler_blackjack
   displayName: Blackjack
-  description: 
+  description: 'Draw toward 21: deal your total (30 at 21) and earn coins. Bust: foe Vulnerable + 2-coin bounty.'
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 0
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
   endDelay: 0.5
@@ -42,7 +51,10 @@ MonoBehaviour:
   - rid: 609404963404120207
   - rid: 609404963404120208
   decisionSeconds: 5
+  refillTimerOnPress: 0
   moreLabel: Hit
+  coinsEarned: 1
+  showOutcome: 1
   references:
     version: 2
     RefIds:

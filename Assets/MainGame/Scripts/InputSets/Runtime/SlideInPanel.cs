@@ -29,6 +29,9 @@ namespace GARA.InputSets
         [SerializeField]
         private MMTweenType slideOutEase = new MMTweenType(MMTween.MMTweenCurve.EaseInCubic);
 
+        /// <summary>Slides on unscaled time (e.g. while a parry slows time).</summary>
+        public bool UseUnscaledTime { get; set; }
+
         private Vector3 _shownPosition;
         private bool _initialized;
         private bool _isShowing;
@@ -86,7 +89,7 @@ namespace GARA.InputSets
         {
             var duration = _isShowing ? slideInDuration : slideOutDuration;
             var target = _isShowing ? 1f : 0f;
-            _progress = duration > 0f ? Mathf.MoveTowards(_progress, target, Time.deltaTime / duration) : target;
+            _progress = duration > 0f ? Mathf.MoveTowards(_progress, target, (UseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime) / duration) : target;
             Apply();
 
             if (!_isShowing && _progress <= 0f)

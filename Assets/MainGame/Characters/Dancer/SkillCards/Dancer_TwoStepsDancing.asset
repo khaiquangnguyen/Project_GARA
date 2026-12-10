@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: dancer_two_steps_dancing
   displayName: Two Steps Dancing
-  description: 
+  description: 'Deal 2 dmg to each of 2 foes in turn. Perfect: 2 more dmg to both.'
   icon: {fileID: 21300000, guid: 343de0ba1e287411a962f5f2f75f41cc, type: 3}
   targetMode: 5
   multiTargetCount: 2

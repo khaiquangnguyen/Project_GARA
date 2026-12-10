@@ -54,6 +54,7 @@ namespace GARA.Rhythm
         private Sprite _baseSprite;
         private Sprite _baseApproachCircleSprite;
         private bool _isNext;
+        private bool _useUnscaledTime;
 
         private void Reset()
         {
@@ -111,12 +112,26 @@ namespace GARA.Rhythm
                 return;
             }
 
-            transform.position += _driftVelocity * Time.deltaTime;
+            transform.position += _driftVelocity * (_useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime);
 
             if (_stopAtTarget && HasReachedTarget())
             {
                 transform.position = _targetPosition;
                 _driftVelocity = Vector3.zero;
+            }
+        }
+
+        /// <summary>Drifts and plays its feedbacks on unscaled time (true) or their own settings (false).</summary>
+        public void SetUnscaledTime(bool unscaled)
+        {
+            _useUnscaledTime = unscaled;
+            foreach (var feedback in new[] { hitFeedback, missFeedback })
+            {
+                if (feedback != null)
+                {
+                    feedback.ForceTimescaleMode = unscaled;
+                    feedback.ForcedTimescaleMode = TimescaleModes.Unscaled;
+                }
             }
         }
 

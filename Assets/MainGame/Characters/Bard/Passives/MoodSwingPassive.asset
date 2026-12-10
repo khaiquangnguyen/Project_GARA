@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.MoodSwingPassive
   passiveId: mood_swing
   displayName: Mood Swing
-  description: The Bard is always feeling Joy or Sadness, which decides how each special plays. Some specials change the mood as they finish.
+  description: "Songs may sway the Bard's mood.\n\nThe Bard sings in Joy or Sadness, and the mood shapes every song.\n\nEach mood swing shakes off 1 stack of a random negative status."
   icon: {fileID: 0}
   startingEmotion: 0

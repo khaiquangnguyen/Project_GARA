@@ -7,6 +7,8 @@ namespace GARA.Characters.Exorcist
     // Holds what every Exorcist card shares.
     public class Exorcist : CharacterDefinition
     {
+        public override ParryInputStyle ParryInputStyle => ParryInputStyle.InputSequence;
+
         [Header("Specials (shared by every Exorcist card)")]
         [SerializeField]
         private SkillPerformanceTiering specialTiering = SkillPerformanceTiering.Default;

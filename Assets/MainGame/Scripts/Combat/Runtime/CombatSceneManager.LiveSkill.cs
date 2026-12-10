@@ -30,6 +30,8 @@ namespace GARA.Combat
             var liveCardState = executor.Participant.ResolveLiveState(state) as SkillCardState;
             var stepsLanded = 0;
             var cut = false;
+            // A parried swing cancels the rest of the card.
+            var parried = false;
             var finalePending = false;
             var stepPicks = new Dictionary<int, IReadOnlyList<ICombatTarget>>();
             var struck = new List<ICombatTarget>();
@@ -192,6 +194,11 @@ namespace GARA.Combat
 
             void PlayStep(SkillStep step)
             {
+                if (parried)
+                {
+                    return;
+                }
+
                 stepsLanded++;
                 List<PerfectAnnouncementDropEffect> drops = null;
                 var swingTime = Time.time;
@@ -208,9 +215,27 @@ namespace GARA.Combat
                 }
 
                 var teleport = card.teleportBetweenSteps && !step.isFinale;
-                executor.PlayAction(state, stepTargets, positionMode, spec: step.animation, beforeAttack: BeforeAttack, teleport: teleport, onImpact: () =>
+                var swingMove = step.animation != null ? step.animation : card.animationSpec;
+                var parry = step.whiffs ? null : BeginParryAttempt(actor, executor, card, swingMove, stepTargets, OnParried);
+                executor.PlayAction(state, stepTargets, positionMode, spec: step.animation, beforeAttack: BeforeAttack, teleport: teleport, parryWindow: ParryWindowOf(parry), onImpact: () =>
                 {
                     if (step.whiffs || cut)
+                    {
+                        return;
+                    }
+
+                    if (InterceptImpact(parry, Impact))
+                    {
+                        return;
+                    }
+
+                    Impact();
+                });
+
+                void Impact()
+                {
+                    // A deferred hit can land after a later one cut the swing.
+                    if (cut)
                     {
                         return;
                     }
@@ -222,7 +247,7 @@ namespace GARA.Combat
                         return;
                     }
 
-                    var move = step.animation != null ? step.animation : card.animationSpec;
+                    var move = swingMove;
                     executor.PlayHitFeedback(move != null ? move.HitFeedback : null);
                     if (step.isFinale && move is FinaleAttackAnimationSpec finale)
                     {
@@ -253,7 +278,20 @@ namespace GARA.Combat
                     {
                         shadowScreen.Hit();
                     }
-                });
+                }
+
+                // The whole card stops: no more steps, and its input ends.
+                void OnParried()
+                {
+                    parried = true;
+                    cut = true;
+                    queuedSteps.Clear();
+                    pendingMoveTarget = null;
+                    if (_activeSession == session)
+                    {
+                        session.Abort();
+                    }
+                }
 
                 void Land(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move)
                 {
@@ -550,7 +588,7 @@ namespace GARA.Combat
 
             IEnumerator FinishLiveSkillCard(SkillCardDefinition finishedCard, IReadOnlyList<ICombatTarget> finishedTargets, SkillPerformance performance, bool notify)
             {
-                yield return new WaitUntil(() => !executor.IsBusy && !finalePending && queuedSteps.Count == 0);
+                yield return new WaitUntil(() => !executor.IsBusy && !finalePending && queuedSteps.Count == 0 && !IsParryReactionActive);
                 // A cue still holding its pose (e.g. no move played after
                 // it) idles now that the card is done.
                 executor.ReleaseHeldPose();

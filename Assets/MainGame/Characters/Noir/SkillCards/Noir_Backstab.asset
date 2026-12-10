@@ -14,22 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Noir::GARA.Characters.Noir.FollowUpSkillCard
   cardId: noir_backstab
   displayName: Backstab
-  description: Aimed at Distract's target. Hits it for 15, doubled if it hasn't targeted Noir since Distract. Then turns back into Distract.
+  description: Hit Distract's target for 15, or 30 if it hasn't targeted Noir since. Turns into Distract.
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 1
   effects:
   - {fileID: 11400000, guid: 223c78a665e174e66990fae7b265335a, type: 2}
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 11400000, guid: f78ace1c3439c46118417ad2b1f2776f, type: 2}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}

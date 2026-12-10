@@ -28,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.5, y: 0.5, z: 0.5, w: 0.5}
   m_LocalPosition: {x: 13.55, y: 1.07, z: 0}
-  m_LocalScale: {x: 0.25, y: 0.25, z: 0.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7273265330643400087}
@@ -199,7 +199,7 @@ ParticleSystem:
     startSize:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 6
+      scalar: 0.5454347
       minScalar: 1
       maxCurve:
         serializedVersion: 2
@@ -350,7 +350,7 @@ ParticleSystem:
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
     m_Rotation: {x: 0, y: 0, z: 0}
-    m_Scale: {x: 1, y: 1, z: 1}
+    m_Scale: {x: 0.090905786, y: 0.090905786, z: 0.090905786}
     placementMode: 0
     m_MeshMaterialIndex: 0
     m_MeshNormalOffset: 0
@@ -1110,7 +1110,7 @@ ParticleSystem:
     x:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 25
+      scalar: 2.2726445
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -1145,7 +1145,7 @@ ParticleSystem:
     y:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 29
+      scalar: 2.6362677
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -1277,7 +1277,7 @@ ParticleSystem:
     magnitude:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 1
+      scalar: 0.090905786
       minScalar: 1
       maxCurve:
         serializedVersion: 2
@@ -1299,7 +1299,7 @@ ParticleSystem:
     drag:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 1
+      scalar: 121.0088
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -1385,7 +1385,7 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     separateAxes: 0
-    frequency: 0.5
+    frequency: 5.5002
     damping: 1
     octaves: 1
     octaveMultiplier: 0.5
@@ -1859,7 +1859,7 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     minKillSpeed: 0
-    maxKillSpeed: 10000
+    maxKillSpeed: 909.05786
     radiusScale: 1
     collidesWith:
       serializedVersion: 2
@@ -1900,7 +1900,7 @@ ParticleSystem:
     rangeCurve:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 1
+      scalar: 0.090905786
       minScalar: 1
       maxCurve:
         serializedVersion: 2
@@ -1953,7 +1953,7 @@ ParticleSystem:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-    minVertexDistance: 0.2
+    minVertexDistance: 0.018181158
     textureMode: 0
     textureScale: {x: 1, y: 1}
     ribbonCount: 1
@@ -2572,8 +2572,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 27
-      minScalar: 13
+      scalar: 2.4544563
+      minScalar: 1.1817752
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -2654,8 +2654,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 1
-      minScalar: 0.7
+      scalar: 0.090905786
+      minScalar: 0.063634045
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -2805,7 +2805,7 @@ ParticleSystem:
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
     m_Rotation: {x: 0, y: 0, z: 0}
-    m_Scale: {x: 1, y: 1, z: 1}
+    m_Scale: {x: 0.090905786, y: 0.090905786, z: 0.090905786}
     placementMode: 0
     m_MeshMaterialIndex: 0
     m_MeshNormalOffset: 0
@@ -3714,7 +3714,7 @@ ParticleSystem:
     magnitude:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 1
+      scalar: 0.090905786
       minScalar: 1
       maxCurve:
         serializedVersion: 2
@@ -3858,7 +3858,7 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     separateAxes: 0
-    frequency: 2
+    frequency: 22.0008
     damping: 1
     octaves: 1
     octaveMultiplier: 0.5
@@ -4350,7 +4350,7 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     minKillSpeed: 0
-    maxKillSpeed: 10000
+    maxKillSpeed: 909.05786
     radiusScale: 1
     collidesWith:
       serializedVersion: 2
@@ -4391,7 +4391,7 @@ ParticleSystem:
     rangeCurve:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 1
+      scalar: 0.090905786
       minScalar: 1
       maxCurve:
         serializedVersion: 2
@@ -4444,7 +4444,7 @@ ParticleSystem:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-    minVertexDistance: 0.2
+    minVertexDistance: 0.018181158
     textureMode: 0
     textureScale: {x: 1, y: 1}
     ribbonCount: 1
@@ -5063,8 +5063,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 17
-      minScalar: 9
+      scalar: 1.5453984
+      minScalar: 0.81815207
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -5145,8 +5145,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 1.7
-      minScalar: 0.8
+      scalar: 0.15453984
+      minScalar: 0.07272463
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -5271,7 +5271,7 @@ ParticleSystem:
     gravityModifier:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 0.75
+      scalar: 0.06817934
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -5314,7 +5314,7 @@ ParticleSystem:
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
     m_Rotation: {x: 0, y: 0, z: 0}
-    m_Scale: {x: 1, y: 1, z: 1}
+    m_Scale: {x: 0.090905786, y: 0.090905786, z: 0.090905786}
     placementMode: 0
     m_MeshMaterialIndex: 0
     m_MeshNormalOffset: 0
@@ -6214,7 +6214,7 @@ ParticleSystem:
     magnitude:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 1
+      scalar: 0.090905786
       minScalar: 1
       maxCurve:
         serializedVersion: 2
@@ -6304,7 +6304,7 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     separateAxes: 0
-    frequency: 0.5
+    frequency: 5.5002
     damping: 1
     octaves: 1
     octaveMultiplier: 0.5
@@ -6778,7 +6778,7 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     minKillSpeed: 0
-    maxKillSpeed: 10000
+    maxKillSpeed: 909.05786
     radiusScale: 1
     collidesWith:
       serializedVersion: 2
@@ -6819,7 +6819,7 @@ ParticleSystem:
     rangeCurve:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 1
+      scalar: 0.090905786
       minScalar: 1
       maxCurve:
         serializedVersion: 2
@@ -6872,7 +6872,7 @@ ParticleSystem:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-    minVertexDistance: 0.2
+    minVertexDistance: 0.018181158
     textureMode: 0
     textureScale: {x: 1, y: 1}
     ribbonCount: 1

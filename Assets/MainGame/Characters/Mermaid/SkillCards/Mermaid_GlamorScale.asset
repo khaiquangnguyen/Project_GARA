@@ -14,18 +14,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Mermaid::GARA.Characters.Mermaid.MermaidSkillCard
   cardId: mermaid_glamor_scale
   displayName: I Will Die For My Idol
-  description: No damage. Hit every note to harden - take 40% less damage for 1 turn - and spend a fan, if any, to heal 20 HP.
+  description: 'Perfect: take 40% less dmg for 1 turn; spend a fan to heal 20.'
   icon: {fileID: 0}
   targetMode: 12
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
+  stepTargeting: 0
+  finaleTargeting: 0
+  alliesJoinFinale: 0
+  allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
+  teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 0
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
+  turnsInto: {fileID: 0}
+  spotlight: {fileID: 0}
+  shadowScreen: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: f7226b771ec164fa3a6c4f4e229244d1, type: 2}
   finalePositionMode: 0
+  finaleDelay: 0.5
   perfectEffects: []
   bars:
   - notes:

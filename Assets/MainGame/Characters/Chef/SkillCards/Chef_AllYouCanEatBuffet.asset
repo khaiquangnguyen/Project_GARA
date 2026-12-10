@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
   cardId: chef_all_you_can_eat_buffet
   displayName: All-You-Can-Eat Buffet
-  description: 3 input sets of 6 inputs each. Each set cleared heals every ally for 5 HP and increases each one's Satiety by 1.
+  description: 'Per set cleared: heal all allies 5 and +1 Satiety each.'
   icon: {fileID: 0}
   targetMode: 3
   multiTargetCount: 2

@@ -7,6 +7,8 @@ namespace GARA.Characters.Filmmaker
     // Holds what every Filmmaker card shares.
     public class Filmmaker : CharacterDefinition
     {
+        public override ParryInputStyle ParryInputStyle => ParryInputStyle.Qte;
+
         [Header("Specials (shared by every Filmmaker card)")]
         [SerializeField]
         private SkillPerformanceTiering specialTiering = SkillPerformanceTiering.Default;

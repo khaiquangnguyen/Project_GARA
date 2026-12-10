@@ -26,6 +26,11 @@ namespace GARA.InputSets
         [Min(0)]
         private float startDelay = 0.4f;
 
+        [Tooltip("Seconds a wrong input holds the set before it resets: timers frozen, input ignored, the bar shakes.")]
+        [SerializeField]
+        [Min(0)]
+        private float missPause = 0.2f;
+
         private InputTokenPoller _poller;
         private InputSetCollectionRunner _runner;
         private Action<InputSetCompletionReport> _onCompleted;
@@ -45,6 +50,8 @@ namespace GARA.InputSets
 
         public InputSetCollectionRunner CurrentRunner => _runner;
 
+        public InputTokenMap InputMap => inputMap;
+
         // Dev-only: plays the next collection by itself instead of reading
         // input; back to Off once that collection ends.
         public AutoPlayMode AutoPlay { get; set; }
@@ -59,7 +66,7 @@ namespace GARA.InputSets
             Abort();
 
             _poller = new InputTokenPoller(inputMap);
-            _runner = new InputSetCollectionRunner(definition);
+            _runner = new InputSetCollectionRunner(definition) { MissPauseSeconds = missPause };
             _onCompleted = onCompleted;
             _runner.Completed += HandleCompleted;
 

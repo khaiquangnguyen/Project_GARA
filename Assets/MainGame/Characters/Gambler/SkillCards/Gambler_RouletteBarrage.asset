@@ -14,20 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Gambler::GARA.Characters.Gambler.PerPressGambleSkillCard
   cardId: gambler_roulette_barrage
   displayName: Roulette Barrage
-  description: 
+  description: '1 coin per pull: 4 shots at random foes, each a 1-in-6 chance to deal 15.'
   icon: {fileID: 0}
   targetMode: 1
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 2
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 0
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
@@ -48,6 +56,7 @@ MonoBehaviour:
   maxPresses: 0
   spendsSlotCoins: 1
   burst: 4
+  stopsOnLanded: 0
   coinsPerWhiff: 0
   references:
     version: 2

@@ -17,3 +17,14 @@ MonoBehaviour:
   range: 2
   hitFeedback: {fileID: 0}
   impactOnEveryHit: 1
+  parrySequence:
+  - id: 4
+  - id: 1
+  - id: 4
+  - id: 2
+  - id: 3
+  parrySet:
+  - id: 4
+  - id: 2
+  - id: 1
+  - id: 2

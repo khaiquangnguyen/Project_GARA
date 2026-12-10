@@ -15,3 +15,14 @@ MonoBehaviour:
   skeletonData: {fileID: 11400000, guid: aa790a370e4464e3e95e23c0aaed7d5a, type: 2}
   animationName: attack-1
   range: 2
+  parryWindowSeconds: 1.6
+  parrySequence:
+  - id: 4
+  - id: 3
+  - id: 2
+  - id: 3
+  parrySet:
+  - id: 3
+  - id: 3
+  - id: 1
+  - id: 4

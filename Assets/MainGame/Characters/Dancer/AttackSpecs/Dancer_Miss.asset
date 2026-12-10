@@ -16,3 +16,15 @@ MonoBehaviour:
   animationName: hit
   range: 2
   hitFeedback: {fileID: 0}
+  parrySequence:
+  - id: 3
+  - id: 4
+  - id: 1
+  - id: 4
+  - id: 2
+  parrySet:
+  - id: 1
+  - id: 2
+  - id: 3
+  - id: 1
+  - id: 2

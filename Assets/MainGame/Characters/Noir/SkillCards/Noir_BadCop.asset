@@ -14,24 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.SkillCardDefinition
   cardId: noir_bad_cop
   displayName: Bad Cop
-  description: Hits one foe for 12 and weakens and slows it (25% less damage and Speed) through its next turn. Then turns into Good Cop, aimed at that foe.
+  description: Deal 12 dmg to a foe; Weakened and Slowed through its next turn. Turns into Good Cop.
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
-  parriesToRecord: 1
   positionMode: 1
   effects:
   - {fileID: 11400000, guid: f4d3d6798bd114984bdb219ff0771c6e, type: 2}
   - {fileID: 11400000, guid: 0698c004f02b74c91a25c463a214011c, type: 2}
   - {fileID: 11400000, guid: c26f38821e64746b5a624184b4bdc73c, type: 2}
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 11400000, guid: ce85697083f474849a22c75ecf577a24, type: 2}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}

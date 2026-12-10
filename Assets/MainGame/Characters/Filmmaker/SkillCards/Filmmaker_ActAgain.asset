@@ -14,20 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Filmmaker::GARA.Characters.Filmmaker.FilmmakerSkillCard
   cardId: filmmaker_act_again
   displayName: Act Again!
-  description: 'One QTE. Hit it: on its next turn, the foe replays the last attack it aimed at the Filmmaker, on the Filmmaker, whoever else taunts.'
+  description: Next turn, a foe replays its last attack on the Filmmaker, ignoring taunts.
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
+  picksSecondTargets: 0
+  secondTargetMode: 2
   stepTargeting: 0
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
+  allyDanceFromBar: -1
+  allyDanceDelay: 0
+  movesOnBeats: 0
+  beatClip: atk
   teleportBetweenSteps: 0
   apCost: 0
+  costsX: 0
   mpCost: 0
   positionMode: 0
   effects: []
   refundOnAbort: 0
+  skipsTargetSelection: 0
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}

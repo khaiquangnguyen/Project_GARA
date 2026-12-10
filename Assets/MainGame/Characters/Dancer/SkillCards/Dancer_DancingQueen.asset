@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: dancer_dancing_queen
   displayName: Dancing Queen
-  description: 
+  description: 'Costs all AP: 1 dmg to a random foe per AP. Perfect: foes hit are Slowed for 2 turns.'
   icon: {fileID: 8301727546360207315, guid: 983103a9046fa4d769d9c44177b38885, type: 3}
   targetMode: 1
   multiTargetCount: 2
