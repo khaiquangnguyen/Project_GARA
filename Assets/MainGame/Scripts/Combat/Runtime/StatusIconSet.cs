@@ -21,7 +21,18 @@ namespace GARA.Combat
             public Color color = Color.white;
         }
 
+        // An inline icon that isn't a status, e.g. the Bard's Joy sun.
+        [Serializable]
+        public class TextIcon
+        {
+            public string name;
+            public Sprite icon;
+        }
+
         public List<Entry> entries = new();
+
+        [Tooltip("Inline-only icons, by name (<sprite name=\"Joy\">): e.g. the Bard's Joy sun and Sadness cloud. Built into Text Sprites with the set.")]
+        public List<TextIcon> textIcons = new();
 
         [Tooltip("The same icons for inline text (<sprite name=\"<kind>\">). Built with the set.")]
         public TMP_SpriteAsset textSprites;

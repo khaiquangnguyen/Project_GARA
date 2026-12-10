@@ -14,13 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
   cardId: bard_deep_note
   displayName: Deep Note
-  description: 'Deal 6 dmg to a foe. Joy: +1 Slowed. Sadness: +1 Vulnerable.'
+  description: 'Deal 6 dmg to a foe.
+
+    <sprite name="Joy"> +1 Slowed.
+
+    <sprite name="Sadness"> +1 Vulnerable.'
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 0
+  randomPicksPerStep: 1
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
@@ -58,6 +63,13 @@ MonoBehaviour:
   totalTimeLimit: 0
   finaleEffects: []
   stepPerXAp: 0
+  targetsFollowMood: 0
+  joyTargetMode: 2
+  sadnessTargetMode: 0
+  joyStepMove: {fileID: 0}
+  sadnessStepMove: {fileID: 0}
+  joyFinale: {fileID: 0}
+  sadnessFinale: {fileID: 0}
   references:
     version: 2
     RefIds:

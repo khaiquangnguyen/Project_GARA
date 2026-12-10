@@ -94,4 +94,9 @@ MonoBehaviour:
   - kind: 26
     icon: {fileID: 21300000, guid: 2b4550e4aaaa04d06adb2b0d00776344, type: 3}
     color: {r: 0.80626154, g: 0.99526495, b: 1, a: 1}
+  textIcons:
+  - name: Joy
+    icon: {fileID: 21300000, guid: 967fa33e5d0054bff9c98de95b65d5ae, type: 3}
+  - name: Sadness
+    icon: {fileID: 21300000, guid: 6097bb3f253254465a6f4a0e06dd56e6, type: 3}
   textSprites: {fileID: 11400000, guid: f894402db9c724eeba8ad02c9dad651b, type: 2}

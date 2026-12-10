@@ -14,13 +14,15 @@ namespace GARA.EditorTools
     // is imported as a sprite, and its main colour (the most common strong
     // hue) becomes the status's tint. Colours already edited by hand are
     // kept unless the icon changed. The icons are also packed into a
-    // TextMeshPro sprite asset (one sprite per kind) for inline text.
+    // TextMeshPro sprite asset (one sprite per kind) for inline text, along
+    // with the inline-only icons in Moods (each <name>.png, e.g. Joy).
     public static class StatusIconSetBuilder
     {
         private const string Folder = "Assets/MainGame/UI/StatusIcons";
         private const string AssetPath = Folder + "/StatusIcons.asset";
         private const string TextAtlasPath = Folder + "/Text/StatusIconsText.png";
         private const string TextSpritesPath = Folder + "/Text/StatusIconsText.asset";
+        private const string MoodsFolder = Folder + "/Moods";
         private const int TextIconSize = 128;
 
         [MenuItem("GARA/Characters/Rebuild Status Icons")]
@@ -61,11 +63,35 @@ namespace GARA.EditorTools
             }
 
             set.entries.Sort((a, b) => a.kind.CompareTo(b.kind));
+            CollectTextIcons(set);
             set.textSprites = BuildTextSprites(set);
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
             Selection.activeObject = set;
             Debug.Log($"Status icons rebuilt: {set.entries.Count} icons, {missing} statuses have no icon in {Folder}.", set);
+        }
+
+        // Every <name>.png in Moods becomes an inline icon of that name.
+        private static void CollectTextIcons(StatusIconSet set)
+        {
+            set.textIcons.Clear();
+            if (!Directory.Exists(MoodsFolder))
+            {
+                return;
+            }
+
+            foreach (var path in Directory.GetFiles(MoodsFolder, "*.png"))
+            {
+                var assetPath = path.Replace('\\', '/');
+                ImportAsSprite(assetPath);
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+                if (sprite != null)
+                {
+                    set.textIcons.Add(new StatusIconSet.TextIcon { name = Path.GetFileNameWithoutExtension(path), icon = sprite });
+                }
+            }
+
+            set.textIcons.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
         }
 
         // Packs every icon into one atlas and maps each to a sprite named
@@ -74,13 +100,22 @@ namespace GARA.EditorTools
         private static TMP_SpriteAsset BuildTextSprites(StatusIconSet set)
         {
             var icons = new List<Texture2D>();
-            var kinds = new List<StatusEffectKind>();
+            var names = new List<string>();
             foreach (var entry in set.entries)
             {
                 if (entry.icon != null)
                 {
                     icons.Add(ReadTexture(entry.icon.texture));
-                    kinds.Add(entry.kind);
+                    names.Add(entry.kind.ToString());
+                }
+            }
+
+            foreach (var textIcon in set.textIcons)
+            {
+                if (textIcon.icon != null && !string.IsNullOrEmpty(textIcon.name))
+                {
+                    icons.Add(ReadTexture(textIcon.icon.texture));
+                    names.Add(textIcon.name);
                 }
             }
 
@@ -123,7 +158,7 @@ namespace GARA.EditorTools
             sprites.material.SetTexture(ShaderUtilities.ID_MainTex, sheet);
             sprites.spriteGlyphTable.Clear();
             sprites.spriteCharacterTable.Clear();
-            for (var i = 0; i < kinds.Count; i++)
+            for (var i = 0; i < names.Count; i++)
             {
                 var rect = rects[i];
                 var x = Mathf.RoundToInt(rect.x * sheet.width);
@@ -133,7 +168,7 @@ namespace GARA.EditorTools
                 var metrics = new GlyphMetrics(w, h, 0f, h * 0.85f, w * 1.1f);
                 var glyph = new TMP_SpriteGlyph((uint)i, metrics, new GlyphRect(x, y, w, h), 1f, 0);
                 sprites.spriteGlyphTable.Add(glyph);
-                sprites.spriteCharacterTable.Add(new TMP_SpriteCharacter(0xFFFE, sprites, glyph) { name = kinds[i].ToString() });
+                sprites.spriteCharacterTable.Add(new TMP_SpriteCharacter(0xFFFE, sprites, glyph) { name = names[i] });
             }
 
             sprites.UpdateLookupTables();
