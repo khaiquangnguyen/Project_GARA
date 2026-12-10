@@ -598,7 +598,7 @@ MonoBehaviour:
   hpHeartAnchor: {fileID: 0}
   statusBarAnchor: {fileID: 0}
   hitImpactVfx:
-  - {fileID: 6428360111888083402, guid: 519315c4c1ad4274bb7bfaf25e6d3f90, type: 3}
+  - {fileID: 3851440401684319084, guid: 48e9cbeb88a84b44b96f2ef7fa295f8a, type: 3}
   specialTiering:
     okThreshold: 0.35
     goodThreshold: 0.65
