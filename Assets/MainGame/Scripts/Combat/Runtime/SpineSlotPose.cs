@@ -9,7 +9,8 @@ namespace GARA.Combat
     // of one animation, looping, and hides every slot except Shown Slots.
     // E.g. the rainbow or storm cloud out of the Bard's specials, for
     // Shared Feelings' StatusCarrier. Poses itself on Awake and moves so
-    // the shown art is centred on its parent.
+    // the shown art is centred on its parent. MatchSkeleton mirrors it like
+    // the character it came from, so it can sit exactly on that art.
     [RequireComponent(typeof(SkeletonAnimation))]
     public class SpineSlotPose : MonoBehaviour
     {
@@ -34,6 +35,10 @@ namespace GARA.Combat
 
         private readonly List<Slot> _hidden = new();
         private bool _isPosed;
+
+        // Centre of the shown art in skeleton space (this object's local
+        // space before centring).
+        public Vector3 SkeletonCentre { get; private set; }
 
         private void Reset()
         {
@@ -77,16 +82,34 @@ namespace GARA.Combat
                 entry.TimeScale = 0f;
             }
 
+            Refresh();
+        }
+
+        // Mirrors it like other (its skeleton's ScaleX/ScaleY flips), then
+        // re-poses and re-centres.
+        public void MatchSkeleton(Skeleton other)
+        {
+            Pose();
+            var own = skeletonAnimation.Skeleton;
+            own.ScaleX = Mathf.Sign(other.ScaleX) * Mathf.Abs(own.ScaleX);
+            own.ScaleY = Mathf.Sign(other.ScaleY) * Mathf.Abs(own.ScaleY);
+            Refresh();
+        }
+
+        private void Refresh()
+        {
             skeletonAnimation.Update(0f);
             if (skeletonAnimation.Renderer is SkeletonRenderer skeletonRenderer)
             {
                 skeletonRenderer.LateUpdate();
             }
 
-            if (centreOnParent && transform.parent != null)
+            var mesh = GetComponent<MeshFilter>().sharedMesh;
+            SkeletonCentre = mesh != null ? mesh.bounds.center : Vector3.zero;
+            if (centreOnParent)
             {
-                var offset = GetComponent<MeshRenderer>().bounds.center - transform.parent.position;
-                transform.position -= new Vector3(offset.x, offset.y, 0f);
+                var centre = Vector3.Scale(SkeletonCentre, transform.localScale);
+                transform.localPosition = new Vector3(-centre.x, -centre.y, transform.localPosition.z);
             }
         }
 

@@ -814,7 +814,8 @@ namespace GARA.Combat
                 }
             }
 
-            StatusCarrier.Launch(prefab, IdleBodyOf(user), bodies, icons, onLanded);
+            var skeleton = user.SceneRoot.GetComponentInChildren<SkeletonAnimation>();
+            StatusCarrier.Launch(prefab, IdleBodyOf(user), bodies, icons, onLanded, skeleton);
         }
 
         private void PlayFinaleTargetEffect(AttackAnimationSpec move, IReadOnlyList<ICombatTarget> targets)

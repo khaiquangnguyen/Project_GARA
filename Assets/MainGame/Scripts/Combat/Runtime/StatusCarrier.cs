@@ -20,7 +20,7 @@ namespace GARA.Combat
     public class StatusCarrier : MonoBehaviour
     {
         [Header("Size")]
-        [Tooltip("World width it appears at.")]
+        [Tooltip("World width it appears at, unless it takes over from the user's own art (see Launch).")]
         [Min(0.05f)]
         [SerializeField] private float appearWidth = 2f;
 
@@ -50,7 +50,7 @@ namespace GARA.Combat
         [Min(0f)]
         [SerializeField] private float appearDelay;
 
-        [Tooltip("Height of its centre above the top of the user's body.")]
+        [Tooltip("Height of its centre above the top of the user's body, unless it takes over from the user's own art.")]
         [SerializeField] private float heightAboveUser = 1.6f;
 
         [Tooltip("Height of its centre above the highest target's body.")]
@@ -141,7 +141,10 @@ namespace GARA.Combat
         // source: the user's body; targets: each target's body, all in world
         // space now. onLanded runs once every icon has landed (at once when
         // there is nothing to carry), right as they reach the targets.
-        public static void Launch(GameObject prefab, Bounds source, IReadOnlyList<Bounds> targets, IReadOnlyList<Sprite> icons, Action onLanded)
+        // user: the user's skeleton, optional. With it, art posed by a
+        // SpineSlotPose appears exactly where that skeleton draws the same
+        // slots (same place, size and facing), as if it were the original.
+        public static void Launch(GameObject prefab, Bounds source, IReadOnlyList<Bounds> targets, IReadOnlyList<Sprite> icons, Action onLanded, SkeletonAnimation user = null)
         {
             var at = new Vector3(source.center.x, source.max.y, 0f);
             var instance = Instantiate(prefab, at, Quaternion.identity);
@@ -154,13 +157,20 @@ namespace GARA.Combat
                 return;
             }
 
-            carrier.StartCoroutine(carrier.Play(source, targets, icons, onLanded));
+            carrier.StartCoroutine(carrier.Play(source, targets, icons, onLanded, user));
         }
 
-        private IEnumerator Play(Bounds source, IReadOnlyList<Bounds> targets, IReadOnlyList<Sprite> icons, Action onLanded)
+        private IEnumerator Play(Bounds source, IReadOnlyList<Bounds> targets, IReadOnlyList<Sprite> icons, Action onLanded, SkeletonAnimation user)
         {
             _renderers = GetComponentsInChildren<Renderer>();
             _skeletons = GetComponentsInChildren<SkeletonRenderer>();
+            var pose = GetComponentInChildren<SpineSlotPose>();
+            var matches = user != null && pose != null;
+            if (matches)
+            {
+                pose.MatchSkeleton(user.Skeleton);
+            }
+
             _baseSpriteWidth = MeasureWidth();
             _width = 0f;
             _targetWidth = appearWidth;
@@ -171,7 +181,21 @@ namespace GARA.Combat
                 yield return new WaitForSeconds(appearDelay);
             }
 
-            transform.position = new Vector3(source.center.x, source.max.y + heightAboveUser, transform.position.z);
+            if (matches)
+            {
+                // Takes over from the user's own art: its scale and the spot
+                // its skeleton draws these slots, then no appear spring.
+                var scale = user.transform.lossyScale;
+                _width = _targetWidth = _baseSpriteWidth * Mathf.Abs(scale.x);
+                ApplySize();
+                var at = user.transform.TransformPoint(pose.SkeletonCentre);
+                transform.position = new Vector3(at.x, at.y, transform.position.z);
+            }
+            else
+            {
+                transform.position = new Vector3(source.center.x, source.max.y + heightAboveUser, transform.position.z);
+            }
+
             SetVisible(true);
             StartCoroutine(Spring());
 
