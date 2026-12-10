@@ -108,14 +108,13 @@ namespace GARA.Combat
         [Tooltip("EnemyEffectDummy's OnExorcisedEffect child.")]
         [SerializeField] private GameObject enemyExorcisedEffectTemplate;
 
-        [Header("Enemy HP")]
-        [Tooltip("Spawned on each enemy's HP heart anchor at battle start; only shown while that enemy is targeted.")]
-        [SerializeField] private HpHeartView enemyHpHeartPrefab;
-
         [Header("Status Bars")]
         [Tooltip("Spawned under every character (both sides) at battle start; always shown until that character is defeated.")]
         [FormerlySerializedAs("playerStatusBarPrefab")]
         [SerializeField] private StatusBarView statusBarPrefab;
+
+        [Tooltip("Enemy-side characters' bar: HP only, since enemies have no AP to show. Falls back to statusBarPrefab when empty.")]
+        [SerializeField] private StatusBarView enemyStatusBarPrefab;
 
         [Tooltip("From the character's starting spot, used when its definition has no statusBarAnchor.")]
         [FormerlySerializedAs("playerStatusBarOffset")]
@@ -154,8 +153,6 @@ namespace GARA.Combat
 
         private bool _hasClonedCharacterEffects;
 
-        private readonly Dictionary<CombatParticipant, HpHeartView> _hpHearts = new();
-
         private readonly Dictionary<CombatParticipant, StatusBarView> _statusBars = new();
 
         private readonly HashSet<CombatParticipant> _targetDisplayTargets = new();
@@ -190,7 +187,6 @@ namespace GARA.Combat
                 }
             }
 
-            CombatParticipant.HpChanged += RefreshHpHeart;
             CombatParticipant.HpChanged += RefreshStatusBar;
             CombatParticipant.ApChanged += RefreshStatusBar;
             CombatParticipant.ApChanged += RefreshSkillCardUsability;
@@ -222,7 +218,6 @@ namespace GARA.Combat
                 }
             }
 
-            CombatParticipant.HpChanged -= RefreshHpHeart;
             CombatParticipant.HpChanged -= RefreshStatusBar;
             CombatParticipant.ApChanged -= RefreshStatusBar;
             CombatParticipant.ApChanged -= RefreshSkillCardUsability;
@@ -261,7 +256,6 @@ namespace GARA.Combat
                 CloneEffectOntoEveryCharacter(playerActiveActorEffectTemplate, enemyActiveActorEffectTemplate);
                 CloneEffectOntoEveryCharacter(playerNoirifiedEffectTemplate, enemyNoirifiedEffectTemplate);
                 CloneEffectOntoEveryCharacter(playerExorcisedEffectTemplate, enemyExorcisedEffectTemplate);
-                SpawnEnemyHpHearts();
                 SpawnStatusBars();
                 _hasClonedCharacterEffects = true;
             }
@@ -296,36 +290,6 @@ namespace GARA.Combat
             }
         }
 
-        // Parented to the anchor so the heart follows its enemy around.
-        private void SpawnEnemyHpHearts()
-        {
-            if (enemyHpHeartPrefab == null)
-            {
-                return;
-            }
-
-            foreach (var (participant, executor) in _executors)
-            {
-                if (participant.faction != FactionTag.Enemy)
-                {
-                    continue;
-                }
-
-                var definition = executor.GetComponent<CharacterDefinition>();
-                var anchor = definition != null ? definition.hpHeartAnchor : null;
-                if (anchor == null)
-                {
-                    Debug.LogWarning($"{executor.name} has no hpHeartAnchor; skipping its HP heart.", executor);
-                    continue;
-                }
-
-                var heart = Instantiate(enemyHpHeartPrefab, anchor, false);
-                _hpHearts[participant] = heart;
-                RefreshHpHeart(participant);
-                heart.gameObject.SetActive(false);
-            }
-        }
-
         // Unanchored bars stay at the starting spot, so lunges don't drag them.
         private void SpawnStatusBars()
         {
@@ -338,9 +302,11 @@ namespace GARA.Combat
             {
                 var definition = executor.GetComponent<CharacterDefinition>();
                 var anchor = definition != null ? definition.statusBarAnchor : null;
+                // By slot side: a charmed enemy keeps its HP-only bar.
+                var prefab = participant.faction == FactionTag.Enemy && enemyStatusBarPrefab != null ? enemyStatusBarPrefab : statusBarPrefab;
                 var bar = anchor != null
-                    ? Instantiate(statusBarPrefab, anchor, false)
-                    : Instantiate(statusBarPrefab, executor.transform.position + statusBarOffset, Quaternion.identity, transform);
+                    ? Instantiate(prefab, anchor, false)
+                    : Instantiate(prefab, executor.transform.position + statusBarOffset, Quaternion.identity, transform);
                 _statusBars[participant] = bar;
                 RefreshStatusBar(participant);
             }
@@ -359,49 +325,33 @@ namespace GARA.Combat
             }
         }
 
-        // Every character's bar (HP + AP) shows all the time, on both
-        // sides; only a defeated character's is hidden.
+        // Every character's bar (HP + AP; enemies' HP only) shows all the
+        // time, on both sides; hidden only for the defeated and for anyone
+        // stepped back (they're background while retreated).
         private void RefreshStatusBarVisibility()
         {
             foreach (var (participant, bar) in _statusBars)
             {
-                if (bar != null)
+                var show = !participant.IsDefeated && !_retreated.Contains(participant);
+                if (bar != null && bar.gameObject.activeSelf != show)
                 {
-                    bar.gameObject.SetActive(!participant.IsDefeated);
+                    bar.gameObject.SetActive(show);
                 }
             }
         }
 
-        // Shows the per-character target displays (the enemy HP heart) on
-        // exactly these participants, unless defeated, and
-        // hides them everywhere else. New target-only displays get toggled
-        // here too.
+        // Records the participants per-character target displays show on
+        // (none today); new target-only displays get toggled here.
         private void ShowTargetDisplays(IEnumerable<CombatParticipant> targets)
         {
             _targetDisplayTargets.Clear();
             _targetDisplayTargets.UnionWith(targets);
-            foreach (var (participant, heart) in _hpHearts)
-            {
-                if (heart != null)
-                {
-                    heart.gameObject.SetActive(_targetDisplayTargets.Contains(participant) && !participant.IsDefeated);
-                }
-            }
-
             RefreshStatusBarVisibility();
         }
 
         private void HideTargetDisplays()
         {
             ShowTargetDisplays(Array.Empty<CombatParticipant>());
-        }
-
-        private void RefreshHpHeart(CombatParticipant participant)
-        {
-            if (_hpHearts.TryGetValue(participant, out var heart) && heart != null)
-            {
-                heart.SetHp(participant.currentHp, participant.GetCurrentStats().MaxHp.Value);
-            }
         }
 
         // Empty on AI-controlled turns.

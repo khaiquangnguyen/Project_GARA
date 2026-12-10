@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: red_icecream_SkeletonData
   m_EditorClassIdentifier: spine-unity::Spine.Unity.SkeletonDataAsset
   atlasAssets: []
-  scale: 0.01
+  scale: 0.011
   skeletonJSON: {fileID: 4900000, guid: 8565b19fd69b24b0fb11a6f7438652f7, type: 3}
   isUpgradingBlendModeMaterials: 0
   blendModeMaterials:

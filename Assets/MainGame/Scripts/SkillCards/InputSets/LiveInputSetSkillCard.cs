@@ -40,6 +40,11 @@ namespace GARA.SkillCards.InputSets
         [SubclassPicker]
         public InputSetStepEffect[] finaleEffects = Array.Empty<InputSetStepEffect>();
 
+        [Tooltip("Landed ungated on whatever the card's staging strikes before input (e.g. Field Cooking's cut on the foe); the steps' effects still land after input, on their own targets.")]
+        [SerializeReference]
+        [SubclassPicker]
+        public InputSetStepEffect[] stagingEffects = Array.Empty<InputSetStepEffect>();
+
         [NonSerialized]
         private InputSetCollectionDefinition _collection;
 
@@ -56,6 +61,8 @@ namespace GARA.SkillCards.InputSets
         public IReadOnlyList<string> SetClearedClips => setClearedClips;
 
         protected override bool IsLive => true;
+
+        public override IReadOnlyList<ISkillEffect> StagingEffects => stagingEffects;
 
         protected override bool HasCardEffects => false;
 

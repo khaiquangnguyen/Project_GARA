@@ -94,7 +94,7 @@ namespace GARA.Characters
 
         private bool IsMultiTarget => targetMode.IsMulti();
 
-        private bool HasSeveralTargets => targetMode.IsMulti() || targetMode.IsAll();
+        private bool HasSeveralTargets => targetMode.IsMulti() || targetMode.IsAll() || picksSecondTargets;
 
         private bool PicksRandomPerStep => HasSeveralTargets && stepTargeting == StepTargeting.RandomLivingPick;
 
@@ -129,6 +129,9 @@ namespace GARA.Characters
 
         [Tooltip("Optional. Prefab (ShadowScreenEffect at its root) that blacks out the stage and silhouettes the user on a lit screen the moment the card is used, until its finale's hit (or it ends).")]
         public GameObject shadowScreen;
+
+        [Tooltip("Optional. Particle prefab looped behind the user, centred on its body, from a live card's first effects landing (once its input is done) until the card resolves, after its finale.")]
+        public GameObject performVfx;
 
         [Tooltip("Seconds the actor holds after the card's last swing before walking back, so the attack doesn't end abruptly.")]
         [Min(0f)]
@@ -200,6 +203,10 @@ namespace GARA.Characters
         // Live cards: clips actor strikes (one at random, looping) as the
         // card starts, before anything else plays. Null or empty for none.
         public virtual IReadOnlyList<string> StartPosesFor(CharacterDefinition actor) => null;
+
+        // Live cards: effects landed, ungated, on whatever the card's
+        // staging strikes before input (e.g. Field Cooking's cut).
+        public virtual IReadOnlyList<ISkillEffect> StagingEffects => Array.Empty<ISkillEffect>();
 
         // True when every "hit" event of the card's clips lands an impact,
         // whatever the spec's own impactOnEveryHit says.

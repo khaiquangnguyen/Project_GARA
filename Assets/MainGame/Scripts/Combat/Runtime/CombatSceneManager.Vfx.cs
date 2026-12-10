@@ -123,6 +123,53 @@ namespace GARA.Combat
             SpawnVfx(prefab, CentreOf(target), target.SceneTransform);
         }
 
+        // A card's performVfx, looping behind its performer until
+        // StopLoopingVfx: centred on the body, on its sorting layer one
+        // order below, parented so it follows.
+        private GameObject PlayBehindVfx(GameObject prefab, CombatParticipant performer)
+        {
+            if (performer.SceneRoot == null)
+            {
+                return null;
+            }
+
+            var centre = IdleBodyOf(performer).center;
+            var instance = SpawnVfx(prefab, new Vector3(centre.x, centre.y, performer.SceneTransform.position.z), performer.SceneTransform, true);
+            var skeleton = performer.SceneRoot.GetComponentInChildren<SkeletonRenderer>();
+            var body = skeleton != null ? skeleton.GetComponent<MeshRenderer>() : null;
+            if (body == null)
+            {
+                return instance;
+            }
+
+            foreach (var effectRenderer in instance.GetComponentsInChildren<Renderer>(true))
+            {
+                effectRenderer.sortingLayerID = body.sortingLayerID;
+                effectRenderer.sortingOrder = body.sortingOrder - 1;
+            }
+
+            return instance;
+        }
+
+        // Stops a looping effect's emission; it's destroyed once its last
+        // particles die out.
+        private static void StopLoopingVfx(GameObject instance)
+        {
+            if (instance == null)
+            {
+                return;
+            }
+
+            var lifetime = 0f;
+            foreach (var particles in instance.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                particles.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+                lifetime = Mathf.Max(lifetime, particles.main.startLifetime.constantMax);
+            }
+
+            Destroy(instance, lifetime);
+        }
+
         // Uniform world scale, undoing the parent's (e.g. a character root's).
         private static void SetWorldScale(Transform effect, float scale)
         {
@@ -130,13 +177,16 @@ namespace GARA.Combat
             effect.localScale = Vector3.one * (scale / Mathf.Max(parentScale, 0.0001f));
         }
 
-        private GameObject SpawnVfx(GameObject prefab, Vector3 position, Transform parent)
+        // Looping: every particle system loops and nothing is destroyed
+        // here (see StopLoopingVfx); otherwise it plays once and goes.
+        private GameObject SpawnVfx(GameObject prefab, Vector3 position, Transform parent, bool looping = false)
         {
             var instance = Instantiate(prefab, position, prefab.transform.rotation, parent);
             var lifetime = 0f;
             foreach (var particles in instance.GetComponentsInChildren<ParticleSystem>(true))
             {
                 var main = particles.main;
+                main.loop |= looping;
                 lifetime = Mathf.Max(lifetime, main.startDelay.constantMax + main.duration + main.startLifetime.constantMax);
             }
 
@@ -148,7 +198,11 @@ namespace GARA.Combat
                 }
             }
 
-            Destroy(instance, lifetime > 0f ? lifetime : 2f);
+            if (!looping)
+            {
+                Destroy(instance, lifetime > 0f ? lifetime : 2f);
+            }
+
             return instance;
         }
     }

@@ -45,29 +45,51 @@ namespace GARA.Combat
             RetreatSide(uninvolved, _battle.enemyParty, rightRetreatSlots);
         }
 
+        // Slot each retreated character was sent to, so a re-layout only
+        // moves those whose slot changed.
+        private readonly Dictionary<CombatParticipant, int> _retreatSlotOf = new();
+
+        // Adds this side's uninvolved members to the retreated, then lays out
+        // everyone retreated on the side again: lower retreatPriority nearer
+        // the front, higher further out (Chef leftmost), ties in formation
+        // order. A character already back there whose slot shifted walks over.
         private void RetreatSide(List<CombatParticipant> uninvolved, BattleParty party, RetreatSlot[] slots)
         {
-            // After any slots this side already handed out.
-            var slotIndex = _retreated.Count(participant => party.Slots.Any(slot => slot.occupant == participant));
-            foreach (var formationSlot in party.Slots)
+            var formation = party.Slots.Select(slot => slot.occupant).ToList();
+            foreach (var participant in formation)
             {
-                var participant = formationSlot.occupant;
-                if (participant == null || !uninvolved.Contains(participant)
-                    || !_executors.TryGetValue(participant, out var executor))
+                if (participant != null && uninvolved.Contains(participant)
+                    && _executors.ContainsKey(participant) && !_retreated.Contains(participant))
+                {
+                    _retreated.Add(participant);
+                }
+            }
+
+            var onSide = _retreated
+                .Where(participant => formation.Contains(participant) && !participant.IsDefeated)
+                .OrderBy(participant => participant.definition.retreatPriority)
+                .ThenBy(participant => formation.IndexOf(participant))
+                .ToList();
+            for (var slotIndex = 0; slotIndex < onSide.Count; slotIndex++)
+            {
+                var participant = onSide[slotIndex];
+                if (slotIndex >= slots.Length || slots[slotIndex].anchor == null)
+                {
+                    Debug.LogWarning($"[{nameof(CombatSceneManager)}] No retreat slot {slotIndex} assigned for {participant.definition.displayName}'s side — they stay in formation.", this);
+                    _retreated.Remove(participant);
+                    _retreatSlotOf.Remove(participant);
+                    continue;
+                }
+
+                if (_retreatSlotOf.TryGetValue(participant, out var current) && current == slotIndex)
                 {
                     continue;
                 }
 
-                if (slotIndex >= slots.Length || slots[slotIndex].anchor == null)
-                {
-                    Debug.LogWarning($"[{nameof(CombatSceneManager)}] No retreat slot {slotIndex} assigned for {participant.definition.displayName}'s side — they stay in formation.", this);
-                    return;
-                }
-
-                var slot = slots[slotIndex++];
+                var slot = slots[slotIndex];
+                _retreatSlotOf[participant] = slotIndex;
                 SetSortingOrder(participant, slot.sortingOrder);
-                executor.RetreatTo(slot.anchor.position);
-                _retreated.Add(participant);
+                _executors[participant].RetreatTo(slot.anchor.position);
             }
         }
 
@@ -105,6 +127,7 @@ namespace GARA.Combat
             foreach (var ally in allies)
             {
                 _retreated.Remove(ally);
+                _retreatSlotOf.Remove(ally);
                 SetSortingOrder(ally, 0);
                 MMEventManager.TriggerEvent(new TargetedStateEvent(ally.SceneRoot, true));
                 var executor = _executors[ally];
@@ -153,6 +176,8 @@ namespace GARA.Combat
             }
 
             _retreated.Clear();
+
+            _retreatSlotOf.Clear();
         }
 
         // Effects never land on someone standing at the back: any of these
@@ -180,6 +205,7 @@ namespace GARA.Combat
             foreach (var participant in returning)
             {
                 _retreated.Remove(participant);
+                _retreatSlotOf.Remove(participant);
                 MMEventManager.TriggerEvent(new TargetedStateEvent(participant.SceneRoot, true));
                 _executors[participant].ReturnFromRetreat();
             }
@@ -215,6 +241,8 @@ namespace GARA.Combat
             }
 
             _retreated.Clear();
+
+            _retreatSlotOf.Clear();
             _effectsAwaitingReturn = 0;
         }
     }

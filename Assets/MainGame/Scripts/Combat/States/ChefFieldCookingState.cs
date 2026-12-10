@@ -8,7 +8,7 @@ using UnityEngine;
 namespace GARA.Combat
 {
     // Field Cooking, before the input set shows — the Chef teleports
-    // to the foe to cut it and back:
+    // to the foe to cut it (landing the card's staging effects) and back:
     //   1. The Chef holds its start pose (a wait clip, stove pot out; else
     //      potPose) for waitBeforeTeleport.
     //   2. It vanishes from the pot (flash white while fading out).
@@ -227,7 +227,7 @@ namespace GARA.Combat
             }
         }
 
-        public override IEnumerator BeforeLiveSession(AttackExecutor executor, IReadOnlyList<ICombatTarget> targets)
+        public override IEnumerator BeforeLiveSession(AttackExecutor executor, IReadOnlyList<ICombatTarget> targets, System.Action<ICombatTarget> strike)
         {
             var chef = executor.Participant;
             var foe = FirstLivingFoe(chef, targets);
@@ -253,7 +253,7 @@ namespace GARA.Combat
                 executor.PlayHeldLoop(pose);
             }
 
-            return Cook(executor, chefAnimation, foe, foeRenderer, pose);
+            return Cook(executor, chefAnimation, foe, foeRenderer, pose, strike);
         }
 
         public override void AfterLiveSkillCard()
@@ -278,7 +278,7 @@ namespace GARA.Combat
             }
         }
 
-        private IEnumerator Cook(AttackExecutor executor, SkeletonAnimation chefAnimation, CombatParticipant foe, MeshRenderer foeRenderer, string pose)
+        private IEnumerator Cook(AttackExecutor executor, SkeletonAnimation chefAnimation, CombatParticipant foe, MeshRenderer foeRenderer, string pose, System.Action<ICombatTarget> strike)
         {
             AfterLiveSkillCard(); // a previous play not cleaned up
             // Read before any flash swaps the renderer's material.
@@ -340,6 +340,9 @@ namespace GARA.Combat
                 yield break;
             }
 
+            // The cut lands: the card's staging effects (its damage) hit
+            // the foe now, not after input.
+            strike?.Invoke(foe);
             var flying = 0;
             var index = 0;
             foreach (var slot in ghostAnimation.Skeleton.Slots)

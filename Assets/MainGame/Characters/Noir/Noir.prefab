@@ -484,7 +484,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.AttackExecutor
   stateMachine: {fileID: 5432460959043900503}
   timeBetweenMoveAndAction: 0.2
-  deathDisappearDelay: 0.5
+  deathFadeSeconds: 0.5
 --- !u!114 &1076281139041943887
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -664,6 +664,5 @@ MonoBehaviour:
   maxCombatSkillCards: 6
   passives:
   - {fileID: 11400000, guid: 527c83b9e24d74c79b5849e187532d11, type: 2}
-  hpHeartAnchor: {fileID: 0}
   statusBarAnchor: {fileID: 0}
   hitImpactVfx: []

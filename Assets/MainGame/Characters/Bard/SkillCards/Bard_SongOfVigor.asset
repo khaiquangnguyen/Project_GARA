@@ -38,6 +38,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 2098021385742371973, guid: 2bc7956802775aa42801c8d6ffd9a4cd, type: 3}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: efdef0cdd6f1a4e89bca20179eb6557a, type: 2}
   finalePositionMode: 0

@@ -20,7 +20,7 @@ MonoBehaviour:
   multiTargetCount: 2
   picksSecondTargets: 1
   secondTargetMode: 2
-  stepTargeting: 0
+  stepTargeting: 3
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
@@ -56,11 +56,18 @@ MonoBehaviour:
   setClearedClips: []
   totalTimeLimit: 0
   finaleEffects: []
+  stagingEffects:
+  - rid: 4819216809858695549
   references:
     version: 2
     RefIds:
     - rid: 4819216809858695548
       type: {class: ChefDrain, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
       data:
-        damage: 10
+        damage: 0
         heal: 10
+    - rid: 4819216809858695549
+      type: {class: ChefDrain, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
+      data:
+        damage: 10
+        heal: 0

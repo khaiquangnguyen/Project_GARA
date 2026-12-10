@@ -20,9 +20,10 @@ namespace GARA.Combat
         [SerializeField]
         private float timeBetweenMoveAndAction = 0.2f;
 
-        [Tooltip("Pause after the death animation finishes before the character's GameObject is actually deactivated.")]
+        [Tooltip("Seconds the character fades out over once its death animation finishes; its GameObject is deactivated after.")]
+        [Min(0f)]
         [SerializeField]
-        private float deathDisappearDelay = 0.5f;
+        private float deathFadeSeconds = 0.5f;
 
         // If the actor is already standing within this distance of where
         // MoveInFrontOfEnemy would send it, the whole move-forward step
@@ -600,8 +601,11 @@ namespace GARA.Combat
         }
 
         // Plays this character's death animation, then — once it's
-        // actually done playing — waits deathDisappearDelay and deactivates
-        // the character's GameObject. Called once (see
+        // actually done playing — fades the character out over
+        // deathFadeSeconds and deactivates its GameObject. Combat drops the
+        // defeated from targeting, turn order and displays at once (see
+        // CombatSceneManager.OnParticipantDefeated); only the body stays
+        // for this. Called once (see
         // CombatParticipant.ApplyDamage) the killing blow lands; takes
         // priority over a hit reaction, and isn't gated by _isBusy — dying
         // always overrides whatever the character was doing.
@@ -613,18 +617,58 @@ namespace GARA.Combat
             }
 
             StopRoll();
+            var wasBusy = _isBusy;
             BeginState(_deathState, Array.Empty<ICombatTarget>(), OnDeathAnimationFinished);
+
+            // Whatever it was doing ends here: anyone waiting on that action
+            // (or on this character being free) moves on.
+            if (wasBusy)
+            {
+                _isBusy = false;
+                ClearPendingAttack();
+                ActionFinished?.Invoke();
+            }
         }
 
         private void OnDeathAnimationFinished()
         {
-            StartCoroutine(DisappearAfterDelay());
+            StartCoroutine(FadeOutAndDisappear());
         }
 
-        private IEnumerator DisappearAfterDelay()
+        // The Spine body and any sprites on the character fade together.
+        private IEnumerator FadeOutAndDisappear()
         {
-            yield return new WaitForSeconds(deathDisappearDelay);
+            var skeleton = GetComponentInChildren<SkeletonAnimation>();
+            var sprites = GetComponentsInChildren<SpriteRenderer>();
+            var skeletonAlpha = skeleton != null && skeleton.Skeleton != null ? skeleton.Skeleton.GetColor().a : 0f;
+            var spriteAlphas = Array.ConvertAll(sprites, sprite => sprite.color.a);
+            for (var elapsed = 0f; elapsed < deathFadeSeconds; elapsed += Time.deltaTime)
+            {
+                SetFade(1f - elapsed / deathFadeSeconds);
+                yield return null;
+            }
+
+            SetFade(0f);
             gameObject.SetActive(false);
+
+            void SetFade(float fade)
+            {
+                if (skeleton != null && skeleton.Skeleton != null)
+                {
+                    var color = skeleton.Skeleton.GetColor();
+                    skeleton.Skeleton.SetColor(color.r, color.g, color.b, skeletonAlpha * fade);
+                }
+
+                for (var i = 0; i < sprites.Length; i++)
+                {
+                    if (sprites[i] != null)
+                    {
+                        var color = sprites[i].color;
+                        color.a = spriteAlphas[i] * fade;
+                        sprites[i].color = color;
+                    }
+                }
+            }
         }
 
         // Dashes back to the actor's standard combat position — call once
@@ -1065,6 +1109,15 @@ namespace GARA.Combat
 
         private void BeginState(CharacterState state, IReadOnlyList<ICombatTarget> targets, Action onFinished, Action onImpact = null, ParryWindow parryWindow = null)
         {
+            // Dead: nothing replaces the death clip. A move or swing still
+            // queued from before (e.g. an attack after its move-in) counts
+            // as finished at once, so whatever waits on it moves on.
+            if (IsDead && state != _deathState)
+            {
+                onFinished?.Invoke();
+                return;
+            }
+
             if (_activeState != null)
             {
                 _activeState.Finished -= _activeStateFinishedHandler;

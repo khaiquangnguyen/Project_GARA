@@ -302,6 +302,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TurnAvatar
   spriteRenderer: {fileID: 32994080}
+--- !u!1 &90609669
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 90609670}
+  m_Layer: 0
+  m_Name: 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &90609670
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 90609669}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -8.16, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1796883605}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &101004531
 GameObject:
   m_ObjectHideFlags: 0
@@ -5041,7 +5072,7 @@ Transform:
   m_GameObject: {fileID: 1201120989}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.75, y: 0, z: 0}
+  m_LocalPosition: {x: -7.16, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7289,7 +7320,7 @@ Transform:
   m_GameObject: {fileID: 1514887197}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.25, y: 0, z: 0}
+  m_LocalPosition: {x: 6.16, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7397,7 +7428,7 @@ Transform:
   m_GameObject: {fileID: 1604220562}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.75, y: 0, z: 0}
+  m_LocalPosition: {x: 7.16, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8293,8 +8324,11 @@ MonoBehaviour:
   rightPosition3: {fileID: 509413129}
   combatCharactersParent: {fileID: 655402708}
   fadeIfNotTargeted: 1
+  notTargetedOpacity: 1
   shrinkIfNotTargeted: 1
   retreatIfNotTargeted: 1
+  startingAp: 3
+  apPerTurn: 2
   jumpSpec: {fileID: 11400000, guid: 467ee0f188f0143fcbabb2cf4ccf09dc, type: 2}
   parrySpec: {fileID: 11400000, guid: c729104e41a3489a9b7cb97da29f36d9, type: 2}
   enemyTurnDelaySeconds: 0.5
@@ -8352,9 +8386,9 @@ MonoBehaviour:
   enemyActiveActorEffectTemplate: {fileID: 6468845237024180897, guid: b9284ac94a3584117a20bf56016cd53a, type: 3}
   enemyNoirifiedEffectTemplate: {fileID: 960220785317284898, guid: b9284ac94a3584117a20bf56016cd53a, type: 3}
   enemyExorcisedEffectTemplate: {fileID: 0}
-  enemyHpHeartPrefab: {fileID: 4787717028545996810, guid: 71d8fbdc5752443519c2a92adff2b318, type: 3}
-  playerStatusBarPrefab: {fileID: 3631926607111946726, guid: 89f1f140985754fb3940b1b62045a490, type: 3}
-  playerStatusBarOffset: {x: 0, y: -0.5, z: 0}
+  statusBarPrefab: {fileID: 3631926607111946726, guid: 89f1f140985754fb3940b1b62045a490, type: 3}
+  enemyStatusBarPrefab: {fileID: 3631926607111946726, guid: a2c0e060df6c949fa8e83935ff28d601, type: 3}
+  statusBarOffset: {x: 0, y: -0.5, z: 0}
   turnOrderBarHideFeedback: {fileID: 1366091970}
   turnOrderBarShowFeedback: {fileID: 1826534153}
   rhythmVisualDriver: {fileID: 719048227}
@@ -8403,6 +8437,8 @@ MonoBehaviour:
     sortingOrder: -1
   - anchor: {fileID: 1201120990}
     sortingOrder: -2
+  - anchor: {fileID: 90609670}
+    sortingOrder: -3
   rightRetreatSlots:
   - anchor: {fileID: 1514887198}
     sortingOrder: -1
@@ -8983,7 +9019,7 @@ Transform:
   m_GameObject: {fileID: 1796305499}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.25, y: 0, z: 0}
+  m_LocalPosition: {x: -6.16, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9112,6 +9148,7 @@ Transform:
   m_Children:
   - {fileID: 1796305500}
   - {fileID: 1201120990}
+  - {fileID: 90609670}
   m_Father: {fileID: 1653656579}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1799372401
@@ -9123,7 +9160,7 @@ Transform:
   m_GameObject: {fileID: 1391684314}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.25, y: 0, z: 0}
+  m_LocalPosition: {x: 8.16, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

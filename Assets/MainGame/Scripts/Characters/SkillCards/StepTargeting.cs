@@ -11,6 +11,10 @@ namespace GARA.Characters
         TakeTurns,
 
         // One living pick per step, at random.
-        RandomLivingPick
+        RandomLivingPick,
+
+        // Only the second pick stage's picks (picksSecondTargets), e.g. the
+        // ally Field Cooking feeds once its foe was cut before input.
+        SecondStagePicks
     }
 }

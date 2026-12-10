@@ -203,7 +203,7 @@ namespace GARA.Combat
         // turn-order display — fires the instant a participant dies,
         // regardless of whose turn it is or what killed them.
         // The defeated leave everything: target picking, the turn order
-        // and every per-character display (HP heart, status bar, status
+        // and every per-character display (status bar, status
         // icons, active-actor marker). The body stays, playing its death.
         private void OnParticipantDefeated(CombatParticipant participant)
         {
@@ -330,7 +330,7 @@ namespace GARA.Combat
         // Multi pick RequiredSkillCardTargetCount times off the selector's
         // cursor, All selects the whole pool and needs one confirm. The card
         // fires on the last pick, and resources are only spent then, so
-        // cancelling costs nothing. Target displays (HP hearts, ...) show
+        // cancelling costs nothing. Target displays (none today) show
         // only for whoever's currently selected. A card that picksSecondTargets
         // then picks again from its secondTargetMode (the first stage's picks
         // stay marked); undoing past the second stage's first pick goes back

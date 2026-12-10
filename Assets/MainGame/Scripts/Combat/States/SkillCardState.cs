@@ -27,8 +27,8 @@ namespace GARA.Combat
         // Live cards: staging that runs once the performer is in position,
         // before the input set shows (e.g. the Chef putting the foe in the
         // pot). The session begins when the routine ends; null to begin at
-        // once.
-        public virtual IEnumerator BeforeLiveSession(AttackExecutor executor, IReadOnlyList<ICombatTarget> targets)
+        // once. strike lands the card's StagingEffects on a target.
+        public virtual IEnumerator BeforeLiveSession(AttackExecutor executor, IReadOnlyList<ICombatTarget> targets, System.Action<ICombatTarget> strike)
         {
             return null;
         }

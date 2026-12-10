@@ -254,7 +254,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.DeathState
   skeletonRendererRef: {fileID: 4193280515711190986}
-  animationName: hit
+  animationName: dead
   alternateClips: []
   loop: 0
 --- !u!114 &3975124284949450235
@@ -459,7 +459,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.AttackExecutor
   stateMachine: {fileID: 7309410832067656251}
   timeBetweenMoveAndAction: 0.2
-  deathDisappearDelay: 0.5
+  deathFadeSeconds: 0.5
 --- !u!114 &2126531739225345520
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -639,8 +639,8 @@ MonoBehaviour:
   maxCombatSkillCards: 6
   passives:
   - {fileID: 11400000, guid: b9394474aa7a41989b03790f2c5b3a80, type: 2}
-  hpHeartAnchor: {fileID: 0}
   statusBarAnchor: {fileID: 0}
+  retreatPriority: 1
   hitImpactVfx:
   - {fileID: 3851440401684319084, guid: 48e9cbeb88a84b44b96f2ef7fa295f8a, type: 3}
   specialTiering:

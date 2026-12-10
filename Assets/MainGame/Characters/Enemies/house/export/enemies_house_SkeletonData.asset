@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: enemies_house_SkeletonData
   m_EditorClassIdentifier: spine-unity::Spine.Unity.SkeletonDataAsset
   atlasAssets: []
-  scale: 0.01
+  scale: 0.011
   skeletonJSON: {fileID: 4900000, guid: e93515a7b46ee41cc88281dc2fc96e68, type: 3}
   isUpgradingBlendModeMaterials: 0
   blendModeMaterials:

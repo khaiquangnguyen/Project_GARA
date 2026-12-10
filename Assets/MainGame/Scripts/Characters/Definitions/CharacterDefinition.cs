@@ -94,13 +94,13 @@ namespace GARA.Characters
         // The reaction this character parries an AI attack with; None can't.
         public virtual ParryInputStyle ParryInputStyle => ParryInputStyle.None;
 
-        [Header("HP Heart (enemies)")]
-        [Tooltip("Where this enemy's HP heart sits.")]
-        public Transform hpHeartAnchor;
-
         [Header("Status Bar")]
         [Tooltip("Optional: the status bar follows this. Unset, it stays at the character's starting spot.")]
         public Transform statusBarAnchor;
+
+        [Header("Retreat")]
+        [Tooltip("Among characters stepping back together, a higher priority takes a slot further out (the player side's leftmost). Ties keep formation order.")]
+        public int retreatPriority;
 
         [Header("VFX")]
         [Tooltip("Played on an opponent each time one of this character's hits lands, at a random spot on its body; one is picked at random per hit. Empty = none.")]

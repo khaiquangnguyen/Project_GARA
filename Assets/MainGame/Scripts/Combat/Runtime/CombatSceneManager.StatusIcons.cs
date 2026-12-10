@@ -180,6 +180,7 @@ namespace GARA.Combat
         {
             RefreshPointerCardHighlight();
             RefreshPassivePopup();
+            RefreshStatusBarVisibility();
             if (statusIcons == null || _battle == null)
             {
                 return;
@@ -192,13 +193,15 @@ namespace GARA.Combat
                     continue;
                 }
 
-                // The defeated show no statuses.
-                if (_statusRows.TryGetValue(participant, out var shownRow) && shownRow != null)
+                // The defeated and the stepped back (background) show no
+                // statuses.
+                var hidden = participant.IsDefeated || _retreated.Contains(participant);
+                if (_statusRows.TryGetValue(participant, out var shownRow) && shownRow != null && shownRow.gameObject.activeSelf == hidden)
                 {
-                    shownRow.gameObject.SetActive(!participant.IsDefeated);
+                    shownRow.gameObject.SetActive(!hidden);
                 }
 
-                if (participant.IsDefeated)
+                if (hidden)
                 {
                     continue;
                 }

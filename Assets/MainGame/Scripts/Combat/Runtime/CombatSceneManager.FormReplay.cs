@@ -92,6 +92,7 @@ namespace GARA.Combat
             SetSortingOrder(actor, slot.sortingOrder);
             _actorExecutor.RetreatTo(slot.anchor.position);
             _retreated.Add(actor);
+            _retreatSlotOf[actor] = slotIndex;
         }
 
         private void HideActor()

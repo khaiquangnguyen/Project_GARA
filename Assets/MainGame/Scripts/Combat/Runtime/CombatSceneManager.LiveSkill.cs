@@ -45,6 +45,9 @@ namespace GARA.Combat
             var queuedSteps = new Queue<SkillStep>();
             var spotlight = ShowSpotlight(card, targets);
             var shadowScreen = ShowShadowScreen(card, _performer ?? actor);
+            // The card's performVfx, looping from its first effects landing
+            // until the card resolves.
+            GameObject performFx = null;
 
             var cues = session as ILiveSkillInputCues;
             session.StepPerformed += OnStep;
@@ -100,7 +103,7 @@ namespace GARA.Combat
                     return;
                 }
 
-                var staging = liveCardState != null ? liveCardState.BeforeLiveSession(executor, targets) : null;
+                var staging = liveCardState != null ? liveCardState.BeforeLiveSession(executor, targets, StrikeDuringStaging) : null;
                 if (staging != null)
                 {
                     StartCoroutine(BeginSessionAfter(staging));
@@ -108,6 +111,31 @@ namespace GARA.Combat
                 }
 
                 session.Begin(OnCompleted);
+            }
+
+            // The card's staging effects on what its staging strikes (e.g.
+            // Field Cooking's cut), before input: ungated, at full marks.
+            void StrikeDuringStaging(ICombatTarget target)
+            {
+                if (target == null || target.IsDefeated)
+                {
+                    return;
+                }
+
+                var struckTargets = new[] { target };
+                var full = new SkillPerformance(1f, SkillPerformanceTier.Perfect, false, null);
+                CombatParticipant.DamageSource = actor;
+                try
+                {
+                    foreach (var effect in card.StagingEffects)
+                    {
+                        effect?.ApplyEffect(new SkillEffectContext(battleQuery, actor, struckTargets, full));
+                    }
+                }
+                finally
+                {
+                    CombatParticipant.DamageSource = null;
+                }
             }
 
             // The card's own staging (e.g. the foe into the Chef's pot) plays
@@ -380,6 +408,13 @@ namespace GARA.Combat
                         }
                     }
 
+                    // Starts with the first effects to land (e.g. Song of
+                    // Vigor's heal) and loops through the finale's.
+                    if (performFx == null && card.performVfx != null && executor.Participant != null)
+                    {
+                        performFx = PlayBehindVfx(card.performVfx, executor.Participant);
+                    }
+
                     CombatParticipant.DamageSource = actor;
                     try
                     {
@@ -612,6 +647,8 @@ namespace GARA.Combat
                 // A cue still holding its pose (e.g. no move played after
                 // it) idles now that the card is done.
                 executor.ReleaseHeldPose();
+                StopLoopingVfx(performFx);
+                performFx = null;
                 if (liveCardState != null)
                 {
                     liveCardState.AfterLiveSkillCard();
@@ -680,9 +717,35 @@ namespace GARA.Combat
                     return new[] { TurnPick(targets, index) };
                 case StepTargeting.RandomLivingPick:
                     return RandomLivingPicks(actor, targets, card.randomPicksPerStep);
+                case StepTargeting.SecondStagePicks:
+                    return LivingOrAll(SecondStagePicks(card, actor, targets));
                 default:
                     return LivingOrAll(targets);
             }
+        }
+
+        // The picks from the second stage's pool (by side, as seen from the
+        // user); every pick if none is.
+        private static IReadOnlyList<ICombatTarget> SecondStagePicks(SkillCardDefinition card, ICombatTarget actor, IReadOnlyList<ICombatTarget> targets)
+        {
+            var pool = card.secondTargetMode.GetPool();
+            var picks = new List<ICombatTarget>();
+            foreach (var target in targets)
+            {
+                var inPool = pool switch
+                {
+                    TargetPool.Friendlies => target.Faction == actor.Faction,
+                    TargetPool.Enemies => target.Faction != actor.Faction,
+                    TargetPool.Self => target == actor,
+                    _ => true
+                };
+                if (inPool)
+                {
+                    picks.Add(target);
+                }
+            }
+
+            return picks.Count > 0 ? picks : targets;
         }
 
         // The pick whose turn it is, or the next living one after it; the
