@@ -295,7 +295,16 @@ namespace GARA.Combat
 
                 void Land(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move)
                 {
-                    if (move != null && move.Projectile != null)
+                    if (landing.isFinale && move is FinaleAttackAnimationSpec finale && finale.StatusCarrier != null)
+                    {
+                        _projectilesInFlight++;
+                        LaunchStatusCarrier(finale.StatusCarrier, actor, landing.effects, landingTargets, () =>
+                        {
+                            _projectilesInFlight = Mathf.Max(0, _projectilesInFlight - 1);
+                            ApplyStepEffects(landing, landingTargets, move);
+                        });
+                    }
+                    else if (move != null && move.Projectile != null)
                     {
                         LaunchProjectiles(landing, landingTargets, move);
                     }
@@ -765,6 +774,49 @@ namespace GARA.Combat
 
         // Plays the finale spec's target effect on each target it lands on,
         // parented so it follows the target.
+        // Shows the statuses effects will hand over (see ICarriesStatuses)
+        // going from the user to the targets; onLanded applies them.
+        private void LaunchStatusCarrier(GameObject prefab, CombatParticipant user, IReadOnlyList<ISkillEffect> effects, IReadOnlyList<ICombatTarget> targets, System.Action onLanded)
+        {
+            if (user.SceneRoot == null)
+            {
+                onLanded();
+                return;
+            }
+
+            var kinds = new List<StatusEffectKind>();
+            if (effects != null)
+            {
+                foreach (var effect in effects)
+                {
+                    if (effect is ICarriesStatuses carried)
+                    {
+                        carried.CollectCarriedStatuses(user, kinds);
+                    }
+                }
+            }
+
+            var icons = new List<Sprite>();
+            foreach (var kind in kinds)
+            {
+                if (statusIcons != null && statusIcons.TryGet(kind, out var entry) && entry.icon != null)
+                {
+                    icons.Add(entry.icon);
+                }
+            }
+
+            var bodies = new List<Bounds>();
+            foreach (var target in targets)
+            {
+                if (target is CombatParticipant participant && participant.SceneRoot != null)
+                {
+                    bodies.Add(IdleBodyOf(participant));
+                }
+            }
+
+            StatusCarrier.Launch(prefab, IdleBodyOf(user), bodies, icons, onLanded);
+        }
+
         private void PlayFinaleTargetEffect(AttackAnimationSpec move, IReadOnlyList<ICombatTarget> targets)
         {
             // Unity's == null, as in DropPerfectAnnouncements.

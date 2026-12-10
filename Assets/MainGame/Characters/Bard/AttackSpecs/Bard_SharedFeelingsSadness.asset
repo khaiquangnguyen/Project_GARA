@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c1a7e0f3b9d4e2a8f5c7d1e2b3a4c5d, type: 3}
+  m_Script: {fileID: 11500000, guid: 1f0e53ca46954f1499a6975e56a9d89b, type: 3}
   m_Name: Bard_SharedFeelingsSadness
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.AttackAnimationSpec
   skeletonData: {fileID: 11400000, guid: e85c250e9fbd8451ba0069e937643d8c, type: 2}
@@ -17,11 +17,12 @@ MonoBehaviour:
   range: 2
   hitFeedback: {fileID: 825474723826213862, guid: 4a8702edd17214aa0a494b6df619a75d, type: 3}
   impactOnEveryHit: 0
-  projectile: {fileID: 1745311396669878721, guid: d7451af0a4224de69ae477d32cf3a19e, type: 3}
+  projectile: {fileID: 0}
   projectileSeconds: 0.6
   projectileArc: 1
   projectileFlipsPerSecond: 0
   projectileHeight: 2.6
+  parryWindowSeconds: 1.7
   parrySequence:
   - id: 2
   - id: 1
@@ -34,3 +35,7 @@ MonoBehaviour:
   - id: 4
   - id: 2
   - id: 4
+  lightEffect: {fileID: 0}
+  perfectAnnouncementDrop: {fileID: 0}
+  targetEffect: {fileID: 0}
+  statusCarrier: {fileID: 8128442266476954576, guid: 6c0d427ee2d914cc2a814c8cfcd3c074, type: 3}

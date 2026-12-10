@@ -5,7 +5,8 @@ namespace GARA.Characters
     // A live card's perfect-finale clip: an attack spec plus optional
     // finale-only presentation, each its own field and played on its own —
     // e.g. a light effect over the stage, an announcement dropped onto each
-    // target to land on its hit frame.
+    // target to land on its hit frame, a carrier taking the user's statuses
+    // over to the targets.
     [CreateAssetMenu(menuName = "GARA/Characters/Finale Attack Animation Spec", fileName = "FinaleAttackAnimationSpec")]
     public class FinaleAttackAnimationSpec : AttackAnimationSpec
     {
@@ -21,8 +22,13 @@ namespace GARA.Characters
         [SerializeField]
         private GameObject targetEffect;
 
+        [Tooltip("Optional. Prefab (StatusCarrier at its root) that gathers the statuses the finale hands over out of the user, grows, and drops them onto each target; the effects land when they do. Takes over from the projectile. E.g. Shared Feelings' rainbow / storm cloud.")]
+        [SerializeField]
+        private GameObject statusCarrier;
+
         public GameObject LightEffect => lightEffect;
         public GameObject PerfectAnnouncementDrop => perfectAnnouncementDrop;
         public GameObject TargetEffect => targetEffect;
+        public GameObject StatusCarrier => statusCarrier;
     }
 }

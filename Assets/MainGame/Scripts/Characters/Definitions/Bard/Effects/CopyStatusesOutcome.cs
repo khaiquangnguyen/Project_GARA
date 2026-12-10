@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace GARA.Characters.Bard
 {
@@ -6,7 +7,7 @@ namespace GARA.Characters.Bard
     // targets on one side: Joy shares buffs with allies, Sadness passes
     // debuffs to foes. Targets on the other side get nothing.
     [Serializable]
-    public class CopyStatusesOutcome : EmotionOutcome
+    public class CopyStatusesOutcome : EmotionOutcome, ICarriesStatuses
     {
         public StatusKindFilter copies = StatusKindFilter.Positive;
 
@@ -29,13 +30,29 @@ namespace GARA.Characters.Bard
 
                 foreach (var status in self.Statuses)
                 {
-                    var matches = copies == StatusKindFilter.Positive ? status.kind.IsPositive() : status.kind.IsNegative();
-                    if (matches && status.kind.IsTransferable())
+                    if (Copies(status.kind))
                     {
                         target.ApplyStatus(status.Clone());
                     }
                 }
             }
+        }
+
+        public void CollectCarriedStatuses(ICombatTarget self, List<StatusEffectKind> kinds)
+        {
+            foreach (var status in self.Statuses)
+            {
+                if (Copies(status.kind) && !kinds.Contains(status.kind))
+                {
+                    kinds.Add(status.kind);
+                }
+            }
+        }
+
+        private bool Copies(StatusEffectKind kind)
+        {
+            var matches = copies == StatusKindFilter.Positive ? kind.IsPositive() : kind.IsNegative();
+            return matches && kind.IsTransferable();
         }
     }
 }
