@@ -10,13 +10,24 @@ namespace GARA.Characters.Bard
     // with the clip (atk-1..4) clearing it cues; codes can share a clip. Like
     // the Chef's toss, the Bard's special for its mood plays only where an
     // effect lands: a step with effects, and the finale. Effects are Bard
-    // effects (DualEmotionEffect, MoodChangeEffect or a BardEffect).
+    // effects (DualEmotionEffect, MoodChangeEffect or a BardEffect). A card
+    // can swap in its own finale per mood (e.g. Shared Feelings flying a
+    // copy of the Bard's sun or rain cloud to its targets).
     [CreateAssetMenu(menuName = "GARA/Characters/Bard/Song Card", fileName = "SongCard")]
     public class BardSkillCard : LiveInputSetSkillCard
     {
         [Tooltip("Costs-X cards: asks for one code per AP spent, going through the steps in order (and around again).")]
         [SerializeField]
         private bool stepPerXAp;
+
+        [Header("Finale (optional, per mood)")]
+        [Tooltip("Played as the finale in Joy instead of the Bard's shared joy special. Unset = the shared one.")]
+        [SerializeField]
+        private AttackAnimationSpec joyFinale;
+
+        [Tooltip("Played as the finale in Sadness instead of the Bard's shared sadness special. Unset = the shared one.")]
+        [SerializeField]
+        private AttackAnimationSpec sadnessFinale;
 
         // The user of the current use, for its mood.
         [System.NonSerialized]
@@ -86,9 +97,11 @@ namespace GARA.Characters.Bard
             return effects != null && effects.Length > 0 ? CurrentSpecial() : null;
         }
 
+        // Read at the finale, so it follows the mood the Bard is in then.
         protected override AttackAnimationSpec FinaleMove()
         {
-            return CurrentSpecial();
+            var own = MoodSwingPassive.EmotionOf(_passives) == Emotion.Joy ? joyFinale : sadnessFinale;
+            return own != null ? own : CurrentSpecial();
         }
 
         private AttackAnimationSpec CurrentSpecial()
