@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 namespace GARA.Combat
 {
     // The player-facing turn loop: one Combat Phase per turn, in which skill
-    // cards are repeatable — each gated only by AP+MP affordability and the
+    // cards are repeatable — each gated only by AP affordability and the
     // actor's executor being idle between uses — until the player ends the
     // phase with EndPhase (Space). A/D or the arrow keys move the card highlight and
     // UseSkill (Enter) selects the highlighted card; the same public calls (see
@@ -68,6 +68,11 @@ namespace GARA.Combat
         private AttackExecutor _actorExecutor;
         private bool _phaseActive;
         private int _highlightedCardIndex = -1;
+
+        // The highlight came from the pointer (hover or click), so it drops
+        // once the pointer leaves the card and its popup; keyboard/controller
+        // highlights ignore the pointer.
+        private bool _isCardHighlightFromPointer;
 
         // Target-picking state — only meaningful while
         // _phaseActionState == SkillCardTargeting.
@@ -288,6 +293,7 @@ namespace GARA.Combat
                 index = ((index + step) % count + count) % count;
                 if (SetCardHighlight(index))
                 {
+                    _isCardHighlightFromPointer = false;
                     return true;
                 }
             }
@@ -521,6 +527,7 @@ namespace GARA.Combat
         private void ResetCardHighlight()
         {
             _highlightedCardIndex = -1;
+            _isCardHighlightFromPointer = false;
             HighlightSkillCardSlot(-1);
             HighlightedSkillCardChanged?.Invoke(-1, null);
         }
@@ -723,7 +730,7 @@ namespace GARA.Combat
             }
 
             var ap = _actor.ApCostOf(card);
-            if (!_actor.CanPayAp(card) || !_actor.TrySpendResources(ap, card.mpCost))
+            if (!_actor.CanPayAp(card) || !_actor.TrySpendAp(ap))
             {
                 return false;
             }
@@ -816,7 +823,7 @@ namespace GARA.Combat
 
             if (performance.WasAborted && card.refundOnAbort)
             {
-                _actor.RefundResources(card.costsX ? skillCardInputHost.XAp : card.apCost, card.mpCost);
+                _actor.RefundAp(card.costsX ? skillCardInputHost.XAp : card.apCost);
                 AnnounceTargetingClearedForSkillCard(_actor);
                 StartCoroutine(FinishSkillCardResolving(_performerExecutor));
                 return;

@@ -7,13 +7,6 @@ namespace GARA.Characters
         public override string DisplayName => "HP";
     }
 
-    public class MaxMpStat : Stat
-    {
-        public MaxMpStat(int baseValue) : base(baseValue) { }
-
-        public override string DisplayName => "MP";
-    }
-
     public class MaxApStat : Stat
     {
         public MaxApStat(int baseValue) : base(baseValue) { }

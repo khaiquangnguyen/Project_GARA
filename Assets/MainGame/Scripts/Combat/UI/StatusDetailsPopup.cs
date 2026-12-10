@@ -61,6 +61,18 @@ namespace GARA.Combat
             Place(beside);
         }
 
+        // Whether the world point is on this popup while it's showing.
+        public bool Contains(Vector2 point)
+        {
+            if (!_isShowing || frame == null)
+            {
+                return false;
+            }
+
+            var bounds = frame.bounds;
+            return point.x >= bounds.min.x && point.x <= bounds.max.x && point.y >= bounds.min.y && point.y <= bounds.max.y;
+        }
+
         public void Hide()
         {
             _isShowing = false;

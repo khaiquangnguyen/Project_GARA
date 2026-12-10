@@ -29,7 +29,7 @@ namespace GARA.Combat
 
         [SerializeField] private float statusCountFontSize = 2.24f;
 
-        [Tooltip("Gap between the icon row's top and the character's feet, or its HP/MP bar's bottom when it has one.")]
+        [Tooltip("Gap between the icon row's top and the character's feet, or its status bar's bottom when it has one.")]
         [SerializeField] private float statusRowGap = 0.08f;
 
         [SerializeField] private int statusIconSortingOrder = 50;
@@ -62,7 +62,7 @@ namespace GARA.Combat
         private readonly Dictionary<CombatParticipant, StatusIconRow> _statusRows = new();
 
         // Per participant: the row's top, relative to its root, so it clears
-        // the feet and any HP/MP bar (shown or not, so the row never jumps).
+        // the feet and any status bar (shown or not, so the row never jumps).
         private readonly Dictionary<CombatParticipant, float> _statusRowTops = new();
 
         // Per participant: icons waiting to pop up. Every application
@@ -178,6 +178,7 @@ namespace GARA.Combat
         // doesn't mirror the numbers.
         private void LateUpdate()
         {
+            RefreshPointerCardHighlight();
             RefreshPassivePopup();
             if (statusIcons == null || _battle == null)
             {

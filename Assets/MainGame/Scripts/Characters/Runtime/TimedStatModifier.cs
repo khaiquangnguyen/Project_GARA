@@ -46,9 +46,6 @@ namespace GARA.Characters
                 case StatKind.MaxHp:
                     return new StatModifier<MaxHpStat> { Mode = ModifierMode.Flat, Value = magnitude };
 
-                case StatKind.MaxMp:
-                    return new StatModifier<MaxMpStat> { Mode = ModifierMode.Flat, Value = magnitude };
-
                 case StatKind.MaxAp:
                     return new StatModifier<MaxApStat> { Mode = ModifierMode.Flat, Value = magnitude };
 

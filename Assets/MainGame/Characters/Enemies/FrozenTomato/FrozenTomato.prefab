@@ -214,7 +214,6 @@ MonoBehaviour:
   roles: 
   baseStats:
     maxHp: 30
-    maxMp: 0
     maxAp: 0
     attack: 6
     defense: 3

@@ -10,10 +10,9 @@ namespace GARA.Characters
     {
         private readonly Dictionary<Type, Stat> _byType;
 
-        public StatBlock(int maxHp, int maxMp, int maxAp, int attack, int defense, int speed)
+        public StatBlock(int maxHp, int maxAp, int attack, int defense, int speed)
         {
             MaxHp = new MaxHpStat(maxHp);
-            MaxMp = new MaxMpStat(maxMp);
             MaxAp = new MaxApStat(maxAp);
             Attack = new AttackStat(attack);
             Defense = new DefenseStat(defense);
@@ -22,7 +21,6 @@ namespace GARA.Characters
             _byType = new Dictionary<Type, Stat>
             {
                 { typeof(MaxHpStat), MaxHp },
-                { typeof(MaxMpStat), MaxMp },
                 { typeof(MaxApStat), MaxAp },
                 { typeof(AttackStat), Attack },
                 { typeof(DefenseStat), Defense },
@@ -31,7 +29,6 @@ namespace GARA.Characters
         }
 
         public MaxHpStat MaxHp { get; }
-        public MaxMpStat MaxMp { get; }
         public MaxApStat MaxAp { get; }
         public AttackStat Attack { get; }
         public DefenseStat Defense { get; }
@@ -68,7 +65,7 @@ namespace GARA.Characters
         // result becomes the next layer's baseline.
         public StatBlock Snapshot()
         {
-            return new StatBlock(MaxHp.Value, MaxMp.Value, MaxAp.Value, Attack.Value, Defense.Value, Speed.Value);
+            return new StatBlock(MaxHp.Value, MaxAp.Value, Attack.Value, Defense.Value, Speed.Value);
         }
 
         public StatBlock WithModifiers(IEnumerable<IStatModifierSource> sources)

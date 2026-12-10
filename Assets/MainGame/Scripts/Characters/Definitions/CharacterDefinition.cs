@@ -99,7 +99,7 @@ namespace GARA.Characters
         public Transform hpHeartAnchor;
 
         [Header("Status Bar (players)")]
-        [Tooltip("Optional: the HP/MP bar follows this. Unset, it stays at the character's starting spot.")]
+        [Tooltip("Optional: the status bar follows this. Unset, it stays at the character's starting spot.")]
         public Transform statusBarAnchor;
 
         [Header("VFX")]

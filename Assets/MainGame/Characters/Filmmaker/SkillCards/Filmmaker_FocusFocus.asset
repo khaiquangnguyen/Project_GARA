@@ -31,7 +31,6 @@ MonoBehaviour:
   teleportBetweenSteps: 0
   apCost: 1
   costsX: 0
-  mpCost: 0
   positionMode: 0
   effects:
   - {fileID: 11400000, guid: 0c700e3b934864122b19522b81d66e90, type: 2}

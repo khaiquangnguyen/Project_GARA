@@ -12,8 +12,6 @@ namespace GARA.Characters
 
         public int maxHp;
 
-        public int maxMp;
-
         public int maxAp;
 
         public int attack;
@@ -24,7 +22,7 @@ namespace GARA.Characters
 
         public StatBlock CreateStats()
         {
-            return new StatBlock(maxHp, maxMp, maxAp, attack, defense, speed);
+            return new StatBlock(maxHp, maxAp, attack, defense, speed);
         }
     }
 }

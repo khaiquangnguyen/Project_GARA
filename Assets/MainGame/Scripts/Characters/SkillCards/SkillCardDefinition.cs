@@ -103,8 +103,6 @@ namespace GARA.Characters
         [Tooltip("Costs X: playing it spends all of the user's AP (at least 1, and at least apCost), and the card scales with the AP spent (see ISkillInputHost.XAp).")]
         public bool costsX;
 
-        public int mpCost;
-
         // The least AP the user needs to play it.
         public int MinApToPlay => costsX ? Mathf.Max(1, apCost) : apCost;
 
@@ -195,7 +193,7 @@ namespace GARA.Characters
         // pickable (e.g. Catch on the stalked foe), or null to pick freely.
         public virtual ICombatTarget GetForcedTarget(ICombatTarget user) => null;
 
-        // False while user can't play the card, beyond AP/MP (e.g. Coins
+        // False while user can't play the card, beyond AP (e.g. Coins
         // Throw with no coins banked).
         public virtual bool CanUse(ICombatTarget user) => true;
 

@@ -109,7 +109,7 @@ namespace GARA.Characters
 
         public virtual IValueRangeRoller GetRangeRoller(PassiveRuntimeState state) => null;
 
-        // A number the owner's status bar shows beside HP/MP (e.g. fans).
+        // A number the owner's status bar shows beside HP/AP (e.g. fans).
         public virtual bool TryGetCounter(PassiveRuntimeState state, out int value)
         {
             value = 0;

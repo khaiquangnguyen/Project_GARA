@@ -31,7 +31,6 @@ MonoBehaviour:
   teleportBetweenSteps: 1
   apCost: 0
   costsX: 1
-  mpCost: 0
   positionMode: 1
   effects: []
   refundOnAbort: 0

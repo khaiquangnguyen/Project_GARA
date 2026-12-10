@@ -97,6 +97,27 @@ namespace GARA.Combat
             Place();
         }
 
+        // Whether the world point is on this popup, or on its status details,
+        // while it's showing.
+        public bool Contains(Vector2 point)
+        {
+            if (_owner == null)
+            {
+                return false;
+            }
+
+            if (extent != null)
+            {
+                var bounds = extent.bounds;
+                if (point.x >= bounds.min.x && point.x <= bounds.max.x && point.y >= bounds.min.y && point.y <= bounds.max.y)
+                {
+                    return true;
+                }
+            }
+
+            return statusDetails != null && statusDetails.Contains(point);
+        }
+
         // Only whoever is showing it can hide it.
         public void Hide(object owner)
         {

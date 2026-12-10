@@ -13,6 +13,9 @@ namespace GARA.Combat
     // inside it; a card without one shows placeholderIcon and its name.
     // Hovering only reports HoverEntered: the owner turns it into a selection,
     // the same one A/D and the arrows make, and selection drives every effect.
+    // A popup another card or character is showing covers the cards under it.
+    // IsPointerOver lets the owner drop a hover selection once the pointer
+    // leaves the card and its popup.
     // With a frame, being selected plays the lift feedback on the content and
     // losing it plays the drop one; without a frame, selection shows the area
     // in highlightColor instead. Optional extras on the frame: a glow behind it
@@ -47,7 +50,7 @@ namespace GARA.Combat
 
         [SerializeField] private Sprite usableFrame;
 
-        [Tooltip("Shown while the card can't be played (e.g. not enough MP).")]
+        [Tooltip("Shown while the card can't be played (e.g. not enough AP).")]
         [SerializeField] private Sprite unusableFrame;
 
         [Tooltip("Optional. Shown behind the frame while the card is selected (hover or A/D), and while it's being played.")]
@@ -76,7 +79,7 @@ namespace GARA.Combat
         [Tooltip("Trimmed off each side of the frame for hover, so neighbouring cards' overlap lifts only one.")]
         [SerializeField] private float hoverInset = 0.09f;
 
-        [Tooltip("Optional. Shows the card's MP cost.")]
+        [Tooltip("Optional. Shows the card's AP cost, or X for a card that spends all AP.")]
         [SerializeField] private TMP_Text costLabel;
 
         [Tooltip("Added to the frame's order while the card is lifted or selected, so it draws over its neighbours.")]
@@ -169,7 +172,7 @@ namespace GARA.Combat
 
             if (costLabel != null)
             {
-                costLabel.text = card.mpCost.ToString();
+                costLabel.text = card.costsX ? "X" : card.apCost.ToString();
             }
 
             SetFrameVisible(true);
@@ -304,7 +307,7 @@ namespace GARA.Combat
             RefreshOutline();
             RefreshRaised();
             RefreshPopup();
-            var hovered = frame.enabled && IsHovered();
+            var hovered = frame.enabled && TryGetPointer(out var point) && IsOverFrame(point) && !IsCoveredByPopup(point);
             if (hovered && !_isHovered)
             {
                 HoverEntered?.Invoke(this);
@@ -342,10 +345,22 @@ namespace GARA.Combat
             }
         }
 
-        // Tested against the frame's current rect stretched down to its resting
-        // one, so a lifted card can't flicker off under the pointer.
-        private bool IsHovered()
+        // Whether the pointer is on the card or on the info popup it's
+        // showing (status details included).
+        public bool IsPointerOver()
         {
+            if (frame == null || !frame.enabled || !TryGetPointer(out var point))
+            {
+                return false;
+            }
+
+            return IsOverFrame(point) || (_isPopupShown && infoPopup != null && infoPopup.Contains(point));
+        }
+
+        // The pointer in world space.
+        private bool TryGetPointer(out Vector2 point)
+        {
+            point = default;
             var mouse = Mouse.current;
             if (mouse == null)
             {
@@ -361,6 +376,14 @@ namespace GARA.Combat
                 }
             }
 
+            point = _camera.ScreenToWorldPoint(mouse.position.ReadValue());
+            return true;
+        }
+
+        // Tested against the frame's current rect stretched down to its resting
+        // one, so a lifted card can't flicker off under the pointer.
+        private bool IsOverFrame(Vector2 point)
+        {
             var bounds = frame.bounds;
             var raised = content.position.y - _contentRestY;
             if (raised > 0f)
@@ -368,9 +391,14 @@ namespace GARA.Combat
                 bounds.min -= Vector3.up * raised;
             }
 
-            var point = _camera.ScreenToWorldPoint(mouse.position.ReadValue());
             return point.x >= bounds.min.x + hoverInset && point.x <= bounds.max.x - hoverInset
                 && point.y >= bounds.min.y && point.y <= bounds.max.y;
+        }
+
+        // A popup someone else is showing draws over the cards.
+        private bool IsCoveredByPopup(Vector2 point)
+        {
+            return infoPopup != null && infoPopup.Owner != null && infoPopup.Owner != (object)this && infoPopup.Contains(point);
         }
 
         private void SetFrameVisible(bool visible)

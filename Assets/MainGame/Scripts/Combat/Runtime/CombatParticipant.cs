@@ -92,7 +92,6 @@ namespace GARA.Combat
 
         public StatBlock baseCombatStats;
         public int currentHp;
-        public int currentMp;
         public int currentAp;
         public int speed;
 
@@ -211,9 +210,6 @@ namespace GARA.Combat
         // Raised after every change to currentHp, so HP displays can follow.
         public static event Action<CombatParticipant> HpChanged;
 
-        // Raised after every change to currentMp, so MP displays can follow.
-        public static event Action<CombatParticipant> MpChanged;
-
         public static event Action<CombatParticipant> ApChanged;
 
         // Raised when a passive's status-bar counter changes (e.g. fans).
@@ -243,7 +239,6 @@ namespace GARA.Combat
                 faction = faction,
                 baseCombatStats = stats,
                 currentHp = stats.MaxHp.Value,
-                currentMp = stats.MaxMp.Value,
                 currentAp = stats.MaxAp.Value,
                 speed = stats.Speed.Value,
                 _skillCards = definition.ResolveCombatLoadout(character.equippedSkillCardIds)
@@ -262,7 +257,6 @@ namespace GARA.Combat
                 faction = faction,
                 baseCombatStats = stats,
                 currentHp = stats.MaxHp.Value,
-                currentMp = stats.MaxMp.Value,
                 currentAp = stats.MaxAp.Value,
                 speed = stats.Speed.Value,
                 _skillCards = encounter.definition.ResolveCombatLoadout()
@@ -934,52 +928,12 @@ namespace GARA.Combat
             return true;
         }
 
-        public bool TrySpendMp(int amount)
+        // Gives back a card's AP — used only when a skill card opts into
+        // refundOnAbort and its input minigame was aborted. Clamped, so an
+        // AP-less character never gains any.
+        public void RefundAp(int amount)
         {
-            if (amount < 0 || currentMp < amount)
-            {
-                return false;
-            }
-
-            currentMp -= amount;
-            if (amount > 0)
-            {
-                MpChanged?.Invoke(this);
-            }
-
-            return true;
-        }
-
-        // Atomic check-then-deduct-both — a special must never spend one
-        // resource without affording the other.
-        public bool TrySpendResources(int apCost, int mpCost)
-        {
-            if (currentAp < apCost || currentMp < mpCost)
-            {
-                return false;
-            }
-
-            SetAp(currentAp - apCost);
-            currentMp -= mpCost;
-            if (mpCost != 0)
-            {
-                MpChanged?.Invoke(this);
-            }
-
-            return true;
-        }
-
-        // Inverse of TrySpendResources — used only when a skill card opts
-        // into refundOnAbort and its input minigame was aborted. AP is
-        // clamped so an AP-less character never gains any.
-        public void RefundResources(int apCost, int mpCost)
-        {
-            GainAp(apCost);
-            currentMp += mpCost;
-            if (mpCost != 0)
-            {
-                MpChanged?.Invoke(this);
-            }
+            GainAp(amount);
         }
 
         // Called once the character's prefab has been instantiated for this

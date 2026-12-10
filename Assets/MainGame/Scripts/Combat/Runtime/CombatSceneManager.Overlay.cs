@@ -190,8 +190,6 @@ namespace GARA.Combat
 
             CombatParticipant.HpChanged += RefreshHpHeart;
             CombatParticipant.HpChanged += RefreshStatusBar;
-            CombatParticipant.MpChanged += RefreshStatusBar;
-            CombatParticipant.MpChanged += RefreshSkillCardUsability;
             CombatParticipant.ApChanged += RefreshStatusBar;
             CombatParticipant.ApChanged += RefreshSkillCardUsability;
             CombatParticipant.PassiveCounterChanged += RefreshStatusBar;
@@ -224,8 +222,6 @@ namespace GARA.Combat
 
             CombatParticipant.HpChanged -= RefreshHpHeart;
             CombatParticipant.HpChanged -= RefreshStatusBar;
-            CombatParticipant.MpChanged -= RefreshStatusBar;
-            CombatParticipant.MpChanged -= RefreshSkillCardUsability;
             CombatParticipant.ApChanged -= RefreshStatusBar;
             CombatParticipant.ApChanged -= RefreshSkillCardUsability;
             CombatParticipant.PassiveCounterChanged -= RefreshStatusBar;
@@ -437,7 +433,7 @@ namespace GARA.Combat
             }
         }
 
-        // Re-picks each shown card's usable/unusable frame as MP moves.
+        // Re-picks each shown card's usable/unusable frame as AP moves.
         private void RefreshSkillCardUsability(CombatParticipant participant)
         {
             if (participant != _actor || !participant.IsPlayerControlled)
@@ -459,27 +455,46 @@ namespace GARA.Combat
         private void OnSkillCardSlotClicked(SkillCardSlot slot)
         {
             var index = System.Array.IndexOf(skillCardSlots, slot);
-            if (index >= 0)
+            if (index >= 0 && CanAct() && SetCardHighlight(index))
             {
-                UseSkillCard(index);
+                _isCardHighlightFromPointer = true;
+                TryUseSkillCard(index);
             }
         }
 
         // Hovering a card selects it, the same selection A/D and the arrows
-        // move; the selection stays after the pointer leaves. Ignored
-        // whenever card selection is (see CanAct).
+        // move; it drops once the pointer leaves the card and its popup (see
+        // RefreshPointerCardHighlight). Ignored whenever card selection is
+        // (see CanAct).
         private void OnSkillCardSlotHoverEntered(SkillCardSlot slot)
         {
             var index = System.Array.IndexOf(skillCardSlots, slot);
-            if (index >= 0)
+            if (index >= 0 && HighlightSkillCard(index))
             {
-                HighlightSkillCard(index);
+                _isCardHighlightFromPointer = true;
+            }
+        }
+
+        // Undoes a pointer highlight once the pointer is off the card, its
+        // info popup and that popup's status details. Keyboard/controller
+        // highlights stay wherever the pointer is.
+        private void RefreshPointerCardHighlight()
+        {
+            if (!_isCardHighlightFromPointer || _highlightedCardIndex < 0 || !CanAct())
+            {
+                return;
+            }
+
+            var slot = _highlightedCardIndex < skillCardSlots.Length ? skillCardSlots[_highlightedCardIndex] : null;
+            if (slot == null || !slot.IsPointerOver())
+            {
+                ResetCardHighlight();
             }
         }
 
         private static bool CanAfford(CombatParticipant actor, SkillCardDefinition card)
         {
-            return actor.CanPayAp(card) && actor.currentMp >= card.mpCost && card.CanUse(actor);
+            return actor.CanPayAp(card) && card.CanUse(actor);
         }
 
         // Outlines the hand slot whose card is being played (picked,

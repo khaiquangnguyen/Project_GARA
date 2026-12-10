@@ -1,7 +1,6 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace GARA.Combat
 {
@@ -47,7 +46,6 @@ namespace GARA.Combat
         }
 
         [SerializeField] private Gauge hp = new();
-        [FormerlySerializedAs("mp")]
         [SerializeField] private Gauge ap = new();
 
         [Tooltip("A passive's number (e.g. the Mermaid's fans); hidden when none.")]

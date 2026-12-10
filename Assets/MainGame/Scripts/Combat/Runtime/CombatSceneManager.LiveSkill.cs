@@ -580,7 +580,7 @@ namespace GARA.Combat
                 var refunded = performance.WasAborted && card.refundOnAbort && stepsLanded == 0;
                 if (refunded)
                 {
-                    actor.RefundResources(card.costsX ? skillCardInputHost.XAp : card.apCost, card.mpCost);
+                    actor.RefundAp(card.costsX ? skillCardInputHost.XAp : card.apCost);
                 }
 
                 StartCoroutine(FinishLiveSkillCard(card, targets, performance, !refunded));
