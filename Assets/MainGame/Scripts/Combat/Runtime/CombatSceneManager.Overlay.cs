@@ -475,7 +475,7 @@ namespace GARA.Combat
 
         private static bool CanAfford(CombatParticipant actor, SkillCardDefinition card)
         {
-            return actor.currentAp >= card.MinApToPlay && actor.currentMp >= card.mpCost && card.CanUse(actor);
+            return actor.CanPayAp(card) && actor.currentMp >= card.mpCost && card.CanUse(actor);
         }
 
         // Outlines the hand slot whose card is being played (picked,

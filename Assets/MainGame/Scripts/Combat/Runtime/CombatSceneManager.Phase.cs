@@ -152,6 +152,8 @@ namespace GARA.Combat
 
             foreach (var participant in _battle.AllParticipants)
             {
+                participant.SetAp(startingAp);
+                participant.turnsStarted = 0;
                 participant.NotifyBattleStarted(_battle.QueryFor(participant));
             }
 
@@ -720,8 +722,8 @@ namespace GARA.Combat
                 return false;
             }
 
-            var ap = card.ApToSpend(_actor.currentAp);
-            if (_actor.currentAp < card.MinApToPlay || !_actor.TrySpendResources(ap, card.mpCost))
+            var ap = _actor.ApCostOf(card);
+            if (!_actor.CanPayAp(card) || !_actor.TrySpendResources(ap, card.mpCost))
             {
                 return false;
             }
@@ -963,6 +965,11 @@ namespace GARA.Combat
             // Statuses tick at the start of the actor's own phase. A still
             // stunned actor skips it, taking only the stun's tick damage.
             _actor.TickStatuses();
+            if (_actor.turnsStarted++ > 0)
+            {
+                _actor.GainAp(apPerTurn);
+            }
+
             _actor.Passives.NotifyTurnStarted(_actor);
 
             // After the passives, which may swap cards in hand (e.g. Catch

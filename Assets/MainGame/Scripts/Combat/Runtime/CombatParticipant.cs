@@ -96,6 +96,9 @@ namespace GARA.Combat
         public int currentAp;
         public int speed;
 
+        // Own turns begun this battle; AP income skips the first.
+        public int turnsStarted;
+
         public FormationSlot slot;
 
         public GameObject SceneRoot { get; private set; }
@@ -895,6 +898,24 @@ namespace GARA.Combat
             ApplyDamageCore(amount);
         }
 
+        // No AP pool (MaxAp 0, e.g. enemies): cards are free.
+        public bool UsesAp => GetCurrentStats().MaxAp.Value > 0;
+
+        public bool CanPayAp(SkillCardDefinition card) => !UsesAp || currentAp >= card.MinApToPlay;
+
+        // AP playing card would spend now; 0 for characters without AP.
+        public int ApCostOf(SkillCardDefinition card) => UsesAp ? card.ApToSpend(currentAp) : 0;
+
+        public void SetAp(int amount)
+        {
+            currentAp = Mathf.Clamp(amount, 0, GetCurrentStats().MaxAp.Value);
+        }
+
+        public void GainAp(int amount)
+        {
+            SetAp(currentAp + amount);
+        }
+
         public bool TrySpendAp(int amount)
         {
             if (amount < 0 || currentAp < amount)
@@ -942,12 +963,11 @@ namespace GARA.Combat
         }
 
         // Inverse of TrySpendResources — used only when a skill card opts
-        // into refundOnAbort and its input minigame was aborted. Not
-        // clamped to MaxAp/MaxMp since the amounts refunded were spent from
-        // this same participant moments earlier.
+        // into refundOnAbort and its input minigame was aborted. AP is
+        // clamped so an AP-less character never gains any.
         public void RefundResources(int apCost, int mpCost)
         {
-            currentAp += apCost;
+            GainAp(apCost);
             currentMp += mpCost;
             if (mpCost != 0)
             {

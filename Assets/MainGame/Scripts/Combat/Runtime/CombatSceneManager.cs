@@ -47,6 +47,15 @@ namespace GARA.Combat
         [Tooltip("Untargeted characters step back to this scene's retreat slots while an action plays.")]
         [SerializeField] private bool retreatIfNotTargeted;
 
+        [Header("Action Points")]
+        [Tooltip("AP each character with an AP pool starts a battle with (capped at its Max AP).")]
+        [Min(0)]
+        [SerializeField] private int startingAp = 3;
+
+        [Tooltip("AP gained at the start of each of the character's own turns after its first.")]
+        [Min(0)]
+        [SerializeField] private int apPerTurn = 2;
+
         [Header("Defense")]
         [Expandable]
         [SerializeField] private JumpSpec jumpSpec;
