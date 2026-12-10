@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.SkillCardDefinition
   cardId: frozen_tomato_combo
   displayName: Combo
-  description: Deal 2 dmg per hit to a foe.
+  description: Deal 10 dmg to a foe (8 hits).
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
@@ -52,3 +52,4 @@ MonoBehaviour:
       type: {class: FlatDamage, ns: GARA.Characters.Enemy, asm: GARA.Characters.Enemy}
       data:
         damage: 2
+        perHit: 0100000001000000010000000100000001000000010000000200000002000000

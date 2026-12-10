@@ -217,6 +217,10 @@ namespace GARA.Combat
                 var teleport = card.teleportBetweenSteps && !step.isFinale;
                 var swingMove = step.animation != null ? step.animation : card.animationSpec;
                 var parry = step.whiffs ? null : BeginParryAttempt(actor, executor, card, swingMove, stepTargets, OnParried);
+
+                // Which hit of this step's clip lands next (multi-hit clips
+                // impact on each, see ImpactOnEveryHit).
+                var nextHit = 0;
                 executor.PlayAction(state, stepTargets, positionMode, spec: step.animation, beforeAttack: BeforeAttack, teleport: teleport, parryWindow: ParryWindowOf(parry), onImpact: () =>
                 {
                     if (step.whiffs || cut)
@@ -248,6 +252,7 @@ namespace GARA.Combat
                     }
 
                     var move = swingMove;
+                    var hit = nextHit++;
                     executor.PlayHitFeedback(move != null ? move.HitFeedback : null);
                     if (step.isFinale && move is FinaleAttackAnimationSpec finale)
                     {
@@ -260,12 +265,12 @@ namespace GARA.Combat
                         // each on its own picks with its own projectile.
                         foreach (var landing in step.volley)
                         {
-                            Land(landing, TargetsOf(false, landing.index), landing.animation != null ? landing.animation : move);
+                            Land(landing, TargetsOf(false, landing.index), landing.animation != null ? landing.animation : move, hit);
                         }
                     }
                     else
                     {
-                        Land(step, stepTargets, move);
+                        Land(step, stepTargets, move, hit);
                     }
 
                     LandDrops();
@@ -293,7 +298,7 @@ namespace GARA.Combat
                     }
                 }
 
-                void Land(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move)
+                void Land(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move, int hit)
                 {
                     if (landing.isFinale && move is FinaleAttackAnimationSpec finale && finale.StatusCarrier != null)
                     {
@@ -301,22 +306,22 @@ namespace GARA.Combat
                         LaunchStatusCarrier(finale.StatusCarrier, actor, landing.effects, landingTargets, () =>
                         {
                             _projectilesInFlight = Mathf.Max(0, _projectilesInFlight - 1);
-                            ApplyStepEffects(landing, landingTargets, move);
+                            ApplyStepEffects(landing, landingTargets, move, hit);
                         });
                     }
                     else if (move != null && move.Projectile != null)
                     {
-                        LaunchProjectiles(landing, landingTargets, move);
+                        LaunchProjectiles(landing, landingTargets, move, hit);
                     }
                     else
                     {
-                        ApplyStepEffects(landing, landingTargets, move);
+                        ApplyStepEffects(landing, landingTargets, move, hit);
                     }
                 }
 
                 // One projectile per target; the step's effects land once the
                 // last one arrives.
-                void LaunchProjectiles(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move)
+                void LaunchProjectiles(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move, int hit)
                 {
                     var from = executor.Participant.SceneTransform;
                     var inFlight = 0;
@@ -335,18 +340,18 @@ namespace GARA.Combat
                             _projectilesInFlight = Mathf.Max(0, _projectilesInFlight - 1);
                             if (--inFlight == 0)
                             {
-                                ApplyStepEffects(landing, landingTargets, move);
+                                ApplyStepEffects(landing, landingTargets, move, hit);
                             }
                         });
                     }
 
                     if (inFlight == 0)
                     {
-                        ApplyStepEffects(landing, landingTargets, move);
+                        ApplyStepEffects(landing, landingTargets, move, hit);
                     }
                 }
 
-                void ApplyStepEffects(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move)
+                void ApplyStepEffects(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move, int hit)
                 {
                     if (landing.isFinale)
                     {
@@ -376,7 +381,7 @@ namespace GARA.Combat
                         {
                             if (effect != null)
                             {
-                                effect.ApplyEffect(new SkillEffectContext(battleQuery, actor, landingTargets, landing.performance));
+                                effect.ApplyEffect(new SkillEffectContext(battleQuery, actor, landingTargets, landing.performance, hit));
                             }
                         }
 
