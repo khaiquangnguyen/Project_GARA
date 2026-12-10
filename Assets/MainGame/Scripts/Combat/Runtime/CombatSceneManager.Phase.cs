@@ -702,7 +702,9 @@ namespace GARA.Combat
             }
 
             // Outlined as played from here until it finishes (or targeting is
-            // cancelled).
+            // cancelled). Once it's in use the hand loses focus: no card stays
+            // selected, and hover can't select one until selection is back
+            // (see CanAct).
             SetPlayingCardSlot(index);
             if (card.skipsTargetSelection)
             {
@@ -712,10 +714,12 @@ namespace GARA.Combat
                     return false;
                 }
 
+                ResetCardHighlight();
                 return true;
             }
 
             BeginTargetPicking(card, pool, requiredTargetCount, allowRepeats);
+            ResetCardHighlight();
             return true;
         }
 
