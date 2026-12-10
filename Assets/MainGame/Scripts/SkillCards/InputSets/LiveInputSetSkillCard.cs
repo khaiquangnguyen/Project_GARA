@@ -94,6 +94,12 @@ namespace GARA.SkillCards.InputSets
             return Steps[index].move;
         }
 
+        // A step's set finished with these effects triggered; called after
+        // its MoveFor, before they land (e.g. to track a pending mood flip).
+        protected internal virtual void OnStepTriggered(int index, IReadOnlyList<ISkillEffect> triggered)
+        {
+        }
+
         // The finale's move instead of animationSpec; null = animationSpec.
         protected internal virtual AttackAnimationSpec FinaleMove()
         {

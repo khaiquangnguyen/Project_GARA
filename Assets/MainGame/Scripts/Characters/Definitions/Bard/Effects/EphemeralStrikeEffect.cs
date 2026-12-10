@@ -4,8 +4,10 @@ using UnityEngine;
 
 namespace GARA.Characters.Bard
 {
-    // Feelings Are Ephemeral: hits a random foe and takes one stack of a
-    // random positive status off it; a foe with none takes the bigger hit.
+    // Feelings Are Ephemeral: hits the step's foe (the card picks one at
+    // random per step, so the thrown sun/cloud lands where the hit does) and
+    // takes one stack of a random positive status off it; a foe with none
+    // takes the bigger hit.
     [Serializable]
     public class EphemeralStrikeEffect : BardEffect
     {
@@ -17,13 +19,22 @@ namespace GARA.Characters.Bard
 
         public override void ApplyEffect(in SkillEffectContext context)
         {
-            var foes = PassiveEffectRunner.ResolveTargets(context.Battle, context.Self, SpecialTargetMode.MultiEnemyNoRepeat, 1);
-            if (foes.Count == 0)
+            if (context.Targets == null)
             {
                 return;
             }
 
-            var foe = foes[0];
+            foreach (var foe in context.Targets)
+            {
+                if (foe != null && !foe.IsDefeated)
+                {
+                    Strike(foe);
+                }
+            }
+        }
+
+        private void Strike(ICombatTarget foe)
+        {
             var positives = foe.Statuses.Select(status => status.kind).Where(kind => kind.IsPositive()).Distinct().ToList();
             if (positives.Count == 0)
             {

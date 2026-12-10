@@ -20,7 +20,7 @@ MonoBehaviour:
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
-  stepTargeting: 0
+  stepTargeting: 2
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
@@ -51,38 +51,40 @@ MonoBehaviour:
       timeLimit: 0
     move: {fileID: 0}
     effects:
-    - rid: 5100000000000000001
     - rid: 5100000000000000002
+    - rid: 5100000000000000001
   - clipSet: {fileID: 11400000, guid: 8968306ff1a64ac294dc47ac7717c854, type: 2}
     set:
       inputs: []
       timeLimit: 0
     move: {fileID: 0}
     effects:
-    - rid: 5100000000000000001
     - rid: 5100000000000000002
+    - rid: 5100000000000000001
   - clipSet: {fileID: 11400000, guid: 9e8eb2799df646e3a689ef6a69f18dcd, type: 2}
     set:
       inputs: []
       timeLimit: 0
     move: {fileID: 0}
     effects:
-    - rid: 5100000000000000001
     - rid: 5100000000000000002
+    - rid: 5100000000000000001
   - clipSet: {fileID: 11400000, guid: 0ebf9a072994410fa705fdee5aeb0cd4, type: 2}
     set:
       inputs: []
       timeLimit: 0
     move: {fileID: 0}
     effects:
-    - rid: 5100000000000000001
     - rid: 5100000000000000002
+    - rid: 5100000000000000001
   movesWaitForRun: 0
   clipSkeleton: {fileID: 11400000, guid: e85c250e9fbd8451ba0069e937643d8c, type: 2}
   setClearedClips: []
   totalTimeLimit: 0
   finaleEffects: []
   stepPerXAp: 1
+  joyStepMove: {fileID: 11400000, guid: 447edbe8953349959933258de41cf069, type: 2}
+  sadnessStepMove: {fileID: 11400000, guid: 3f99722702f640f78a9184df88c0db12, type: 2}
   references:
     version: 2
     RefIds:

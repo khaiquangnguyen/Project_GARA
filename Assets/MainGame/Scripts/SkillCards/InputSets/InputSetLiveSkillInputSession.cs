@@ -111,6 +111,7 @@ namespace GARA.SkillCards.InputSets
                 triggered = new List<ISkillEffect>();
             }
 
+            _card.OnStepTriggered(result.SetIndex, triggered);
             var performed = new SkillStep(move, _card.BuildPerformance(stepReport, _tiering, _scoreModel), triggered, false, result.SetIndex);
             if (_holdMoves)
             {

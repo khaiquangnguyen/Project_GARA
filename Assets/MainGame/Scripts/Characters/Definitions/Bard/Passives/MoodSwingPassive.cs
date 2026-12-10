@@ -42,18 +42,24 @@ namespace GARA.Characters.Bard
             }
 
             var current = moodSwing.CurrentOf(state);
-            state.current = change switch
-            {
-                MoodChange.ToJoy => Emotion.Joy,
-                MoodChange.ToSadness => Emotion.Sadness,
-                _ => current == Emotion.Joy ? Emotion.Sadness : Emotion.Joy
-            };
+            state.current = After(current, change);
             Debug.Log($"[{nameof(MoodSwingPassive)}] mood is now {state.current}.");
             if (state.current != current)
             {
                 EaseRandomNegative(character);
                 MoodChanged?.Invoke(character);
             }
+        }
+
+        // The emotion change turns current into.
+        public static Emotion After(Emotion current, MoodChange change)
+        {
+            return change switch
+            {
+                MoodChange.ToJoy => Emotion.Joy,
+                MoodChange.ToSadness => Emotion.Sadness,
+                _ => current == Emotion.Joy ? Emotion.Sadness : Emotion.Joy
+            };
         }
 
         private static void EaseRandomNegative(ICombatTarget character)

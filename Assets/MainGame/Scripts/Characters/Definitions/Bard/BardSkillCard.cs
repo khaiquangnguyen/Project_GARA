@@ -12,13 +12,23 @@ namespace GARA.Characters.Bard
     // effect lands: a step with effects, and the finale. Effects are Bard
     // effects (DualEmotionEffect, MoodChangeEffect or a BardEffect). A card
     // can swap in its own finale per mood (e.g. Shared Feelings flying a
-    // copy of the Bard's sun or rain cloud to its targets).
+    // copy of the Bard's sun or rain cloud to its targets), and its step
+    // move per mood (e.g. Feelings Are Ephemeral throwing the old mood's).
     [CreateAssetMenu(menuName = "GARA/Characters/Bard/Song Card", fileName = "SongCard")]
     public class BardSkillCard : LiveInputSetSkillCard
     {
         [Tooltip("Costs-X cards: asks for one code per AP spent, going through the steps in order (and around again).")]
         [SerializeField]
         private bool stepPerXAp;
+
+        [Header("Step move (optional, per mood)")]
+        [Tooltip("Played on a step with effects in Joy (the mood before that step's flip) instead of the Bard's shared joy special. Unset = the shared one.")]
+        [SerializeField]
+        private AttackAnimationSpec joyStepMove;
+
+        [Tooltip("Played on a step with effects in Sadness (the mood before that step's flip) instead of the Bard's shared sadness special. Unset = the shared one.")]
+        [SerializeField]
+        private AttackAnimationSpec sadnessStepMove;
 
         [Header("Finale (optional, per mood)")]
         [Tooltip("Played as the finale in Joy instead of the Bard's shared joy special. Unset = the shared one.")]
@@ -35,6 +45,11 @@ namespace GARA.Characters.Bard
 
         [System.NonSerialized]
         private PassiveRuntimeSet _passives;
+
+        // The mood once every triggered step so far has landed: steps queue,
+        // so a later code can finish before an earlier flip lands.
+        [System.NonSerialized]
+        private Emotion _mood;
 
         // Every code's move plays out, even when the next is cleared first.
         protected override bool StepsPlayInOrder => true;
@@ -76,6 +91,7 @@ namespace GARA.Characters.Bard
         {
             _bard = host.Actor as Bard;
             _passives = host.Passives;
+            _mood = MoodSwingPassive.EmotionOf(_passives);
             var authored = base.StepsFor(host);
             if (!stepPerXAp || !costsX || authored.Length == 0)
             {
@@ -94,19 +110,36 @@ namespace GARA.Characters.Bard
         protected override AttackAnimationSpec MoveFor(int index)
         {
             var effects = Steps[index].effects;
-            return effects != null && effects.Length > 0 ? CurrentSpecial() : null;
+            if (effects == null || effects.Length == 0)
+            {
+                return null;
+            }
+
+            var own = _mood == Emotion.Joy ? joyStepMove : sadnessStepMove;
+            return own != null ? own : CurrentSpecial();
         }
 
-        // Read at the finale, so it follows the mood the Bard is in then.
+        protected override void OnStepTriggered(int index, IReadOnlyList<ISkillEffect> triggered)
+        {
+            foreach (var effect in triggered)
+            {
+                if (effect is MoodChangeEffect moodChange)
+                {
+                    _mood = MoodSwingPassive.After(_mood, moodChange.change);
+                }
+            }
+        }
+
+        // Read at the finale, so it follows the mood after every step.
         protected override AttackAnimationSpec FinaleMove()
         {
-            var own = MoodSwingPassive.EmotionOf(_passives) == Emotion.Joy ? joyFinale : sadnessFinale;
+            var own = _mood == Emotion.Joy ? joyFinale : sadnessFinale;
             return own != null ? own : CurrentSpecial();
         }
 
         private AttackAnimationSpec CurrentSpecial()
         {
-            return _bard != null ? _bard.SpecialFor(MoodSwingPassive.EmotionOf(_passives)) : null;
+            return _bard != null ? _bard.SpecialFor(_mood) : null;
         }
 
         protected override void OnValidate()
