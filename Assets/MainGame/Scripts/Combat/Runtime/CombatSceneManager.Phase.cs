@@ -868,6 +868,11 @@ namespace GARA.Combat
                     return;
                 }
 
+                ApplyOnStage(targets, ApplyEffects);
+            }
+
+            void ApplyEffects()
+            {
                 CombatParticipant.DamageSource = actingParticipant;
                 try
                 {
@@ -944,7 +949,7 @@ namespace GARA.Combat
             }
 
             yield return ReturnRetreated();
-            yield return new WaitUntil(() => !_actorExecutor.IsBusy && _finaleDancersPending <= 0 && _projectilesInFlight <= 0);
+            yield return new WaitUntil(() => !_actorExecutor.IsBusy && _finaleDancersPending <= 0 && _projectilesInFlight <= 0 && _effectsAwaitingReturn <= 0);
             SyncMirrorFigures();
             _finaleDancersPending = 0;
             RefreshHand();

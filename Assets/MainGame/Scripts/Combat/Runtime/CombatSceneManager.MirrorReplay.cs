@@ -378,18 +378,22 @@ namespace GARA.Combat
 
                     var move = mirrorStep.step.animation != null ? mirrorStep.step.animation : card.animationSpec;
                     executor.PlayHitFeedback(move != null ? move.HitFeedback : null);
-                    CombatParticipant.DamageSource = actor;
-                    try
+                    var landingTargets = targets;
+                    ApplyOnStage(landingTargets, () =>
                     {
-                        foreach (var effect in mirrorStep.step.effects ?? System.Array.Empty<ISkillEffect>())
+                        CombatParticipant.DamageSource = actor;
+                        try
                         {
-                            effect?.ApplyEffect(new SkillEffectContext(battleQuery, actor, targets, mirrorStep.step.performance));
+                            foreach (var effect in mirrorStep.step.effects ?? System.Array.Empty<ISkillEffect>())
+                            {
+                                effect?.ApplyEffect(new SkillEffectContext(battleQuery, actor, landingTargets, mirrorStep.step.performance));
+                            }
                         }
-                    }
-                    finally
-                    {
-                        CombatParticipant.DamageSource = null;
-                    }
+                        finally
+                        {
+                            CombatParticipant.DamageSource = null;
+                        }
+                    });
                 });
             }
 

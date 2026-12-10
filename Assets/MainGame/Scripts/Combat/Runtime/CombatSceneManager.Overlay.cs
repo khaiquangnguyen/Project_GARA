@@ -112,12 +112,14 @@ namespace GARA.Combat
         [Tooltip("Spawned on each enemy's HP heart anchor at battle start; only shown while that enemy is targeted.")]
         [SerializeField] private HpHeartView enemyHpHeartPrefab;
 
-        [Header("Player Status Bars")]
-        [Tooltip("Spawned under each player character at battle start; always shown.")]
-        [SerializeField] private StatusBarView playerStatusBarPrefab;
+        [Header("Status Bars")]
+        [Tooltip("Spawned under every character (both sides) at battle start; always shown until that character is defeated.")]
+        [FormerlySerializedAs("playerStatusBarPrefab")]
+        [SerializeField] private StatusBarView statusBarPrefab;
 
         [Tooltip("From the character's starting spot, used when its definition has no statusBarAnchor.")]
-        [SerializeField] private Vector3 playerStatusBarOffset = new(-0.56f, -0.81f, 0f);
+        [FormerlySerializedAs("playerStatusBarOffset")]
+        [SerializeField] private Vector3 statusBarOffset = new(-0.56f, -0.81f, 0f);
 
         [Header("Turn Order Bar")]
         [Tooltip("Played when a skill card starts performing: pulls the turn-order bar (panel and avatars) up off the screen.")]
@@ -241,6 +243,7 @@ namespace GARA.Combat
                 // turns it off, while the event itself still broadcasts.
                 if (fadeIfNotTargeted)
                 {
+                    TargetedStateEvent.NotTargetedOpacity = notTargetedOpacity;
                     CloneEffectOntoEveryCharacter(playerNotTargetedEffectTemplate, enemyNotTargetedEffectTemplate);
                 }
 
@@ -259,7 +262,7 @@ namespace GARA.Combat
                 CloneEffectOntoEveryCharacter(playerNoirifiedEffectTemplate, enemyNoirifiedEffectTemplate);
                 CloneEffectOntoEveryCharacter(playerExorcisedEffectTemplate, enemyExorcisedEffectTemplate);
                 SpawnEnemyHpHearts();
-                SpawnPlayerStatusBars();
+                SpawnStatusBars();
                 _hasClonedCharacterEffects = true;
             }
 
@@ -324,25 +327,20 @@ namespace GARA.Combat
         }
 
         // Unanchored bars stay at the starting spot, so lunges don't drag them.
-        private void SpawnPlayerStatusBars()
+        private void SpawnStatusBars()
         {
-            if (playerStatusBarPrefab == null)
+            if (statusBarPrefab == null)
             {
                 return;
             }
 
             foreach (var (participant, executor) in _executors)
             {
-                if (participant.faction != FactionTag.Player)
-                {
-                    continue;
-                }
-
                 var definition = executor.GetComponent<CharacterDefinition>();
                 var anchor = definition != null ? definition.statusBarAnchor : null;
                 var bar = anchor != null
-                    ? Instantiate(playerStatusBarPrefab, anchor, false)
-                    : Instantiate(playerStatusBarPrefab, executor.transform.position + playerStatusBarOffset, Quaternion.identity, transform);
+                    ? Instantiate(statusBarPrefab, anchor, false)
+                    : Instantiate(statusBarPrefab, executor.transform.position + statusBarOffset, Quaternion.identity, transform);
                 _statusBars[participant] = bar;
                 RefreshStatusBar(participant);
             }
@@ -361,25 +359,21 @@ namespace GARA.Combat
             }
         }
 
-        // Only the player-controlled actor's bar shows, plus the bars of any
-        // allies its skill is targeting; never a defeated one's.
+        // Every character's bar (HP + AP) shows all the time, on both
+        // sides; only a defeated character's is hidden.
         private void RefreshStatusBarVisibility()
         {
-            var playerActor = _actor != null && _actor.IsPlayerControlled ? _actor : null;
             foreach (var (participant, bar) in _statusBars)
             {
                 if (bar != null)
                 {
-                    var shown = playerActor != null
-                        && !participant.IsDefeated
-                        && (participant == playerActor || _targetDisplayTargets.Contains(participant));
-                    bar.gameObject.SetActive(shown);
+                    bar.gameObject.SetActive(!participant.IsDefeated);
                 }
             }
         }
 
-        // Shows the per-character target displays (the HP heart and ally
-        // status bars) on exactly these participants, unless defeated, and
+        // Shows the per-character target displays (the enemy HP heart) on
+        // exactly these participants, unless defeated, and
         // hides them everywhere else. New target-only displays get toggled
         // here too.
         private void ShowTargetDisplays(IEnumerable<CombatParticipant> targets)

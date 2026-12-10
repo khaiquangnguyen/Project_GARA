@@ -146,7 +146,7 @@ namespace GARA.Combat
         [Tooltip("Real seconds before the first note (passives can add more).")]
         [Min(0f)]
         [SerializeField]
-        private float sequenceLeadIn = 0.3f;
+        private float sequenceLeadIn = 0.6f;
 
         [Tooltip("Ease time takes from normal down to the slow over the base lead-in; the reaction opens that much swing earlier.")]
         [SerializeField]

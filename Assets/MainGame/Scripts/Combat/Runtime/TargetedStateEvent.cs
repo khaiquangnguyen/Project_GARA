@@ -14,6 +14,11 @@ namespace GARA.Combat
     // runtime types beyond "which GameObject is this about."
     public readonly struct TargetedStateEvent
     {
+        // Opacity a not-targeted character fades to, for listeners that dim
+        // (see OnNotTargetedEffect); set from CombatSceneManager's
+        // notTargetedOpacity. Scene-wide, so it isn't carried per event.
+        public static float NotTargetedOpacity = 1f;
+
         public readonly GameObject sceneRoot;
         public readonly bool isTargeted;
 

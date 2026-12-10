@@ -98,7 +98,7 @@ namespace GARA.Characters
         [Tooltip("Where this enemy's HP heart sits.")]
         public Transform hpHeartAnchor;
 
-        [Header("Status Bar (players)")]
+        [Header("Status Bar")]
         [Tooltip("Optional: the status bar follows this. Unset, it stays at the character's starting spot.")]
         public Transform statusBarAnchor;
 

@@ -354,6 +354,11 @@ namespace GARA.Combat
 
                 void ApplyStepEffects(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move, int hit)
                 {
+                    ApplyOnStage(landingTargets, () => ApplyStepEffectsOnStage(landing, landingTargets, move, hit));
+                }
+
+                void ApplyStepEffectsOnStage(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move, int hit)
+                {
                     if (landing.isFinale)
                     {
                         PlayFinaleTargetEffect(move, landingTargets);

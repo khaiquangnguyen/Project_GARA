@@ -88,7 +88,26 @@ public class OnNotTargetedEffect : MonoBehaviour, MMEventListener<TargetedStateE
         }
         else
         {
+            ApplyFadeOpacity(TargetedStateEvent.NotTargetedOpacity);
             OnTrigger();
+        }
+    }
+
+    // How far the fade dims this character (CombatSceneManager's
+    // notTargetedOpacity): every skeleton alpha feedback fades to it.
+    private void ApplyFadeOpacity(float opacity)
+    {
+        if (feedback == null)
+        {
+            return;
+        }
+
+        foreach (var f in feedback.FeedbacksList)
+        {
+            if (f is MMF_SkeletonAlpha skeletonAlphaFeedback)
+            {
+                skeletonAlphaFeedback.DestinationAlpha = opacity;
+            }
         }
     }
 

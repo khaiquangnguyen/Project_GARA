@@ -29,6 +29,10 @@ namespace GARA.Combat
         // resolving waits for them.
         private int _finaleDancersPending;
 
+        // Effects held back until a stepped-back character they land on is
+        // back on stage; resolving waits for them.
+        private int _effectsAwaitingReturn;
+
         private void RetreatUninvolved(CombatParticipant actor, IReadOnlyList<ICombatTarget> targets)
         {
             if (!retreatIfNotTargeted)
@@ -151,6 +155,51 @@ namespace GARA.Combat
             _retreated.Clear();
         }
 
+        // Effects never land on someone standing at the back: any of these
+        // affected characters still retreated walks back to its spot on
+        // stage first (unfaded), and apply runs once they've all arrived.
+        // With no one to bring back, apply runs right away.
+        private void ApplyOnStage(IEnumerable<ICombatTarget> affected, System.Action apply)
+        {
+            var returning = affected.OfType<CombatParticipant>()
+                .Where(participant => _retreated.Contains(participant) && !participant.IsDefeated)
+                .Distinct()
+                .ToList();
+            if (returning.Count == 0)
+            {
+                apply();
+                return;
+            }
+
+            _effectsAwaitingReturn++;
+            StartCoroutine(ReturnThenApply(returning, apply));
+        }
+
+        private IEnumerator ReturnThenApply(List<CombatParticipant> returning, System.Action apply)
+        {
+            foreach (var participant in returning)
+            {
+                _retreated.Remove(participant);
+                MMEventManager.TriggerEvent(new TargetedStateEvent(participant.SceneRoot, true));
+                _executors[participant].ReturnFromRetreat();
+            }
+
+            yield return new WaitUntil(() => returning.All(participant => participant.IsDefeated || !_executors[participant].IsBusy));
+            foreach (var participant in returning)
+            {
+                ResetSortingOrder(participant);
+            }
+
+            try
+            {
+                apply();
+            }
+            finally
+            {
+                _effectsAwaitingReturn = Mathf.Max(0, _effectsAwaitingReturn - 1);
+            }
+        }
+
         // Safety rail for an aborted card: puts everyone retreated straight
         // back into formation rather than leaving them stranded.
         private void SnapRetreatedBack()
@@ -166,6 +215,7 @@ namespace GARA.Combat
             }
 
             _retreated.Clear();
+            _effectsAwaitingReturn = 0;
         }
     }
 }

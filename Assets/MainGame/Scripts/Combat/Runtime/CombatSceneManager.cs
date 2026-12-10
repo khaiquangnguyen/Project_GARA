@@ -41,6 +41,10 @@ namespace GARA.Combat
         [Tooltip("Untargeted characters are dimmed while an action plays.")]
         [SerializeField] private bool fadeIfNotTargeted = true;
 
+        [Tooltip("Opacity untargeted characters fade to (with fadeIfNotTargeted on): 1 keeps them fully opaque, 0 hides them.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float notTargetedOpacity = 1f;
+
         [Tooltip("Untargeted characters shrink while an action plays.")]
         [SerializeField] private bool shrinkIfNotTargeted;
 

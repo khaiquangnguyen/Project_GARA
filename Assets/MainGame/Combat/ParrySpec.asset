@@ -157,7 +157,7 @@ MonoBehaviour:
   knockbackSquashDamping: 0.35
   knockbackSquashFrequency: 4
   staggerSeconds: 0.5
-  sequenceLeadIn: 0.3
+  sequenceLeadIn: 0.6
   sequenceSlowRampEase:
     MMTweenDefinitionType: 0
     MMTweenCurve: 0
