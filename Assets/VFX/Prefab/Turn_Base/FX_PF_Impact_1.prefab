@@ -5063,8 +5063,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 6.1815934
-      minScalar: 3.2726083
+      scalar: 6.1
+      minScalar: 3.2
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -5145,8 +5145,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 0.61815935
-      minScalar: 0.29089853
+      scalar: 0.6
+      minScalar: 0.3
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -5271,7 +5271,7 @@ ParticleSystem:
     gravityModifier:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 1.0908694
+      scalar: 1
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -5459,9 +5459,9 @@ ParticleSystem:
       time: 0
       countCurve:
         serializedVersion: 3
-        minMaxState: 0
-        scalar: 4
-        minScalar: 30
+        minMaxState: 3
+        scalar: 6
+        minScalar: 4
         maxCurve:
           serializedVersion: 2
           m_Curve:
@@ -6717,7 +6717,7 @@ ParticleSystem:
         m_NumAlphaKeys: 2
     range: {x: 0, y: 1}
   CollisionModule:
-    enabled: 1
+    enabled: 0
     serializedVersion: 4
     type: 1
     collisionMode: 0
