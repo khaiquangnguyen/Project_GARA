@@ -5,7 +5,8 @@
     "spine-unity",
     "spine-csharp",
     "NaughtyAttributes.Core",
-    "GARA.Input"
+    "GARA.Input",
+    "GARA.Audio"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

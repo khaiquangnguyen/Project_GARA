@@ -89,6 +89,7 @@ namespace GARA.Combat
                 yield return null;
             }
 
+            spec.HitSound.Play();
             try
             {
                 onLanded?.Invoke();

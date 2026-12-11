@@ -17,7 +17,8 @@
     "GARA.Input",
     "DistantLands.Lumen.Runtime",
     "GARA.SkillCards.QuickTime",
-    "Unity.Cinemachine"
+    "Unity.Cinemachine",
+    "GARA.Audio"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using GARA.Audio;
 using GARA.Characters;
 using NaughtyAttributes;
 using UnityEngine;
@@ -44,6 +45,7 @@ namespace GARA.Combat
         private CharacterStateContext _context;
         private bool _impactInvoked;
         private bool _impactOnEveryHit;
+        private AttackAnimationSpec _playingSpec;
 
         // Impact on the first frame, for a move with Impact At Start.
         private bool _impactPending;
@@ -60,7 +62,9 @@ namespace GARA.Combat
             _impactOnEveryHit = (skillCard != null && skillCard.ImpactOnEveryHit)
                                 || (NextSpec != null && NextSpec.ImpactOnEveryHit);
             var impactAtStart = NextSpec != null ? NextSpec.ImpactAtStart : DefaultSpec != null && DefaultSpec.ImpactAtStart;
+            _playingSpec = NextSpec;
             base.Enter(context);
+            _playingSpec?.SwingSound.Play();
             _context = context;
             _impactInvoked = false;
             _impactPending = impactAtStart;
@@ -110,6 +114,7 @@ namespace GARA.Combat
             if (_impactOnEveryHit)
             {
                 _impactInvoked = true;
+                PlayHitSound();
                 _context.OnImpact?.Invoke();
                 return;
             }
@@ -140,7 +145,17 @@ namespace GARA.Combat
             }
 
             _impactInvoked = true;
+            PlayHitSound();
             _context.OnImpact?.Invoke();
+        }
+
+        // A projectile's hit sound plays when it lands (ProjectileFlight).
+        private void PlayHitSound()
+        {
+            if (_playingSpec != null && _playingSpec.Projectile == null)
+            {
+                _playingSpec.HitSound.Play();
+            }
         }
     }
 }

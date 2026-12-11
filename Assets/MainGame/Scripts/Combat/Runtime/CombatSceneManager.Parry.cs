@@ -67,6 +67,9 @@ namespace GARA.Combat
 
         private ParryAttempt _pendingParryAttempt;
         private ParryReaction _parryReaction;
+
+        // True while a parry reaction takes input (its own sounds play).
+        public static bool IsParryReactionOpen { get; private set; }
         private Coroutine _parryReactionRoutine;
         private Coroutine _parryHitstopZoomRoutine;
         private CinemachineCamera _parryZoomCamera;
@@ -230,6 +233,7 @@ namespace GARA.Combat
             reaction.AutoPlay = _debugForceParry ? _debugParryAutoPlay : AutoPlayMode.Off;
             _pendingParryAttempt = attempt;
             _parryReaction = reaction;
+            IsParryReactionOpen = true;
             _parryReactionRoutine = StartCoroutine(RunParryReaction(attempt, reaction));
         }
 
@@ -294,7 +298,14 @@ namespace GARA.Combat
             {
                 MMTimeScaleEvent.Trigger(MMTimeScaleMethods.For, parrySpec.SlowTimeScale, 0f, false, 0f, true);
             }
-            void PlayInputStep() => PlayParryInputStep(attempt.inputStepSeconds);
+            var inputsCleared = 0;
+            void PlayInputStep()
+            {
+                parrySpec.InputSound.Play(1f + parrySpec.InputPitchStep * inputsCleared++);
+                PlayParryInputStep(attempt.inputStepSeconds);
+            }
+
+            parrySpec.OpenSound.Play();
             reaction.InputCleared += PlayInputStep;
             var maxSeconds = reaction.MaxSeconds;
             var elapsed = 0f;
@@ -317,10 +328,12 @@ namespace GARA.Combat
             EndParryReaction();
             if (succeeded)
             {
+                parrySpec.SuccessSound.Play();
                 ResolveParrySuccess(attempt);
             }
             else
             {
+                parrySpec.FailSound.Play();
                 ResolveParryFailure(attempt);
             }
         }
@@ -344,6 +357,7 @@ namespace GARA.Combat
             MMTimeScaleEvent.Reset();
             _parryReaction?.End();
             _parryReaction = null;
+            IsParryReactionOpen = false;
             _pendingParryAttempt = null;
         }
 

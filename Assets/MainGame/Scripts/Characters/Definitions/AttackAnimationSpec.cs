@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GARA.Audio;
 using GARA.Input;
 using Spine.Unity;
 using UnityEngine;
@@ -34,6 +35,15 @@ namespace GARA.Characters
         [Tooltip("Impact as soon as the move starts instead of on a \"hit\" event — for clips with none (e.g. an idle that throws a projectile).")]
         [SerializeField]
         private bool impactAtStart;
+
+        [Header("Sound")]
+        [Tooltip("Plays when the clip starts (wind-up, whoosh).")]
+        [SerializeField]
+        private SoundCue swingSound = new();
+
+        [Tooltip("Plays on each impact; with a projectile, when it lands instead.")]
+        [SerializeField]
+        private SoundCue hitSound = new();
 
         [Header("Projectile")]
         [Tooltip("Prefab flown from the attacker to each target on this move's hit in a live card; the hit's effects land when it arrives. Unset = they land at once.")]
@@ -90,6 +100,8 @@ namespace GARA.Characters
         public string AnimationName => animationName;
         public float Range => range;
         public GameObject HitFeedback => hitFeedback;
+        public SoundCue SwingSound => swingSound;
+        public SoundCue HitSound => hitSound;
         public bool ImpactOnEveryHit => impactOnEveryHit;
         public bool ImpactAtStart => impactAtStart;
         public GameObject Projectile => projectile;

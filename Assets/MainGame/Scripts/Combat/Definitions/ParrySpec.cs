@@ -1,3 +1,4 @@
+using GARA.Audio;
 using GARA.Rhythm;
 using MoreMountains.Tools;
 using UnityEngine;
@@ -31,6 +32,26 @@ namespace GARA.Combat
         [Min(0.05f)]
         [SerializeField]
         private float inputStepTimeScale = 1f;
+
+        [Header("Sound")]
+        [Tooltip("Plays when the parry reaction opens.")]
+        [SerializeField]
+        private SoundCue openSound = new();
+
+        [Tooltip("Plays on each correct parry input; pitch rises per input.")]
+        [SerializeField]
+        private SoundCue inputSound = new();
+
+        [Tooltip("Pitch added per correct input after the first.")]
+        [Range(0f, 0.2f)]
+        [SerializeField]
+        private float inputPitchStep = 0.06f;
+
+        [SerializeField]
+        private SoundCue successSound = new();
+
+        [SerializeField]
+        private SoundCue failSound = new();
 
         [Header("Parry Success")]
         [Tooltip("Played on each defender credited with the parry, only when it succeeds.")]
@@ -182,6 +203,11 @@ namespace GARA.Combat
         [SerializeField]
         private float setSecondsPerInput = 0.2f;
 
+        public SoundCue OpenSound => openSound;
+        public SoundCue InputSound => inputSound;
+        public float InputPitchStep => inputPitchStep;
+        public SoundCue SuccessSound => successSound;
+        public SoundCue FailSound => failSound;
         public GameObject SuccessVfx => successVfx;
         public float SuccessHitstopSeconds => successHitstopSeconds;
         public float SuccessHitstopZoom => successHitstopZoom;
