@@ -1,3 +1,4 @@
+using GARA.Audio;
 using UnityEngine;
 
 namespace GARA.Characters
@@ -26,9 +27,14 @@ namespace GARA.Characters
         [SerializeField]
         private GameObject statusCarrier;
 
+        [Tooltip("Crowd reaction layered over the finale's first hit, e.g. applause.")]
+        [SerializeField]
+        private SoundCue cheerSound = new SoundCue();
+
         public GameObject LightEffect => lightEffect;
         public GameObject PerfectAnnouncementDrop => perfectAnnouncementDrop;
         public GameObject TargetEffect => targetEffect;
         public GameObject StatusCarrier => statusCarrier;
+        public SoundCue CheerSound => cheerSound;
     }
 }
