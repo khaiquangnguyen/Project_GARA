@@ -13,7 +13,7 @@ namespace GARA.Audio
 
         public static float MasterVolume { get; set; } = 1f;
 
-        public static void Play(SoundCue cue, float pitch = 1f)
+        public static void Play(SoundCue cue, float pitch = 1f, float volumeScale = 1f)
         {
             if (cue == null || !cue.IsSet)
             {
@@ -29,7 +29,7 @@ namespace GARA.Audio
             var source = NextSource();
             source.pitch = cue.pitch * pitch * (1f + Random.Range(-cue.pitchJitter, cue.pitchJitter));
             source.panStereo = Random.Range(-cue.panJitter, cue.panJitter);
-            var volume = cue.volume * (1f - Random.Range(0f, cue.volumeJitter));
+            var volume = cue.volume * volumeScale * (1f - Random.Range(0f, cue.volumeJitter));
             source.PlayOneShot(clip, volume * MasterVolume);
         }
 

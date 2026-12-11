@@ -298,10 +298,14 @@ namespace GARA.Combat
             {
                 MMTimeScaleEvent.Trigger(MMTimeScaleMethods.For, parrySpec.SlowTimeScale, 0f, false, 0f, true);
             }
+            // Each correct input plays the same hit, louder and higher toward
+            // the last: a lead-in to the clang.
             var inputsCleared = 0;
             void PlayInputStep()
             {
-                parrySpec.InputSound.Play(1f + parrySpec.InputPitchStep * inputsCleared++);
+                var progress = reaction.InputCount > 1 ? Mathf.Clamp01((float)inputsCleared / (reaction.InputCount - 1)) : 1f;
+                parrySpec.InputSound.Play(1f + parrySpec.InputPitchStep * inputsCleared, Mathf.Lerp(parrySpec.InputStartVolume, 1f, progress));
+                inputsCleared++;
                 PlayParryInputStep(attempt.inputStepSeconds);
             }
 
@@ -329,6 +333,7 @@ namespace GARA.Combat
             if (succeeded)
             {
                 parrySpec.SuccessSound.Play();
+                parrySpec.SuccessRingSound.Play();
                 ResolveParrySuccess(attempt);
             }
             else

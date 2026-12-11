@@ -38,7 +38,7 @@ namespace GARA.Combat
         [SerializeField]
         private SoundCue openSound = new();
 
-        [Tooltip("Plays on each correct parry input; pitch rises per input.")]
+        [Tooltip("Plays on each correct parry input, building up (louder, higher) toward the last one.")]
         [SerializeField]
         private SoundCue inputSound = new();
 
@@ -47,8 +47,18 @@ namespace GARA.Combat
         [SerializeField]
         private float inputPitchStep = 0.06f;
 
+        [Tooltip("Volume of the first input, as a share of the last one's.")]
+        [Range(0f, 1f)]
+        [SerializeField]
+        private float inputStartVolume = 0.45f;
+
+        [Tooltip("The clang on a successful parry.")]
         [SerializeField]
         private SoundCue successSound = new();
+
+        [Tooltip("Layered under the clang for its ring, e.g. a bell.")]
+        [SerializeField]
+        private SoundCue successRingSound = new();
 
         [SerializeField]
         private SoundCue failSound = new();
@@ -206,7 +216,9 @@ namespace GARA.Combat
         public SoundCue OpenSound => openSound;
         public SoundCue InputSound => inputSound;
         public float InputPitchStep => inputPitchStep;
+        public float InputStartVolume => inputStartVolume;
         public SoundCue SuccessSound => successSound;
+        public SoundCue SuccessRingSound => successRingSound;
         public SoundCue FailSound => failSound;
         public GameObject SuccessVfx => successVfx;
         public float SuccessHitstopSeconds => successHitstopSeconds;

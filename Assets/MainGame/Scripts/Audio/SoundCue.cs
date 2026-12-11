@@ -43,7 +43,9 @@ namespace GARA.Audio
 
         public bool IsSet => clips != null && clips.Length > 0;
 
-        public void Play(float pitch = 1f)
+        // pitch and volumeScale multiply the cue's own, e.g. to build up a
+        // run of hits.
+        public void Play(float pitch = 1f, float volumeScale = 1f)
         {
             var now = Time.unscaledTime;
             if (now - _lastPlayTime < minInterval)
@@ -52,7 +54,7 @@ namespace GARA.Audio
             }
 
             _lastPlayTime = now;
-            SfxPlayer.Play(this, pitch);
+            SfxPlayer.Play(this, pitch, volumeScale);
         }
 
         // A random clip, skipping the last one picked when there's a choice.
