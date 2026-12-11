@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using GARA.Audio;
 using UnityEngine;
 
 namespace GARA.Characters.Bard
@@ -12,6 +13,15 @@ namespace GARA.Characters.Bard
     public class MoodSwingPassive : PassiveDefinition<MoodSwingState>
     {
         [SerializeField] private Emotion startingEmotion = Emotion.Joy;
+
+        [Header("Sound")]
+        [Tooltip("Replaces the Bard's attack hit sounds while in Joy.")]
+        [SerializeField]
+        private SoundCue joyHitSound = new();
+
+        [Tooltip("Replaces the Bard's attack hit sounds while in Sadness.")]
+        [SerializeField]
+        private SoundCue sadnessHitSound = new();
 
         // Raised with the character whose mood just changed.
         public static event Action<ICombatTarget> MoodChanged;
@@ -31,6 +41,19 @@ namespace GARA.Characters.Bard
         public static Emotion EmotionOf(PassiveRuntimeSet passives)
         {
             return TryFind(passives, out var moodSwing, out var state) ? moodSwing.CurrentOf(state) : Emotion.Joy;
+        }
+
+        // The hit sound for character's current mood; null when it has no
+        // Mood Swing or that mood's cue is unset.
+        public static SoundCue HitSoundOf(ICombatTarget character)
+        {
+            if (!TryFind(character?.Passives, out var moodSwing, out var state))
+            {
+                return null;
+            }
+
+            var cue = moodSwing.CurrentOf(state) == Emotion.Joy ? moodSwing.joyHitSound : moodSwing.sadnessHitSound;
+            return cue.IsSet ? cue : null;
         }
 
         // No-op when character has no Mood Swing passive.

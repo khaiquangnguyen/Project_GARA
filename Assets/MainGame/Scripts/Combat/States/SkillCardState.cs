@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
-using GARA.Audio;
 using GARA.Characters;
+using GARA.Characters.Bard;
 using NaughtyAttributes;
 using UnityEngine;
 
@@ -150,11 +150,12 @@ namespace GARA.Combat
         }
 
         // A projectile's hit sound plays when it lands (ProjectileFlight).
+        // The Bard's mood picks its own hit sound (MoodSwingPassive).
         private void PlayHitSound()
         {
             if (_playingSpec != null && _playingSpec.Projectile == null)
             {
-                _playingSpec.HitSound.Play();
+                (MoodSwingPassive.HitSoundOf(_context.Self) ?? _playingSpec.HitSound).Play();
             }
         }
     }

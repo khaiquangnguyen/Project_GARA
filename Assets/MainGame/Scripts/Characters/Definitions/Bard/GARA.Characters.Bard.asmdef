@@ -6,7 +6,8 @@
     "GARA.SkillCards.InputSets",
     "GARA.InputSets",
     "GARA.Input",
-    "NaughtyAttributes.Core"
+    "NaughtyAttributes.Core",
+    "GARA.Audio"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

@@ -27,7 +27,7 @@ namespace GARA.Audio
             }
 
             var source = NextSource();
-            source.pitch = pitch * (1f + Random.Range(-cue.pitchJitter, cue.pitchJitter));
+            source.pitch = cue.pitch * pitch * (1f + Random.Range(-cue.pitchJitter, cue.pitchJitter));
             source.panStereo = Random.Range(-cue.panJitter, cue.panJitter);
             var volume = cue.volume * (1f - Random.Range(0f, cue.volumeJitter));
             source.PlayOneShot(clip, volume * MasterVolume);

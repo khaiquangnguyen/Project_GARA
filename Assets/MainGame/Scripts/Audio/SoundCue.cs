@@ -15,6 +15,10 @@ namespace GARA.Audio
         [Range(0f, 1f)]
         public float volume = 1f;
 
+        [Tooltip("Base pitch, e.g. 1.12 a bit higher, 0.84 a bit lower.")]
+        [Range(0.25f, 3f)]
+        public float pitch = 1f;
+
         [Tooltip("Random pitch offset either way, e.g. 0.05 = 0.95..1.05.")]
         [Range(0f, 0.5f)]
         public float pitchJitter = 0.05f;
