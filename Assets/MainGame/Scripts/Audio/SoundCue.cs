@@ -17,10 +17,24 @@ namespace GARA.Audio
         [Range(0f, 0.5f)]
         public float pitchJitter = 0.05f;
 
+        [Tooltip("Ignores calls closer together than this (real seconds), so bursts don't stack.")]
+        [Min(0f)]
+        public float minInterval = 0.05f;
+
+        [NonSerialized]
+        private float _lastPlayTime = float.NegativeInfinity;
+
         public bool IsSet => clips != null && clips.Length > 0;
 
         public void Play(float pitch = 1f)
         {
+            var now = Time.unscaledTime;
+            if (now - _lastPlayTime < minInterval)
+            {
+                return;
+            }
+
+            _lastPlayTime = now;
             SfxPlayer.Play(this, pitch);
         }
     }

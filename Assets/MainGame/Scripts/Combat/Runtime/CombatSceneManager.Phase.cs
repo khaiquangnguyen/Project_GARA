@@ -39,6 +39,17 @@ namespace GARA.Combat
         // included, in pick order) and how many are needed in total.
         public static event Action<IReadOnlyList<ICombatTarget>, int> SkillCardTargetsChanged;
 
+        public static event Action BattleStarted;
+
+        // Carries whether the player's side won.
+        public static event Action<bool> BattleEnded;
+
+        public static event Action<CombatParticipant> TurnStarted;
+        public static event Action<CombatParticipant> TurnEnded;
+
+        // The actor keeps the turn (e.g. Dancer's Encore).
+        public static event Action<CombatParticipant> ExtraTurnGranted;
+
         private const int TurnOrderDisplaySlotCount = 6;
 
         [Header("Combat Phase")]
@@ -169,6 +180,7 @@ namespace GARA.Combat
 
         private IEnumerator BeginFirstPhaseAfterDelay()
         {
+            BattleStarted?.Invoke();
             yield return new WaitForSeconds(battleStartDelaySeconds);
             BeginPhaseForCurrentActor();
         }
@@ -995,6 +1007,7 @@ namespace GARA.Combat
             SetSortingOrder(_actor, ActingSortingOrder);
             AnnounceActiveActor(_actor, true);
             ToggleTurnAnnouncement(_actor.IsPlayerControlled);
+            TurnStarted?.Invoke(_actor);
             RefreshStatusBarVisibility();
 
             // Timed modifiers (see TimedStatModifierSkillEffect) tick down
@@ -1092,7 +1105,12 @@ namespace GARA.Combat
             // An extra turn (e.g. Dancer's Encore) holds the cursor so the
             // same actor starts a fresh phase.
             var extraTurn = !_actor.IsDefeated && _actor.Passives.TryConsumeExtraTurn();
-            if (!extraTurn)
+            TurnEnded?.Invoke(_actor);
+            if (extraTurn)
+            {
+                ExtraTurnGranted?.Invoke(_actor);
+            }
+            else
             {
                 _battle.AdvanceTurn();
             }
@@ -1101,6 +1119,7 @@ namespace GARA.Combat
 
             if (_battle.IsBattleOver)
             {
+                BattleEnded?.Invoke(_battle.PlayerSideStanding);
                 _battle.NoirWorld.Exit();
                 return;
             }

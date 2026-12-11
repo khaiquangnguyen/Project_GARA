@@ -87,6 +87,8 @@ namespace GARA.Combat
         // enemy fights for the players).
         public bool IsBattleOver => !AnyLivingFightingFor(FactionTag.Player) || !AnyLivingFightingFor(FactionTag.Enemy);
 
+        public bool PlayerSideStanding => AnyLivingFightingFor(FactionTag.Player);
+
         private bool AnyLivingFightingFor(FactionTag side)
         {
             return AllParticipants.Any(p => !p.IsDefeated && p.Allegiance == side);
