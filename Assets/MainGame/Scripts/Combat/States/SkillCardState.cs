@@ -46,7 +46,6 @@ namespace GARA.Combat
         private bool _impactInvoked;
         private bool _impactOnEveryHit;
         private AttackAnimationSpec _playingSpec;
-        private bool _cheerPending;
 
         // Impact on the first frame, for a move with Impact At Start.
         private bool _impactPending;
@@ -64,7 +63,6 @@ namespace GARA.Combat
                                 || (NextSpec != null && NextSpec.ImpactOnEveryHit);
             var impactAtStart = NextSpec != null ? NextSpec.ImpactAtStart : DefaultSpec != null && DefaultSpec.ImpactAtStart;
             _playingSpec = NextSpec;
-            _cheerPending = _playingSpec is FinaleAttackAnimationSpec;
             base.Enter(context);
             _playingSpec?.SwingSound.Play();
             _context = context;
@@ -155,12 +153,6 @@ namespace GARA.Combat
         // The Bard's mood picks its own hit sound (MoodSwingPassive).
         private void PlayHitSound()
         {
-            if (_cheerPending)
-            {
-                _cheerPending = false;
-                ((FinaleAttackAnimationSpec)_playingSpec).CheerSound.Play();
-            }
-
             if (_playingSpec != null && _playingSpec.Projectile == null)
             {
                 (MoodSwingPassive.HitSoundOf(_context.Self) ?? _playingSpec.HitSound).Play();

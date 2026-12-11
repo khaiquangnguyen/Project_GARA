@@ -11,7 +11,7 @@ namespace GARA.Characters
     [CreateAssetMenu(menuName = "GARA/Characters/Finale Attack Animation Spec", fileName = "FinaleAttackAnimationSpec")]
     public class FinaleAttackAnimationSpec : AttackAnimationSpec
     {
-        [Tooltip("Optional. Prefab (AttackHitFeedback at its root) spawned on the attacker and played on the finale's hit, alongside the hit feedback — e.g. disco lights.")]
+        [Tooltip("Optional. Prefab (AttackHitFeedback at its root) spawned on the attacker and played once the finale is done, with the cheer — e.g. disco lights.")]
         [SerializeField]
         private GameObject lightEffect;
 
@@ -27,7 +27,7 @@ namespace GARA.Characters
         [SerializeField]
         private GameObject statusCarrier;
 
-        [Tooltip("Crowd reaction layered over the finale's first hit, e.g. applause.")]
+        [Tooltip("Crowd reaction played with the light effect once the finale is done, e.g. applause.")]
         [SerializeField]
         private SoundCue cheerSound = new SoundCue();
 

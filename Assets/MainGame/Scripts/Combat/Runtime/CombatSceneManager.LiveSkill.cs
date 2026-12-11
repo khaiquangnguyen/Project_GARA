@@ -218,6 +218,21 @@ namespace GARA.Combat
 
                 PlayStep(step);
                 finalePending = false;
+
+                // The finale's curtain call: lights and applause once it's done.
+                var finaleMove = (step.animation != null ? step.animation : card.animationSpec) as FinaleAttackAnimationSpec;
+                if (finaleMove == null)
+                {
+                    yield break;
+                }
+
+                yield return null;
+                yield return new WaitUntil(() => !executor.IsBusy);
+                if (!parried && !cut)
+                {
+                    executor.PlayHitFeedback(finaleMove.LightEffect);
+                    finaleMove.CheerSound.Play();
+                }
             }
 
             void PlayStep(SkillStep step)
@@ -282,10 +297,6 @@ namespace GARA.Combat
                     var move = swingMove;
                     var hit = nextHit++;
                     executor.PlayHitFeedback(move != null ? move.HitFeedback : null);
-                    if (step.isFinale && move is FinaleAttackAnimationSpec finale)
-                    {
-                        executor.PlayHitFeedback(finale.LightEffect);
-                    }
 
                     if (step.volley != null)
                     {
