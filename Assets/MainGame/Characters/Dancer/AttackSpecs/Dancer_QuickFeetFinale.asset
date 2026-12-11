@@ -20,23 +20,20 @@ MonoBehaviour:
   impactAtStart: 0
   swingSound:
     clips:
-    - {fileID: 8300000, guid: 3408b1cf94db6426bbb118525822b451, type: 3}
-    - {fileID: 8300000, guid: 41040ca7fab9d4e33a5e1a43aa831f57, type: 3}
-    - {fileID: 8300000, guid: 673a8153218e94dd083648dd57510a8c, type: 3}
-    volume: 0.8
-    pitchJitter: 0.05
-    volumeJitter: 0.15
-    panJitter: 0.1
+    - {fileID: 8300000, guid: 525e3e2ebf9e47f1ba4c0a93d8bf0136, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchJitter: 0
+    volumeJitter: 0.1
+    panJitter: 0.05
     minInterval: 0.05
   hitSound:
-    clips:
-    - {fileID: 8300000, guid: e8e50ad3a9ed541e0bd1736fc39ef84b, type: 3}
-    - {fileID: 8300000, guid: 5b715cc0f33004c00b47ec98bd56b8e9, type: 3}
-    - {fileID: 8300000, guid: ef0728c0a031f4b56950b98772a34675, type: 3}
-    volume: 0.9
+    clips: []
+    volume: 1
+    pitch: 1
     pitchJitter: 0.04
-    volumeJitter: 0.15
-    panJitter: 0.1
+    volumeJitter: 0.1
+    panJitter: 0.05
     minInterval: 0.05
   projectile: {fileID: 0}
   projectileSeconds: 0.3
@@ -58,7 +55,17 @@ MonoBehaviour:
   - id: 3
   - id: 2
   - id: 3
-  lightEffect: {fileID: 0}
+  lightEffect: {fileID: 825474723826213862, guid: 86c015f9c430047429b183166c9293b5, type: 3}
   perfectAnnouncementDrop: {fileID: 0}
   targetEffect: {fileID: 3226995042897748156, guid: b9e773c60bf6c5543947a18bd9c2914b, type: 3}
   statusCarrier: {fileID: 0}
+  cheerSound:
+    clips:
+    - {fileID: 8300000, guid: 8ce345b8a7d2f4b22972ff95af1079cc, type: 3}
+    - {fileID: 8300000, guid: 96811de9725514cb49d7852d5abe4ca4, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05

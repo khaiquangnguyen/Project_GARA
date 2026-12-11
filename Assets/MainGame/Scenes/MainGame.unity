@@ -471,25 +471,24 @@ MonoBehaviour:
     minInterval: 0.05
   playerTurnStart:
     clips:
-    - {fileID: 8300000, guid: a07e99d0f05b34e999c4e287dbe1d030, type: 3}
-    volume: 0.8
-    pitch: 1
+    - {fileID: 8300000, guid: 7b745ba864b2f45128af15daaf450f7f, type: 3}
+    volume: 0.6
+    pitch: 1.1
     pitchJitter: 0.05
     volumeJitter: 0.15
     panJitter: 0.1
     minInterval: 0.05
   enemyTurnStart:
     clips:
-    - {fileID: 8300000, guid: 59936681513d2497a88bc54f6684d676, type: 3}
-    volume: 0.8
-    pitch: 1
+    - {fileID: 8300000, guid: 7b745ba864b2f45128af15daaf450f7f, type: 3}
+    volume: 0.6
+    pitch: 0.85
     pitchJitter: 0.05
     volumeJitter: 0.15
     panJitter: 0.1
     minInterval: 0.05
   turnEnd:
-    clips:
-    - {fileID: 8300000, guid: e6f403b34e20b4adaa7945577c488d26, type: 3}
+    clips: []
     volume: 0.5
     pitch: 1
     pitchJitter: 0.05
@@ -525,7 +524,7 @@ MonoBehaviour:
     minInterval: 0.05
   cardConfirm:
     clips:
-    - {fileID: 8300000, guid: 2b6e1bc604d6443a5b78f36e79f19766, type: 3}
+    - {fileID: 8300000, guid: 7a901f53a496246af97fa473a6466b75, type: 3}
     volume: 0.7
     pitch: 1
     pitchJitter: 0.05
@@ -781,9 +780,13 @@ MonoBehaviour:
     panJitter: 0.1
     minInterval: 0.05
   backgroundLoop: {fileID: 8300000, guid: cd4d6b3a3adaa468bb02f781af3838b7, type: 3}
-  backgroundVolume: 0.45
-  backgroundFadeIn: 1.5
+  backgroundVolume: 0.2
   backgroundFadeOut: 2
+  themeVolume: 0.2
+  themeCrossfade: 2
+  musicDuringAttack: 0.75
+  attackDuckFade: 0.5
+  attackRestoreFade: 0.75
 --- !u!4 &106868331
 Transform:
   m_ObjectHideFlags: 0
@@ -5698,7 +5701,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GARA.Rhythm::GARA.Rhythm.RhythmSequencePlayer
   inputMap: {fileID: 11400000, guid: 82bac6fcda66c4ea5a51e4b0aad05e7e, type: 2}
-  useUnscaledTime: 0
   startDelay: 0.4
 --- !u!114 &1269607428
 MonoBehaviour:
@@ -8717,7 +8719,8 @@ MonoBehaviour:
   apPerTurn: 2
   jumpSpec: {fileID: 11400000, guid: 467ee0f188f0143fcbabb2cf4ccf09dc, type: 2}
   parrySpec: {fileID: 11400000, guid: c729104e41a3489a9b7cb97da29f36d9, type: 2}
-  enemyTurnDelaySeconds: 1
+  enemyTurnDelaySeconds: 2
+  defeatedTurnEndDelaySeconds: 1
   mirrorShader: {fileID: 0}
   mirrorFigureLookShader: {fileID: 0}
   mirrorOffset: {x: -1.4, y: 0, z: 0}

@@ -115,6 +115,9 @@ namespace GARA.Rhythm
 
         private void Awake()
         {
+            // Notes and their effects always run on real time, so slow-mo
+            // and hit-stops never slow them.
+            UseUnscaledTime = true;
             if (spec == null)
             {
                 throw new InvalidOperationException($"{nameof(RhythmVisualDriver)} on '{name}' has no visual spec assigned.");

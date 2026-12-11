@@ -449,8 +449,10 @@ MonoBehaviour:
   passives:
   - {fileID: 11400000, guid: 715b78b53f9a14bc8b74e63919b4da0e, type: 2}
   statusBarAnchor: {fileID: 0}
+  retreatPriority: 0
   hitImpactVfx:
   - {fileID: 3851440401684319084, guid: 48e9cbeb88a84b44b96f2ef7fa295f8a, type: 3}
+  themeMusic: {fileID: 8300000, guid: 83ec84bac6df642fda572e7022b108a1, type: 3}
   specialTiering:
     okThreshold: 0.35
     goodThreshold: 0.65

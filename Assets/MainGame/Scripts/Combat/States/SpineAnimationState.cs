@@ -80,6 +80,19 @@ namespace GARA.Combat
             return Skeleton.AnimationState.SetAnimation(0, clip, Loop);
         }
 
+        // Ends the playing clip at this clip time (seconds) and holds that
+        // pose (a non-looping clip stays on its end); Finished fires there.
+        // Past the clip's length plays it whole.
+        public void HoldAtClipTime(float seconds)
+        {
+            if (_activeTrackEntry == null || seconds >= _activeTrackEntry.Animation.Duration)
+            {
+                return;
+            }
+
+            _activeTrackEntry.AnimationEnd = Mathf.Max(_activeTrackEntry.AnimationStart, seconds);
+        }
+
         // The clip playing since Enter, or null.
         protected string ActiveClipName => _activeTrackEntry != null ? _activeTrackEntry.Animation.Name : null;
 

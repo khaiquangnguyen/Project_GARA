@@ -76,6 +76,10 @@ PrefabInstance:
       propertyPath: InitialModule.startSize.scalar
       value: 7.272463
       objectReference: {fileID: 0}
+    - target: {fileID: 8700571110981227687, guid: 9ab851be9cfd54ff4878c61d29043e57, type: 3}
+      propertyPath: useUnscaledTime
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

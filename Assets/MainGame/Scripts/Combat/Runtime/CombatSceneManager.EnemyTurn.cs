@@ -14,7 +14,10 @@ namespace GARA.Combat
     {
         [Header("Enemy Turn")]
         [Tooltip("Seconds an enemy waits at the start of its turn before acting.")]
-        [SerializeField] private float enemyTurnDelaySeconds = 1f;
+        [SerializeField] private float enemyTurnDelaySeconds = 2f;
+
+        [Tooltip("Seconds a defeated actor's turn waits, letting its death reaction start, before the turn passes on.")]
+        [SerializeField] private float defeatedTurnEndDelaySeconds = 1f;
 
         private IEnumerator PerformAiTurn(CombatParticipant actor, AttackExecutor actorExecutor)
         {

@@ -62,7 +62,6 @@ namespace GARA.Combat
 
             if (_driver != null)
             {
-                _driver.UseUnscaledTime = true;
                 _driver.Show(_runner);
             }
 
@@ -120,7 +119,6 @@ namespace GARA.Combat
             if (_driver != null)
             {
                 _driver.Hide();
-                _driver.UseUnscaledTime = false;
                 // An AI card's own collection, still playing, shows again.
                 if (_player != null && _player.IsPlaying)
                 {

@@ -19,10 +19,7 @@ MonoBehaviour:
   impactOnEveryHit: 1
   impactAtStart: 0
   swingSound:
-    clips:
-    - {fileID: 8300000, guid: f9194e54a8e68444495b07fd9296016f, type: 3}
-    - {fileID: 8300000, guid: 6120350ffa84f42358dcce9050fbfb5b, type: 3}
-    - {fileID: 8300000, guid: fe87a23eb75a8444ab8148fb67eb5ecc, type: 3}
+    clips: []
     volume: 0.8
     pitchJitter: 0.05
   hitSound:

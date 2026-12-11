@@ -45,6 +45,9 @@ namespace GARA.Combat
         public static event Action<bool> BattleEnded;
 
         public static event Action<CombatParticipant> TurnStarted;
+        // True from the moment any card (player or enemy) starts executing,
+        // before its inputs show, until it has resolved.
+        public static event Action<bool> SkillCardPerformingChanged;
         public static event Action<CombatParticipant> TurnEnded;
 
         // The actor keeps the turn (e.g. Dancer's Encore).
@@ -990,7 +993,7 @@ namespace GARA.Combat
         // Lets the death reaction start before the turn passes on.
         private IEnumerator EndDefeatedActorTurn()
         {
-            yield return new WaitForSeconds(enemyTurnDelaySeconds);
+            yield return new WaitForSeconds(defeatedTurnEndDelaySeconds);
             EndCombatPhase();
         }
 

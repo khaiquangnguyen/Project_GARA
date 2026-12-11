@@ -515,10 +515,15 @@ namespace GARA.Combat
 
             ClearPendingAttack();
             _isBusy = true;
-            // The hit reaction plays first, then the stagger pose holds.
+            // The hit reaction plays once and holds its last frame through
+            // the whole knockback; the stagger pose takes over on landing.
             if (_hitState != null)
             {
-                BeginState(_hitState, Array.Empty<ICombatTarget>(), BeginStaggerPose);
+                BeginState(_hitState, Array.Empty<ICombatTarget>(), OnStaggerAnimationFinished);
+                if (_activeState == _hitState)
+                {
+                    _hitState.HoldAtClipTime(spec.HitHoldClipSeconds);
+                }
             }
             else
             {
@@ -526,14 +531,18 @@ namespace GARA.Combat
             }
 
             var direction = Mathf.Sign(away);
-            KnockBack(direction * spec.KnockbackDistance, spec.KnockbackFlightSeconds, spec.KnockbackEase, 0f, false);
-            Tumble(direction, spec);
+            // The tumble drives the backward slide itself, so it can hold in
+            // place on landing; without a rig, the slide runs on its own.
+            if (!Tumble(direction, spec))
+            {
+                KnockBack(direction * spec.KnockbackDistance, spec.KnockbackFlightSeconds, spec.KnockbackEase, 0f, false);
+            }
             if (_stagger != null)
             {
                 StopCoroutine(_stagger);
             }
 
-            _stagger = StartCoroutine(StaggerThenReturn(spec.KnockbackFlightSeconds + spec.StaggerSeconds, wasSwinging));
+            _stagger = StartCoroutine(StaggerThenReturn(spec.KnockbackFlightSeconds, spec.StaggerSeconds, wasSwinging));
         }
 
         private void BeginStaggerPose()
@@ -553,8 +562,16 @@ namespace GARA.Combat
         {
         }
 
-        private IEnumerator StaggerThenReturn(float staggerSeconds, bool raiseActionFinished)
+        private IEnumerator StaggerThenReturn(float flightSeconds, float staggerSeconds, bool raiseActionFinished)
         {
+            yield return new WaitForSeconds(flightSeconds);
+            // Landed (bounce included): the hit reaction gives way to the
+            // stagger pose, unless something else took over meanwhile.
+            if (!IsDead && _activeState == _hitState && _hitState != null)
+            {
+                BeginStaggerPose();
+            }
+
             yield return new WaitForSeconds(staggerSeconds);
             _stagger = null;
             if (IsDead || _moveBackwardState == null
@@ -799,17 +816,26 @@ namespace GARA.Combat
             }
         }
 
-        // The knockback's airborne half, on the skeleton: knocked up and
-        // rolled backward (direction = sign of the slide along X), stretched
-        // tall through the fall, compressed flat against the ground, sprung
-        // back up into one smaller bounce, then a last squash and recovery. A move or jump taking over (or death) snaps it
-        // all back.
-        private void Tumble(float direction, ParrySpec spec)
+        // The whole parry knockback: knocked up and rolled backward
+        // (direction = sign of the slide along X), stretched tall through
+        // the fall, stuck in place squashing against the ground, sprung back
+        // up into one smaller bounce, then a last squash and recovery, all
+        // while sliding back. A move or jump taking over (or death) snaps it
+        // all back. False when there's no rig to tumble.
+        private bool Tumble(float direction, ParrySpec spec)
         {
             StopRoll();
             if (IsDead || !EnsureRollRig())
             {
-                return;
+                return false;
+            }
+
+            // This drives the slide now; an earlier knockback stops here and
+            // this one pushes on from where it left off.
+            if (_knockBack != null)
+            {
+                StopCoroutine(_knockBack);
+                _knockBack = null;
             }
 
             // Re-centers the rig on the body as posed now.
@@ -825,6 +851,7 @@ namespace GARA.Combat
             _rollSquash.FloatSpring.Frequency = spec.KnockbackSquashFrequency;
 
             _roll = StartCoroutine(TumbleRoutine(direction, spec));
+            return true;
         }
 
         private IEnumerator TumbleRoutine(float direction, ParrySpec spec)
@@ -833,69 +860,95 @@ namespace GARA.Combat
             var rollDegrees = -direction * 360f * spec.KnockbackRollCount;
             var apex = spec.KnockbackApexFraction;
             var duration = spec.KnockbackDurationSeconds;
+
+            // The backward slide runs over the main arc and the bounce, eased
+            // by the spec; the first landing's ground contact stays in place.
+            var slides = !Mathf.Approximately(spec.KnockbackDistance, 0f);
+            var slideFrom = _knockBackOffset;
+            var slideTo = direction * spec.KnockbackDistance;
+            var slideSeconds = spec.KnockbackFlightSeconds - spec.KnockbackLandContactSeconds;
+            var slideElapsed = 0f;
+
+            void Slide(float seconds)
+            {
+                if (!slides)
+                {
+                    return;
+                }
+
+                slideElapsed += seconds;
+                var s = slideSeconds <= 0f ? 1f : Mathf.Clamp01(slideElapsed / slideSeconds);
+                ShiftKnockBackTo(Mathf.LerpUnclamped(slideFrom, slideTo, spec.KnockbackEase.Evaluate(s)));
+            }
+
+            // Floaty knock-up, then a heavy, fast fall.
             var elapsed = 0f;
             while (true)
             {
                 if (IsKnockBackOverridden)
                 {
-                    _roll = null;
-                    StopRoll();
-                    yield break;
+                    break;
                 }
 
                 elapsed += Time.deltaTime;
+                Slide(Time.deltaTime);
                 var t = Mathf.Clamp01(elapsed / duration);
                 if (t >= 1f)
                 {
                     break;
                 }
 
-                LiftRig(spec.KnockbackHeight * ArcHeight(t, apex, spec));
+                LiftRig(spec.KnockbackHeight * ArcHeight(t, apex, spec.KnockbackRiseEase, spec.KnockbackFallEase));
                 PoseRoll(rollDegrees * spec.KnockbackRollEase.Evaluate(t));
                 var fall = t <= apex ? 0f : (t - apex) / (1f - apex);
-                ScaleRig(Mathf.Lerp(1f, spec.KnockbackFallStretch, fall * fall));
+                ScaleRig(Mathf.LerpUnclamped(1f, spec.KnockbackFallStretch, spec.KnockbackFallStretchEase.Evaluate(fall)));
                 yield return null;
             }
 
             // Ground contact: grounded and upright, compressing into the
-            // deepest squash before the spring pops it back up.
-            LiftRig(0f);
-            _rollPivot.localRotation = Quaternion.identity;
-            elapsed = 0f;
-            while (spec.KnockbackLandContactSeconds > 0f)
+            // deepest squash before the spring pops it back up, stuck in
+            // place: the slide picks up again with the bounce.
+            if (!IsKnockBackOverridden)
             {
-                if (IsKnockBackOverridden)
+                LiftRig(0f);
+                _rollPivot.localRotation = Quaternion.identity;
+                elapsed = 0f;
+                while (spec.KnockbackLandContactSeconds > 0f)
                 {
-                    _roll = null;
-                    StopRoll();
-                    yield break;
-                }
+                    yield return null;
+                    if (IsKnockBackOverridden)
+                    {
+                        break;
+                    }
 
-                elapsed += Time.deltaTime;
-                var t = Mathf.Clamp01(elapsed / spec.KnockbackLandContactSeconds);
-                ScaleRig(Mathf.LerpUnclamped(spec.KnockbackFallStretch, spec.KnockbackLandSquash, spec.KnockbackLandContactEase.Evaluate(t)));
-                if (t >= 1f)
-                {
-                    break;
+                    elapsed += Time.deltaTime;
+                    var t = Mathf.Clamp01(elapsed / spec.KnockbackLandContactSeconds);
+                    ScaleRig(Mathf.LerpUnclamped(spec.KnockbackFallStretch, spec.KnockbackLandSquash, spec.KnockbackLandContactEase.Evaluate(t)));
+                    if (t >= 1f)
+                    {
+                        break;
+                    }
                 }
-
-                yield return null;
             }
 
-            LandRig(spec.KnockbackLandSquash);
-            if (spec.KnockbackBounceHeight > 0f)
+            if (!IsKnockBackOverridden)
+            {
+                LandRig(spec.KnockbackLandSquash);
+            }
+
+            if (!IsKnockBackOverridden && spec.KnockbackBounceHeight > 0f)
             {
                 elapsed = 0f;
                 while (true)
                 {
+                    yield return null;
                     if (IsKnockBackOverridden)
                     {
-                        _roll = null;
-                        StopRoll();
-                        yield break;
+                        break;
                     }
 
                     elapsed += Time.deltaTime;
+                    Slide(Time.deltaTime);
                     var t = Mathf.Clamp01(elapsed / spec.KnockbackBounceSeconds);
                     if (t >= 1f)
                     {
@@ -903,26 +956,43 @@ namespace GARA.Combat
                     }
 
                     // The landing squash springs back on its own meanwhile.
-                    LiftRig(spec.KnockbackBounceHeight * ArcHeight(t, 0.5f, spec));
-                    yield return null;
+                    LiftRig(spec.KnockbackBounceHeight * ArcHeight(t, 0.5f, spec.KnockbackBounceRiseEase, spec.KnockbackBounceFallEase));
                 }
 
-                LandRig(spec.KnockbackBounceLandSquash);
+                if (!IsKnockBackOverridden)
+                {
+                    LandRig(spec.KnockbackBounceLandSquash);
+                }
             }
 
-            _roll = null;
+            if (IsKnockBackOverridden)
+            {
+                _roll = null;
+                StopRoll();
+            }
+            else
+            {
+                if (slides)
+                {
+                    ShiftKnockBackTo(slideTo);
+                }
+
+                _roll = null;
+            }
+
+            // Like a knockback with no recovery: it stays where it slid to.
+            _knockBackOffset = 0f;
         }
 
-        // 0 → 1 → 0 over t: the spec's rise ease up to apex, its fall
-        // ease after.
-        private static float ArcHeight(float t, float apex, ParrySpec spec)
+        // 0 → 1 → 0 over t: the rise ease up to apex, the fall ease after.
+        private static float ArcHeight(float t, float apex, MMTweenType rise, MMTweenType fall)
         {
             if (t <= apex)
             {
-                return spec.KnockbackRiseEase.Evaluate(t / apex);
+                return rise.Evaluate(t / apex);
             }
 
-            return 1f - spec.KnockbackFallEase.Evaluate((t - apex) / (1f - apex));
+            return 1f - fall.Evaluate((t - apex) / (1f - apex));
         }
 
         private void LiftRig(float height)

@@ -289,6 +289,8 @@ namespace GARA.Combat
         // Real time, since the reaction slows the game itself.
         private IEnumerator RunParryReaction(ParryAttempt attempt, ParryReaction reaction)
         {
+            // The lead-in starts here: a bell warns the parry is coming.
+            parrySpec.LeadInSound.Play();
             // Slowed for as long as it's open (eased down over a sequence's
             // lead-in); its impacts are held back meanwhile, and each correct
             // input plays the swing on a step.

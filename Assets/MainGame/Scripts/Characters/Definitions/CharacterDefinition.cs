@@ -106,6 +106,10 @@ namespace GARA.Characters
         [Tooltip("Played on an opponent each time one of this character's hits lands, at a random spot on its body; one is picked at random per hit. Empty = none.")]
         public GameObject[] hitImpactVfx = Array.Empty<GameObject>();
 
+        [Header("Music")]
+        [Tooltip("Optional. This character's theme: crossfades in over the battle's background loop while it takes its turn, and picks up where it left off on its next turn. Empty = the background loop keeps playing.")]
+        public AudioClip themeMusic;
+
         private void OnValidate()
         {
             var seen = new HashSet<SkillCardDefinition>();

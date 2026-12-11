@@ -13,9 +13,6 @@ namespace GARA.Rhythm
         [Expandable]
         private InputTokenMap inputMap;
 
-        [SerializeField]
-        private bool useUnscaledTime;
-
         [Tooltip("Seconds from the bar showing to the sequence starting (notes, input, timer), so the bar has flown in first.")]
         [SerializeField]
         [Min(0)]
@@ -88,7 +85,7 @@ namespace GARA.Rhythm
 
         private IEnumerator StartAfterDelay()
         {
-            yield return new WaitForSeconds(startDelay);
+            yield return new WaitForSecondsRealtime(startDelay);
             _startRoutine = null;
             _currentRunner.Start();
         }
@@ -173,7 +170,8 @@ namespace GARA.Rhythm
                 _poller.Poll(_onTokenPressed, _onTokenReleased);
             }
 
-            _currentRunner.Tick(useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime);
+            // Real time: slow-mo and hit-stops never slow the notes.
+            _currentRunner.Tick(Time.unscaledDeltaTime);
             if (AutoPlay != AutoPlayMode.Off && IsPlaying)
             {
                 AutoPress();

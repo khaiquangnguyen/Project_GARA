@@ -87,7 +87,7 @@ namespace GARA.InputSets
 
         private IEnumerator StartAfterDelay()
         {
-            yield return new WaitForSeconds(startDelay);
+            yield return new WaitForSecondsRealtime(startDelay);
             _startRoutine = null;
             _runner.Start();
         }
@@ -127,7 +127,8 @@ namespace GARA.InputSets
                 return;
             }
 
-            _runner.Tick(Time.deltaTime);
+            // Real time: slow-mo and hit-stops never slow the inputs.
+            _runner.Tick(Time.unscaledDeltaTime);
 
             if (!_runner.IsRunning)
             {
@@ -140,7 +141,7 @@ namespace GARA.InputSets
                 return;
             }
 
-            _autoPressTimer -= Time.deltaTime;
+            _autoPressTimer -= Time.unscaledDeltaTime;
             if (_autoPressTimer <= 0f)
             {
                 _autoPressTimer = AutoPressInterval;

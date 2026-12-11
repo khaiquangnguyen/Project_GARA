@@ -38,6 +38,10 @@ namespace GARA.Combat
         [SerializeField]
         private SoundCue openSound = new();
 
+        [Tooltip("Plays as the parry lead-in begins (time starts slowing), alongside Open Sound: a bell warning the parry is coming.")]
+        [SerializeField]
+        private SoundCue leadInSound = new();
+
         [Tooltip("Plays on each correct parry input, building up (louder, higher) toward the last one.")]
         [SerializeField]
         private SoundCue inputSound = new();
@@ -93,7 +97,7 @@ namespace GARA.Combat
         [SerializeField]
         private float knockbackDurationSeconds = 0.5f;
 
-        [Tooltip("Ease of the backward slide over the whole flight (main arc + bounce). Linear reads as a thrown body.")]
+        [Tooltip("Ease of the backward slide over the main arc and bounce; it stops for the first landing's ground contact. Linear reads as a thrown body.")]
         [SerializeField]
         private MMTweenType knockbackEase = new MMTweenType(MMTween.MMTweenCurve.LinearTween);
 
@@ -107,11 +111,11 @@ namespace GARA.Combat
         [SerializeField]
         private float knockbackApexFraction = 0.4f;
 
-        [Tooltip("Height over the rise (main arc and bounce): ease-out flies up fast and slows into the apex.")]
+        [Tooltip("Height over the main arc's knock-up: a strong ease-out (quartic, quintic) pops up, then drifts and hangs into the apex, so it reads floaty.")]
         [SerializeField]
         private MMTweenType knockbackRiseEase = new MMTweenType(MMTween.MMTweenCurve.EaseOutCubic);
 
-        [Tooltip("Drop over the fall (main arc and bounce): ease-in hangs at the apex, then speeds into the ground.")]
+        [Tooltip("Drop over the main arc's fall: a strong ease-in (quartic, quintic) leaves the apex slowly, then slams into the ground, so it reads heavy and fast. Pair it with a high Apex Fraction for a short fall.")]
         [SerializeField]
         private MMTweenType knockbackFallEase = new MMTweenType(MMTween.MMTweenCurve.EaseInCubic);
 
@@ -129,12 +133,16 @@ namespace GARA.Combat
         [SerializeField]
         private float knockbackFallStretch = 0.75f;
 
+        [Tooltip("How the fall stretch builds from the apex to the ground: ease-in stays round at the apex and stretches late, as the fall speeds up.")]
+        [SerializeField]
+        private MMTweenType knockbackFallStretchEase = new MMTweenType(MMTween.MMTweenCurve.EaseInQuadratic);
+
         [Tooltip("Width scale the body flattens to as it hits the ground (above 1 = squashed wide and short), then springs back.")]
         [Range(1f, 3f)]
         [SerializeField]
         private float knockbackLandSquash = 2.5f;
 
-        [Tooltip("Seconds the first landing stays on the ground, compressing from the fall stretch down to the land squash, before it springs back up into the bounce (like a balloon).")]
+        [Tooltip("Seconds the first landing sticks to the ground in place (no sliding back), compressing from the fall stretch down to the land squash, before it springs back up into the bounce (like a balloon) and slides on.")]
         [Min(0f)]
         [SerializeField]
         private float knockbackLandContactSeconds = 0.15f;
@@ -153,6 +161,14 @@ namespace GARA.Combat
         [SerializeField]
         private float knockbackBounceSeconds = 0.35f;
 
+        [Tooltip("Height over the bounce's rise: ease-out pops up fast and slows into its peak.")]
+        [SerializeField]
+        private MMTweenType knockbackBounceRiseEase = new MMTweenType(MMTween.MMTweenCurve.EaseOutCubic);
+
+        [Tooltip("Drop over the bounce's fall: ease-in hangs at its peak, then speeds into the ground.")]
+        [SerializeField]
+        private MMTweenType knockbackBounceFallEase = new MMTweenType(MMTween.MMTweenCurve.EaseInCubic);
+
         [Tooltip("Width scale the body flattens to as it lands from the bounce.")]
         [Range(1f, 3f)]
         [SerializeField]
@@ -167,6 +183,11 @@ namespace GARA.Combat
         [Min(0.01f)]
         [SerializeField]
         private float knockbackSquashFrequency = 4f;
+
+        [Tooltip("The parried attacker's hit clip plays once and holds through the whole knockback: it stops at this clip time (seconds) and holds that pose until the landing is done. Past the clip's length holds its last frame.")]
+        [Min(0f)]
+        [SerializeField]
+        private float hitHoldClipSeconds = 0.2f;
 
         [Tooltip("Seconds the attacker stays staggered after its knockback lands (bounce included) before walking back to its spot.")]
         [Min(0f)]
@@ -214,6 +235,7 @@ namespace GARA.Combat
         private float setSecondsPerInput = 0.25f;
 
         public SoundCue OpenSound => openSound;
+        public SoundCue LeadInSound => leadInSound;
         public SoundCue InputSound => inputSound;
         public float InputPitchStep => inputPitchStep;
         public float InputStartVolume => inputStartVolume;
@@ -238,17 +260,21 @@ namespace GARA.Combat
         public int KnockbackRollCount => knockbackRollCount;
         public MMTweenType KnockbackRollEase => knockbackRollEase;
         public float KnockbackFallStretch => knockbackFallStretch;
+        public MMTweenType KnockbackFallStretchEase => knockbackFallStretchEase;
         public float KnockbackLandSquash => knockbackLandSquash;
         public float KnockbackLandContactSeconds => knockbackLandContactSeconds;
         public MMTweenType KnockbackLandContactEase => knockbackLandContactEase;
         public float KnockbackBounceHeight => knockbackBounceHeight;
         public float KnockbackBounceSeconds => knockbackBounceSeconds;
+        public MMTweenType KnockbackBounceRiseEase => knockbackBounceRiseEase;
+        public MMTweenType KnockbackBounceFallEase => knockbackBounceFallEase;
         public float KnockbackBounceLandSquash => knockbackBounceLandSquash;
         // Main arc, first ground contact and the bounce: how long the
         // backward slide runs.
         public float KnockbackFlightSeconds => knockbackDurationSeconds + knockbackLandContactSeconds + (knockbackBounceHeight > 0f ? knockbackBounceSeconds : 0f);
         public float KnockbackSquashDamping => knockbackSquashDamping;
         public float KnockbackSquashFrequency => knockbackSquashFrequency;
+        public float HitHoldClipSeconds => hitHoldClipSeconds;
         public float StaggerSeconds => staggerSeconds;
         public float SequenceSlowRampSeconds => sequenceLeadIn;
         public MMTweenType SequenceSlowRampEase => sequenceSlowRampEase;

@@ -643,6 +643,7 @@ MonoBehaviour:
   retreatPriority: 1
   hitImpactVfx:
   - {fileID: 3851440401684319084, guid: 48e9cbeb88a84b44b96f2ef7fa295f8a, type: 3}
+  themeMusic: {fileID: 8300000, guid: c714788453ec04a039403ae379a1df14, type: 3}
   specialTiering:
     okThreshold: 0.35
     goodThreshold: 0.65
@@ -657,6 +658,7 @@ MonoBehaviour:
     maxAttemptsPerSet: 0
     onExhausted: 0
   setGap: 0.2
+  setClearedTimeRefill: 0.25
   skillStartPoses:
   - wait-1
   - wait-2

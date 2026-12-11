@@ -483,8 +483,13 @@ namespace GARA.Combat
         // bar has the top of the screen to itself.
         private void SetSkillCardPerforming(bool performing)
         {
+            var changed = _isSkillCardPerforming != performing;
             _isSkillCardPerforming = performing;
             RefreshTurnOrderBar();
+            if (changed)
+            {
+                SkillCardPerformingChanged?.Invoke(performing);
+            }
         }
 
         private void OnInputSetTimersShownChanged(bool shown)
