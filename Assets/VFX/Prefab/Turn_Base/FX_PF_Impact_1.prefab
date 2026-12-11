@@ -34,7 +34,7 @@ Transform:
   - {fileID: 3276057991339407630}
   - {fileID: 5479196956013397304}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 90}
 --- !u!198 &3897315663086847607
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -199,7 +199,7 @@ ParticleSystem:
     startSize:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 2.1817389
+      scalar: 2
       minScalar: 1
       maxCurve:
         serializedVersion: 2
