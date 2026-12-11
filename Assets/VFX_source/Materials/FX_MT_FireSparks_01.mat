@@ -151,12 +151,14 @@ Material:
     - _DoubleSidedNormalMode: 2
     - _DstBlend: 10
     - _DstBlendAlpha: 10
-    - _EmissionSaturation: 1
+    - _EmissionSaturation: 10
     - _EnableBlendModePreserveSpecularLighting: 1
     - _EnableFogOnTransparent: 1
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1
+    - _MainTexture_FlipUV_U: 0
+    - _MainTexture_FlipUV_V: 0
     - _Metallic: 0
     - _Mode: 0
     - _OcclusionStrength: 1

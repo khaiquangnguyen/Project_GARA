@@ -209,7 +209,7 @@ Material:
     - _DoubleSidedNormalMode: 1
     - _DstBlend: 10
     - _DstBlendAlpha: 10
-    - _EmissionSaturation: 2.05
+    - _EmissionSaturation: 2
     - _EmissiveColorMode: 1
     - _EmissiveExposureWeight: 1
     - _EmissiveIntensity: 1
@@ -317,11 +317,11 @@ Material:
     - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
     - _EmissiveColor: {r: 0, g: 0, b: 0, a: 1}
     - _EmissiveColorLDR: {r: 0, g: 0, b: 0, a: 1}
-    - _HighColor: {r: 1, g: 0.7122642, b: 0.7484194, a: 0}
+    - _HighColor: {r: 0.57254905, g: 0.9123155, b: 1, a: 0}
     - _InvPrimScale: {r: 1, g: 1, b: 0, a: 0}
     - _IridescenceThicknessRemap: {r: 0, g: 1, b: 0, a: 0}
     - _LowColor: {r: 1, g: 0.23032942, b: 0, a: 0}
-    - _MainColor: {r: 1, g: 0.514151, b: 0.595126, a: 0}
+    - _MainColor: {r: 0, g: 0.35106063, b: 1, a: 0}
     - _SpecularColor: {r: 1, g: 1, b: 1, a: 1}
     - _ThicknessRemap: {r: 0, g: 1, b: 0, a: 0}
     - _TransmittanceColor: {r: 1, g: 1, b: 1, a: 1}

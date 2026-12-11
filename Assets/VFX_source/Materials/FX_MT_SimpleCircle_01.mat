@@ -93,6 +93,14 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _NoiseColor_Texture:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseOpacity_Texture:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -159,6 +167,8 @@ Material:
     - _GlossyReflections: 1
     - _Metallic: 0
     - _Mode: 0
+    - _NoiseEmissive: 0
+    - _NoiseOpacity: 0
     - _OcclusionStrength: 1
     - _OpacitySaturation: 2
     - _OpaqueCullMode: 2
@@ -201,6 +211,7 @@ Material:
     - _USESOFTPARTICLES: 1
     - _USEVERTEXALPHA: 1
     - _UVSec: 0
+    - _UseCustomPanningForMain: 0
     - _UseDissolve_VertexAlphaByDeffault: 1
     - _UseGradient: 1
     - _UseShadowThreshold: 0
@@ -221,6 +232,13 @@ Material:
     - _HighColor: {r: 1, g: 1, b: 1, a: 0}
     - _MainColor: {r: 1, g: 1, b: 1, a: 1}
     - _MinMaxSmoothStepDissolve: {r: 0, g: 0, b: 0, a: 0}
+    - _NoiseColor_Offset: {r: 1, g: 1, b: 0, a: 0}
+    - _NoiseColor_Panning: {r: 0, g: 0, b: 0, a: 0}
+    - _NoiseColor_Tiling: {r: 1, g: 1, b: 0, a: 0}
+    - _NoiseOpacity_Offset: {r: 1, g: 1, b: 0, a: 0}
+    - _NoiseOpacity_Panning: {r: 0, g: 0, b: 0, a: 0}
+    - _NoiseOpacity_Tiling: {r: 1, g: 1, b: 0, a: 0}
+    - _Panning: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &3755650853930280512

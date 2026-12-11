@@ -233,6 +233,8 @@ Material:
     - _IridescenceThickness: 1
     - _LerpAmmount: 1.41
     - _LinkDetailsWithBase: 1
+    - _MainTexture_FlipUV_U: 0
+    - _MainTexture_FlipUV_V: 0
     - _MaterialID: 1
     - _Metallic: 0
     - _MetallicRemapMax: 1
