@@ -146,7 +146,29 @@ namespace GARA.Combat
         [SerializeField]
         private SoundCue rewardChoiceChanged = new();
 
+        [Header("Background loop")]
+        [Tooltip("Loops for the whole battle: fades in at battle start, out at battle end.")]
+        [SerializeField]
+        private AudioClip backgroundLoop;
+
+        [Range(0f, 1f)]
+        [SerializeField]
+        private float backgroundVolume = 0.45f;
+
+        [Tooltip("Real seconds.")]
+        [Min(0f)]
+        [SerializeField]
+        private float backgroundFadeIn = 1.5f;
+
+        [Tooltip("Real seconds.")]
+        [Min(0f)]
+        [SerializeField]
+        private float backgroundFadeOut = 2f;
+
         private readonly Dictionary<CombatParticipant, int> _lastAp = new();
+
+        private AudioSource _backgroundSource;
+        private Coroutine _backgroundFade;
 
         private void OnEnable()
         {
@@ -206,17 +228,93 @@ namespace GARA.Combat
             this.MMEventStopListening<JumpSuccessStateEvent>();
             this.MMEventStopListening<EvadeSuccessStateEvent>();
             this.MMEventStopListening<InvulnerableBlockStateEvent>();
+            StopBackground();
         }
 
         private void OnBattleStarted()
         {
             _lastAp.Clear();
             battleStart.Play();
+            StartBackground();
         }
 
         private void OnBattleEnded(bool playerWon)
         {
             (playerWon ? victory : battleLost).Play();
+            FadeBackground(0f, backgroundFadeOut, stopAtEnd: true);
+        }
+
+        private void StartBackground()
+        {
+            if (backgroundLoop == null)
+            {
+                return;
+            }
+
+            if (_backgroundSource == null)
+            {
+                _backgroundSource = gameObject.AddComponent<AudioSource>();
+                _backgroundSource.playOnAwake = false;
+                _backgroundSource.loop = true;
+                _backgroundSource.spatialBlend = 0f;
+            }
+
+            if (_backgroundSource.clip != backgroundLoop || !_backgroundSource.isPlaying)
+            {
+                _backgroundSource.clip = backgroundLoop;
+                _backgroundSource.volume = 0f;
+                _backgroundSource.Play();
+            }
+
+            FadeBackground(backgroundVolume * SfxPlayer.MasterVolume, backgroundFadeIn, stopAtEnd: false);
+        }
+
+        private void FadeBackground(float target, float seconds, bool stopAtEnd)
+        {
+            if (_backgroundSource == null || !_backgroundSource.isPlaying)
+            {
+                return;
+            }
+
+            if (_backgroundFade != null)
+            {
+                StopCoroutine(_backgroundFade);
+            }
+
+            _backgroundFade = StartCoroutine(FadeBackgroundRoutine(target, seconds, stopAtEnd));
+        }
+
+        // Unscaled time, so slow-mo or a paused timeScale doesn't stall the fade.
+        private System.Collections.IEnumerator FadeBackgroundRoutine(float target, float seconds, bool stopAtEnd)
+        {
+            var start = _backgroundSource.volume;
+            for (var t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                _backgroundSource.volume = Mathf.Lerp(start, target, t / seconds);
+                yield return null;
+            }
+
+            _backgroundSource.volume = target;
+            if (stopAtEnd)
+            {
+                _backgroundSource.Stop();
+            }
+
+            _backgroundFade = null;
+        }
+
+        private void StopBackground()
+        {
+            if (_backgroundFade != null)
+            {
+                StopCoroutine(_backgroundFade);
+                _backgroundFade = null;
+            }
+
+            if (_backgroundSource != null)
+            {
+                _backgroundSource.Stop();
+            }
         }
 
         private void OnTurnStarted(CombatParticipant actor)
