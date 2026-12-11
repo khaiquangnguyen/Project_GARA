@@ -18,6 +18,28 @@ MonoBehaviour:
   hitFeedback: {fileID: 825474723826213862, guid: 4a8702edd17214aa0a494b6df619a75d, type: 3}
   impactOnEveryHit: 0
   impactAtStart: 1
+  swingSound:
+    clips:
+    - {fileID: 8300000, guid: f9194e54a8e68444495b07fd9296016f, type: 3}
+    - {fileID: 8300000, guid: 6120350ffa84f42358dcce9050fbfb5b, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  hitSound:
+    clips:
+    - {fileID: 8300000, guid: f78ebc8ef06ec4ddcb9a899a56e53aa2, type: 3}
+    - {fileID: 8300000, guid: d9b7ac874583c4ac3ad3c739035bcefb, type: 3}
+    - {fileID: 8300000, guid: a07ee44e781f34c0082ff548433e83b7, type: 3}
+    - {fileID: 8300000, guid: ea815f073a36d4752b9f69537e5d86b1, type: 3}
+    volume: 0.85
+    pitch: 0.84
+    pitchJitter: 0
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
   projectile: {fileID: 9211336762070178650, guid: fbb1ea658d40d49d7b7914fe468ea645, type: 3}
   projectileSeconds: 0.6
   projectileArc: 1

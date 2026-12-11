@@ -26,7 +26,7 @@ namespace GARA.Combat
         [Tooltip("Time scale while the reaction is open; the swing only moves on by the slow itself plus each correct input's step.")]
         [Range(0f, 1f)]
         [SerializeField]
-        private float slowTimeScale = 0.02f;
+        private float slowTimeScale = 0.015f;
 
         [Tooltip("Time scale of the short burst each correct input plays the swing on by.")]
         [Min(0.05f)]
@@ -177,7 +177,7 @@ namespace GARA.Combat
         [Tooltip("Real seconds before the first note (passives can add more).")]
         [Min(0f)]
         [SerializeField]
-        private float sequenceLeadIn = 0.6f;
+        private float sequenceLeadIn = 0.5f;
 
         [Tooltip("Ease time takes from normal down to the slow over the base lead-in; the reaction opens that much swing earlier.")]
         [SerializeField]
@@ -211,7 +211,7 @@ namespace GARA.Combat
         [Tooltip("Real seconds each correct input adds to the timer.")]
         [Min(0f)]
         [SerializeField]
-        private float setSecondsPerInput = 0.2f;
+        private float setSecondsPerInput = 0.25f;
 
         public SoundCue OpenSound => openSound;
         public SoundCue InputSound => inputSound;

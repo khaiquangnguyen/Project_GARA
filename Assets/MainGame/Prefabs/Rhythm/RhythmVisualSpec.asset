@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e0d76aab9986401c83070c56d0279b2, type: 3}
   m_Name: RhythmVisualSpec
   m_EditorClassIdentifier: GARA.Rhythm::GARA.Rhythm.RhythmVisualSpec
-  travelDuration: 1
+  travelDuration: 0.8
+  travelEasePower: 6
+  hitSpeedFraction: 0.5
   noteSpriteFacing: 0
   tokenDirections:
   - token:
@@ -68,3 +70,4 @@ MonoBehaviour:
   missColor: {r: 1, g: 0, b: 0, a: 1}
   targetPulseScale: 1.2
   targetPulseDuration: 0.12
+  timerColor: {r: 1, g: 1, b: 1, a: 1}

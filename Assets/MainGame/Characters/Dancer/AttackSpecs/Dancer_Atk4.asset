@@ -16,6 +16,35 @@ MonoBehaviour:
   animationName: atk-4
   range: 2
   hitFeedback: {fileID: 825474723826213862, guid: 4a8702edd17214aa0a494b6df619a75d, type: 3}
+  impactOnEveryHit: 0
+  impactAtStart: 0
+  swingSound:
+    clips:
+    - {fileID: 8300000, guid: e6f403b34e20b4adaa7945577c488d26, type: 3}
+    - {fileID: 8300000, guid: e02f1e42f3a86460db4c0af689d2ed2b, type: 3}
+    volume: 0.5
+    pitchJitter: 0.04
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  hitSound:
+    clips:
+    - {fileID: 8300000, guid: c8c244a64415a46e1a51ab31136824b9, type: 3}
+    - {fileID: 8300000, guid: af2defae133b8461db5e27b5777578ba, type: 3}
+    - {fileID: 8300000, guid: 3403bf5abd78742429976e7713b1cbf4, type: 3}
+    volume: 0.9
+    pitchJitter: 0.04
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  projectile: {fileID: 0}
+  projectileSeconds: 0.3
+  projectileArc: 0
+  projectileFlipsPerSecond: 0
+  projectileHeight: 1
+  projectileFromUserArt: 0
+  projectileEndScale: 1
+  parryWindowSeconds: 1.7
   parrySequence:
   - id: 4
   - id: 2

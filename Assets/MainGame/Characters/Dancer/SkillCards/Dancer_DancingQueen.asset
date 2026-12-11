@@ -25,7 +25,7 @@ MonoBehaviour:
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 1
   beatClip: atk
   teleportBetweenSteps: 1
@@ -38,18 +38,18 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
-  endDelay: 0.5
+  endDelay: 0.4
   animationSpec: {fileID: 11400000, guid: a4b4c1421c100445e9659d12c2f704bc, type: 2}
   finalePositionMode: 0
-  finaleDelay: 0.5
+  finaleDelay: 0.4
   perfectEffects: []
   bars:
   - notes:
     - input:
         id: 2
       kind: 0
-      time: 0
-      holdDuration: 0
+      beat: 0
+      holdBeats: 0
     move: {fileID: 11400000, guid: b0a9c0ba48944adfb8c33c717583b063, type: 2}
     effects:
     - rid: 609404922736672965
@@ -57,8 +57,8 @@ MonoBehaviour:
     - input:
         id: 4
       kind: 0
-      time: 0.35
-      holdDuration: 0
+      beat: 1
+      holdBeats: 0
     move: {fileID: 11400000, guid: d75deaed033a4abd89d12309d6b360a9, type: 2}
     effects:
     - rid: 609404922736672966
@@ -66,8 +66,8 @@ MonoBehaviour:
     - input:
         id: 2
       kind: 0
-      time: 0.7
-      holdDuration: 0
+      beat: 2
+      holdBeats: 0
     move: {fileID: 11400000, guid: 402e8de2e7304f1cb28bf344911be6e0, type: 2}
     effects:
     - rid: 609404922736672967
@@ -75,8 +75,8 @@ MonoBehaviour:
     - input:
         id: 4
       kind: 0
-      time: 1.05
-      holdDuration: 0
+      beat: 3
+      holdBeats: 0
     move: {fileID: 11400000, guid: c9719d9785d243209997c50ff460ec41, type: 2}
     effects:
     - rid: 609404922736672968
@@ -84,8 +84,8 @@ MonoBehaviour:
     - input:
         id: 1
       kind: 0
-      time: 1.4
-      holdDuration: 0
+      beat: 4
+      holdBeats: 0
     move: {fileID: 11400000, guid: b0a9c0ba48944adfb8c33c717583b063, type: 2}
     effects:
     - rid: 609404922736672969
@@ -93,8 +93,8 @@ MonoBehaviour:
     - input:
         id: 3
       kind: 0
-      time: 1.75
-      holdDuration: 0
+      beat: 5
+      holdBeats: 0
     move: {fileID: 11400000, guid: d75deaed033a4abd89d12309d6b360a9, type: 2}
     effects:
     - rid: 609404922736672970
@@ -102,8 +102,8 @@ MonoBehaviour:
     - input:
         id: 1
       kind: 0
-      time: 2.1
-      holdDuration: 0
+      beat: 6
+      holdBeats: 0
     move: {fileID: 11400000, guid: 402e8de2e7304f1cb28bf344911be6e0, type: 2}
     effects:
     - rid: 609404922736672971
@@ -111,8 +111,8 @@ MonoBehaviour:
     - input:
         id: 3
       kind: 0
-      time: 2.45
-      holdDuration: 0
+      beat: 7
+      holdBeats: 0
     move: {fileID: 11400000, guid: c9719d9785d243209997c50ff460ec41, type: 2}
     effects:
     - rid: 609404922736672972
@@ -120,8 +120,8 @@ MonoBehaviour:
     - input:
         id: 2
       kind: 0
-      time: 2.8
-      holdDuration: 0
+      beat: 8
+      holdBeats: 0
     move: {fileID: 11400000, guid: b0a9c0ba48944adfb8c33c717583b063, type: 2}
     effects:
     - rid: 609404922736672973
@@ -129,8 +129,8 @@ MonoBehaviour:
     - input:
         id: 1
       kind: 0
-      time: 3.15
-      holdDuration: 0
+      beat: 9
+      holdBeats: 0
     move: {fileID: 11400000, guid: d75deaed033a4abd89d12309d6b360a9, type: 2}
     effects:
     - rid: 609404922736672974
@@ -138,8 +138,8 @@ MonoBehaviour:
     - input:
         id: 4
       kind: 0
-      time: 3.5
-      holdDuration: 0
+      beat: 10
+      holdBeats: 0
     move: {fileID: 11400000, guid: 402e8de2e7304f1cb28bf344911be6e0, type: 2}
     effects:
     - rid: 609404922736672975
@@ -147,8 +147,8 @@ MonoBehaviour:
     - input:
         id: 3
       kind: 0
-      time: 3.85
-      holdDuration: 0
+      beat: 11
+      holdBeats: 0
     move: {fileID: 11400000, guid: c9719d9785d243209997c50ff460ec41, type: 2}
     effects:
     - rid: 609404922736672976

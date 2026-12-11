@@ -14,6 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.MoodSwingPassive
   passiveId: mood_swing
   displayName: Mood Swing
-  description: "Songs may sway the Bard's mood.\n\nThe Bard sings in Joy or Sadness, and the mood shapes every song.\n\nEach mood swing shakes off 1 stack of a random negative status."
+  description: 'Songs may sway the Bard''s mood.
+
+
+    The Bard sings in Joy or Sadness, and the mood shapes every song.
+
+
+    Each mood swing shakes off 1 stack of a random negative status.'
   icon: {fileID: 0}
   startingEmotion: 0
+  joyHitSound:
+    clips:
+    - {fileID: 8300000, guid: 69fa8c4208cc64f2db52c834261473e0, type: 3}
+    - {fileID: 8300000, guid: bbc65554ef732434d941cf56955c8ed7, type: 3}
+    - {fileID: 8300000, guid: fbeed9174823f4e46b7ca27da0a5f879, type: 3}
+    - {fileID: 8300000, guid: 058b6e4477eab45b793b56a003165c22, type: 3}
+    - {fileID: 8300000, guid: 0da7e183fbaf04b12bd88c8acaeb9eeb, type: 3}
+    volume: 0.85
+    pitch: 1.12
+    pitchJitter: 0
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  sadnessHitSound:
+    clips:
+    - {fileID: 8300000, guid: f78ebc8ef06ec4ddcb9a899a56e53aa2, type: 3}
+    - {fileID: 8300000, guid: d9b7ac874583c4ac3ad3c739035bcefb, type: 3}
+    - {fileID: 8300000, guid: a07ee44e781f34c0082ff548433e83b7, type: 3}
+    - {fileID: 8300000, guid: ea815f073a36d4752b9f69537e5d86b1, type: 3}
+    volume: 0.85
+    pitch: 0.84
+    pitchJitter: 0
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05

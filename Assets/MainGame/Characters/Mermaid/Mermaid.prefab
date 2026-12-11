@@ -602,8 +602,9 @@ MonoBehaviour:
     goodThreshold: 0.65
     perfectThreshold: 0.9
   specialTiming:
-    leadIn: 1
-    tailOut: 0.25
+    bpm: 120
+    leadInBeats: 2
+    tailOutBeats: 0.5
     windows:
       perfect: 0.05
       good: 0.1

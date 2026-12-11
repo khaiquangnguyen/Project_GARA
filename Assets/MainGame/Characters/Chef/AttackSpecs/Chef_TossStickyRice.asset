@@ -17,11 +17,27 @@ MonoBehaviour:
   range: 2
   hitFeedback: {fileID: 825474723826213862, guid: 4a8702edd17214aa0a494b6df619a75d, type: 3}
   impactOnEveryHit: 0
+  impactAtStart: 0
+  swingSound:
+    clips:
+    - {fileID: 8300000, guid: 38b5f8c14087d470ba689e7711c1fa89, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+  hitSound:
+    clips:
+    - {fileID: 8300000, guid: f48d260bb20ea49f893b3531e8636f29, type: 3}
+    - {fileID: 8300000, guid: 8607074e4d94a4163910dd65117131c1, type: 3}
+    - {fileID: 8300000, guid: 0068215331741472cb82ec9555aa84c2, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
   projectile: {fileID: 1326599806668207133, guid: 0049cefa2866c0447b5321ab9310f4db, type: 3}
   projectileSeconds: 0.3
   projectileArc: 0
   projectileFlipsPerSecond: 0
   projectileHeight: 1.2
+  projectileFromUserArt: 0
+  projectileEndScale: 1
+  parryWindowSeconds: 1.7
   parrySequence:
   - id: 4
   - id: 2

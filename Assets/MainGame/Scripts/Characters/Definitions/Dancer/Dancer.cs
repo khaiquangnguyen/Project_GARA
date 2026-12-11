@@ -16,7 +16,7 @@ namespace GARA.Characters.Dancer
         [SerializeField]
         private SkillPerformanceTiering specialTiering = SkillPerformanceTiering.Default;
 
-        [Tooltip("Lead-in, tail-out and judging windows around every Dancer card's bars.")]
+        [Tooltip("Tempo (bpm) every Dancer card's beats play at, plus the lead-in, tail-out and judging windows around its bars.")]
         [SerializeField]
         private RhythmSequenceTiming specialTiming = RhythmSequenceTiming.Default;
 

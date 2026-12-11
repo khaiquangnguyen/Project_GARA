@@ -18,6 +18,16 @@ namespace GARA.Rhythm
         [SerializeField]
         private float travelDuration = 1f;
 
+        [Tooltip("How hard a note brakes on its way in: 1 = even speed; higher = faster start, slower finish.")]
+        [Min(1f)]
+        [SerializeField]
+        private float travelEasePower = 3f;
+
+        [Tooltip("A note's speed at its hit time, as a fraction of its average speed (1 = even speed). It keeps this speed past the target.")]
+        [Range(0.05f, 1f)]
+        [SerializeField]
+        private float hitSpeedFraction = 0.25f;
+
         [Header("Note Direction")]
         [Tooltip("Which way the note prefab's arrow sprite points with no rotation applied. Notes are rotated from this to their input's direction.")]
         [SerializeField]
@@ -77,6 +87,31 @@ namespace GARA.Rhythm
         public float TargetPulseDuration => targetPulseDuration;
 
         public bool IsApproachCircleShownAt(float t) => t >= approachCircleAppearProgress;
+
+        // Fraction of the way to the target at travel time t (0 = spawned,
+        // 1 = hit time): fast out of the spawn, braking into the target.
+        public float TravelPositionAt(float t)
+        {
+            if (t >= 1f)
+            {
+                return 1f + hitSpeedFraction * (t - 1f);
+            }
+
+            var clamped = Mathf.Clamp01(t);
+            return (1f - hitSpeedFraction) * (1f - Mathf.Pow(1f - clamped, travelEasePower)) + hitSpeedFraction * clamped;
+        }
+
+        // Speed at travel time t, relative to the average speed.
+        public float TravelSpeedAt(float t)
+        {
+            if (t >= 1f)
+            {
+                return hitSpeedFraction;
+            }
+
+            var clamped = Mathf.Clamp01(t);
+            return (1f - hitSpeedFraction) * travelEasePower * Mathf.Pow(1f - clamped, travelEasePower - 1f) + hitSpeedFraction;
+        }
 
         /// <summary>Approach circle scale at note travel progress <paramref name="t"/> (0 = spawned, 1 = hit time); holds at End Scale past the hit time.</summary>
         public float ApproachCircleScaleAt(float t)

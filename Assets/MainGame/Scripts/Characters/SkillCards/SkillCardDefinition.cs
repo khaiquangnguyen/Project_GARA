@@ -74,11 +74,12 @@ namespace GARA.Characters
         [Min(-1)]
         public int allyDanceFromBar = -1;
 
-        [Tooltip("Seconds after allyDanceFromBar's bar is up (the bar before it done) that the allies come back on stage.")]
+        [Tooltip("Beats (at the character's bpm) after allyDanceFromBar's bar is up (the bar before it done) that the allies come back on stage.")]
         [BoxGroup(FinaleGroup)]
         [ShowIf(nameof(alliesJoinFinale))]
         [Min(0f)]
-        public float allyDanceDelay;
+        [FormerlySerializedAs("allyDanceDelay")]
+        public float allyDanceDelayBeats;
 
         [Tooltip("Live rhythm cards: the user plays one of its clips named after beatClip, picked at random, on each note's beat. This is animation only; the bar's own move still lands after the bar. Bars of one note with a move of their own are left alone, since that move already plays on the note.")]
         [ShowIf(nameof(IsLive))]

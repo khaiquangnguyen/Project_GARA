@@ -13,7 +13,7 @@ namespace GARA.Characters.Exorcist
         [SerializeField]
         private SkillPerformanceTiering specialTiering = SkillPerformanceTiering.Default;
 
-        [Tooltip("Lead-in, tail-out and judging windows around every Exorcist card's bars.")]
+        [Tooltip("Tempo (bpm) every Exorcist card's beats play at, plus the lead-in, tail-out and judging windows around its bars.")]
         [SerializeField]
         private RhythmSequenceTiming specialTiming = RhythmSequenceTiming.Default;
 

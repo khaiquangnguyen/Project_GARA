@@ -517,15 +517,23 @@ namespace GARA.Combat
 
             IEnumerator BringAlliesAfterDelay()
             {
-                if (card.allyDanceDelay > 0f)
+                if (card.allyDanceDelayBeats > 0f)
                 {
-                    yield return new WaitForSeconds(card.allyDanceDelay);
+                    yield return new WaitForSeconds(card.allyDanceDelayBeats * SecondsPerBeatOfCurrentSequence());
                 }
 
                 if (alliesDancing)
                 {
                     BringAlliesBackToDance(actor, () => alliesDancing);
                 }
+            }
+
+            // The playing rhythm sequence's tempo; a card without one (not
+            // a rhythm card) counts beats at the default 120 bpm.
+            float SecondsPerBeatOfCurrentSequence()
+            {
+                var secondsPerBeat = skillCardInputHost.GetDriver<RhythmSequencePlayer>()?.CurrentRunner?.Definition.SecondsPerBeat ?? 0f;
+                return secondsPerBeat > 0f ? secondsPerBeat : RhythmSequenceTiming.Default.SecondsPerBeat;
             }
 
             int BarNoteCount(int barIndex)

@@ -10,8 +10,8 @@ namespace GARA.SkillCards.Rhythm
     [Serializable]
     public struct RhythmCardBar
     {
-        [Tooltip("Note times are absolute (seconds after the lead-in), not relative to their bar.")]
-        public RhythmNote[] notes;
+        [Tooltip("Note beats are absolute (beats after the lead-in, at the playing character's bpm), not relative to their bar.")]
+        public RhythmCardNote[] notes;
 
         [Tooltip("Played once the bar's notes are judged, if any effect's gate passes. Empty = nothing plays for this bar.")]
         [Expandable]

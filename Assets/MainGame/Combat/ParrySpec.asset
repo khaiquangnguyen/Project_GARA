@@ -14,8 +14,56 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ParrySpec
   triggerChance: 1
   windowLeadSeconds: 0.1
-  slowTimeScale: 0.02
+  slowTimeScale: 0.015
   inputStepTimeScale: 1
+  openSound:
+    clips:
+    - {fileID: 8300000, guid: e6f403b34e20b4adaa7945577c488d26, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchJitter: 0
+    volumeJitter: 0
+    panJitter: 0
+    minInterval: 0.05
+  inputSound:
+    clips:
+    - {fileID: 8300000, guid: d3b4a58208c694879a0850a6c20d2c2a, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchJitter: 0
+    volumeJitter: 0
+    panJitter: 0
+    minInterval: 0.02
+  inputPitchStep: 0.06
+  inputStartVolume: 0.45
+  successSound:
+    clips:
+    - {fileID: 8300000, guid: 73bf0e899dd4b454881a440ca7625378, type: 3}
+    volume: 1
+    pitch: 1
+    pitchJitter: 0.02
+    volumeJitter: 0
+    panJitter: 0
+    minInterval: 0.05
+  successRingSound:
+    clips:
+    - {fileID: 8300000, guid: d6c6dfde70d1c47a09f4c50fe9c5c9da, type: 3}
+    volume: 0.75
+    pitch: 1
+    pitchJitter: 0.02
+    volumeJitter: 0
+    panJitter: 0
+    minInterval: 0.05
+  failSound:
+    clips:
+    - {fileID: 8300000, guid: 75fa3aa8e37f44244859a4ff07b18637, type: 3}
+    - {fileID: 8300000, guid: 64015416f127248ee907e7a50bf40a4e, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
   successVfx: {fileID: 6426986372996447810, guid: dddcae18e85ac420a8c88d6c06e6f682, type: 3}
   successHitstopSeconds: 0.5
   successHitstopZoom: 1.2
@@ -151,13 +199,45 @@ MonoBehaviour:
     EnumConditions: 0000000000000000000000000000000000000000000000000000000000000000y
   knockbackFallStretch: 0.75
   knockbackLandSquash: 2.5
+  knockbackLandContactSeconds: 0.15
+  knockbackLandContactEase:
+    MMTweenDefinitionType: 0
+    MMTweenCurve: 5
+    Curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    Initialized: 0
+    ConditionPropertyName: 
+    EnumConditionPropertyName: 
+    EnumConditions: 0000000000000000000000000000000000000000000000000000000000000000y
   knockbackBounceHeight: 0.6
   knockbackBounceSeconds: 0.35
   knockbackBounceLandSquash: 1.75
   knockbackSquashDamping: 0.35
   knockbackSquashFrequency: 4
   staggerSeconds: 0.5
-  sequenceLeadIn: 0.6
+  sequenceLeadIn: 0.5
   sequenceSlowRampEase:
     MMTweenDefinitionType: 0
     MMTweenCurve: 0
@@ -197,4 +277,4 @@ MonoBehaviour:
     ok: 0.15
     holdReleaseTolerance: 0.1
   setStartSeconds: 0.8
-  setSecondsPerInput: 0.2
+  setSecondsPerInput: 0.25

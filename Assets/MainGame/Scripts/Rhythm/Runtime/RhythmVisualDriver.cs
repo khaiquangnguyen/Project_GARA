@@ -288,8 +288,6 @@ namespace GARA.Rhythm
 
         private void UpdateActiveNotePositions(RhythmSequenceRunner runner)
         {
-            var notes = runner.Definition.Notes;
-            var travelDuration = spec.TravelDuration;
             var nextIndex = int.MaxValue;
             foreach (var noteIndex in _activeNotes.Keys)
             {
@@ -298,9 +296,8 @@ namespace GARA.Rhythm
 
             foreach (var pair in _activeNotes)
             {
-                var hitTime = runner.Definition.LeadIn + notes[pair.Key].time;
-                var t = travelDuration > 0f ? 1f - (hitTime - runner.ElapsedTime) / travelDuration : 1f;
-                pair.Value.SetProgress(t, spec.ApproachCircleScaleAt(t), spec.IsApproachCircleShownAt(t));
+                var t = TravelProgressOf(runner, pair.Key);
+                pair.Value.SetProgress(spec.TravelPositionAt(t), spec.ApproachCircleScaleAt(t), spec.IsApproachCircleShownAt(t));
                 pair.Value.SetNext(pair.Key == nextIndex);
             }
         }
@@ -319,11 +316,11 @@ namespace GARA.Rhythm
                 _activeNotes.Remove(result.NoteIndex);
                 if (result.IsHit)
                 {
-                    noteView.PlayHit(NoteVelocity());
+                    noteView.PlayHit(NoteVelocity(result.NoteIndex));
                 }
                 else
                 {
-                    noteView.PlayMiss(NoteVelocity());
+                    noteView.PlayMiss(NoteVelocity(result.NoteIndex));
                 }
             }
 
@@ -345,10 +342,26 @@ namespace GARA.Rhythm
             return rotation;
         }
 
-        private Vector3 NoteVelocity()
+        // Travel time of a note: 0 = spawned, 1 = its hit time.
+        private float TravelProgressOf(RhythmSequenceRunner runner, int noteIndex)
         {
             var travelDuration = spec.TravelDuration;
-            return travelDuration > 0f ? (targetPoint.position - spawnPoint.position) / travelDuration : Vector3.zero;
+            var hitTime = runner.Definition.LeadIn + runner.Definition.Notes[noteIndex].time;
+            return travelDuration > 0f ? 1f - (hitTime - runner.ElapsedTime) / travelDuration : 1f;
+        }
+
+        // The note's current velocity, so its motion carries on unbroken
+        // once it's judged.
+        private Vector3 NoteVelocity(int noteIndex)
+        {
+            var travelDuration = spec.TravelDuration;
+            if (travelDuration <= 0f)
+            {
+                return Vector3.zero;
+            }
+
+            var speed = _boundRunner != null ? spec.TravelSpeedAt(TravelProgressOf(_boundRunner, noteIndex)) : 1f;
+            return (targetPoint.position - spawnPoint.position) / travelDuration * speed;
         }
 
         private MMF_Player FeedbackFor(RhythmJudgement judgement)

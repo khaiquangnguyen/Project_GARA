@@ -413,6 +413,392 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 101004531}
   m_CullTransparentMesh: 1
+--- !u!1 &106868329
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 106868331}
+  - component: {fileID: 106868330}
+  m_Layer: 0
+  m_Name: CombatSfx
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &106868330
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106868329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c706d389697e4f779c6d558c853f9ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.CombatSfx
+  battleStart:
+    clips:
+    - {fileID: 8300000, guid: 2c014b58540ce473d986ad1c958ef851, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  victory:
+    clips:
+    - {fileID: 8300000, guid: 5561794b8a7a343879ef1201d4af3955, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  battleLost:
+    clips:
+    - {fileID: 8300000, guid: 7a110a23bf7694eb395d90f77368c6d7, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  playerTurnStart:
+    clips:
+    - {fileID: 8300000, guid: a07e99d0f05b34e999c4e287dbe1d030, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  enemyTurnStart:
+    clips:
+    - {fileID: 8300000, guid: 59936681513d2497a88bc54f6684d676, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  turnEnd:
+    clips:
+    - {fileID: 8300000, guid: e6f403b34e20b4adaa7945577c488d26, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  extraTurn:
+    clips:
+    - {fileID: 8300000, guid: 34b269e0708c742ceb4d8bb3526834ad, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  turnSkipped:
+    clips:
+    - {fileID: 8300000, guid: bd882eaa9d90f4c489072bda8857b774, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  cardHover:
+    clips:
+    - {fileID: 8300000, guid: e02f1e42f3a86460db4c0af689d2ed2b, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  cardConfirm:
+    clips:
+    - {fileID: 8300000, guid: 2b6e1bc604d6443a5b78f36e79f19766, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  targetPick:
+    clips:
+    - {fileID: 8300000, guid: b390f6e2489b04b718748afdb83ecdc4, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  perfect:
+    clips:
+    - {fileID: 8300000, guid: 0f79f56d595c9418091934462fbd6f5a, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  notePerfect:
+    clips:
+    - {fileID: 8300000, guid: b28db69f3a370499198c7bbb6b3650bb, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  noteHit:
+    clips:
+    - {fileID: 8300000, guid: c8c244a64415a46e1a51ab31136824b9, type: 3}
+    - {fileID: 8300000, guid: d3b4a58208c694879a0850a6c20d2c2a, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  noteMiss:
+    clips:
+    - {fileID: 8300000, guid: 7b69e0ecfc60649dbb1eebda091db8b7, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  inputAccepted:
+    clips:
+    - {fileID: 8300000, guid: 69fa8c4208cc64f2db52c834261473e0, type: 3}
+    - {fileID: 8300000, guid: bbc65554ef732434d941cf56955c8ed7, type: 3}
+    - {fileID: 8300000, guid: fbeed9174823f4e46b7ca27da0a5f879, type: 3}
+    - {fileID: 8300000, guid: 058b6e4477eab45b793b56a003165c22, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  inputWrong:
+    clips:
+    - {fileID: 8300000, guid: fb76ff028327841918ddfc9475346045, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  setCleared:
+    clips:
+    - {fileID: 8300000, guid: 1cc735c5849fa44e7a0eb8ee2e2e2287, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  moodJoy:
+    clips:
+    - {fileID: 8300000, guid: 94bc7fe44cca94ed0a6078df8b4e68bb, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  moodSadness:
+    clips:
+    - {fileID: 8300000, guid: 5cb1343cfc66242508c64ccd89d2b0c7, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  buffGained:
+    clips:
+    - {fileID: 8300000, guid: 289314f660f5c41a7b1600e736212700, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  debuffGained:
+    clips:
+    - {fileID: 8300000, guid: d508f1f4377774840bde219242704088, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  slowed:
+    clips:
+    - {fileID: 8300000, guid: dda03358c8296417cb3045c0386bca0d, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  taunt:
+    clips:
+    - {fileID: 8300000, guid: 387007cc9d9984ff9a1cbb3f4555e37a, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  wellFed:
+    clips:
+    - {fileID: 8300000, guid: 08c4019ecd24a4429996c99d7f2315b7, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  foodComa:
+    clips:
+    - {fileID: 8300000, guid: 2eb7f8337916e46d28103bcac59769fe, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  satietyTick:
+    clips:
+    - {fileID: 8300000, guid: d800d58f9fb4b40e8b7e67fc315c7e76, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  clamorTick:
+    clips:
+    - {fileID: 8300000, guid: 465ea6156114f4a18ab35fcb82870696, type: 3}
+    - {fileID: 8300000, guid: 505ac2e08576e4f89a45cbc4c3fc5f26, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  statusEnded:
+    clips:
+    - {fileID: 8300000, guid: caf103676c99b479e9004f8caf006792, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  jumpSuccess:
+    clips:
+    - {fileID: 8300000, guid: f5813ba7a8b5d453c9a4fc35dd42ba16, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  evadeSuccess:
+    clips:
+    - {fileID: 8300000, guid: 550984f58ba3d42e3a306e997e22d9ff, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  invulnerableBlock:
+    clips:
+    - {fileID: 8300000, guid: 73bf0e899dd4b454881a440ca7625378, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  heal:
+    clips:
+    - {fileID: 8300000, guid: cb76ac8f477ba46728c88445eb5c8566, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  apGained:
+    clips:
+    - {fileID: 8300000, guid: 6713897ddd29f496bb0719c2551195de, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  defeated:
+    clips:
+    - {fileID: 8300000, guid: b9119b0a435ef4881a30fe2a5ce1b4ef, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  cardOfferShown:
+    clips:
+    - {fileID: 8300000, guid: e81518a066d7842c2b332de3ab1a5ce5, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  rewardChoiceChanged:
+    clips:
+    - {fileID: 8300000, guid: 8f40885a2370f4e17b257ddfa17c55bb, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.05
+    volumeJitter: 0.15
+    panJitter: 0.1
+    minInterval: 0.05
+  backgroundLoop: {fileID: 8300000, guid: cd4d6b3a3adaa468bb02f781af3838b7, type: 3}
+  backgroundVolume: 0.45
+  backgroundFadeIn: 1.5
+  backgroundFadeOut: 2
+--- !u!4 &106868331
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106868329}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &132953235
 GameObject:
   m_ObjectHideFlags: 0
@@ -8331,7 +8717,7 @@ MonoBehaviour:
   apPerTurn: 2
   jumpSpec: {fileID: 11400000, guid: 467ee0f188f0143fcbabb2cf4ccf09dc, type: 2}
   parrySpec: {fileID: 11400000, guid: c729104e41a3489a9b7cb97da29f36d9, type: 2}
-  enemyTurnDelaySeconds: 0.5
+  enemyTurnDelaySeconds: 1
   mirrorShader: {fileID: 0}
   mirrorFigureLookShader: {fileID: 0}
   mirrorOffset: {x: -1.4, y: 0, z: 0}
@@ -11015,3 +11401,4 @@ SceneRoots:
   - {fileID: 864459318}
   - {fileID: 506781523}
   - {fileID: 358610855}
+  - {fileID: 106868331}

@@ -900,7 +900,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GARA.InputSets::GARA.InputSets.SlideInPanel
   hiddenOffset: {x: -19.5, y: 0, z: 0}
-  slideInDuration: 0.35
+  slideInDuration: 0.1
   slideOutDuration: 0.2
   slideInEase:
     MMTweenDefinitionType: 0

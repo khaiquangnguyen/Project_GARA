@@ -13,7 +13,7 @@ namespace GARA.Characters.Mermaid
         [SerializeField]
         private SkillPerformanceTiering specialTiering = SkillPerformanceTiering.Default;
 
-        [Tooltip("Lead-in, tail-out and judging windows around every Mermaid card's bars.")]
+        [Tooltip("Tempo (bpm) every Mermaid card's beats play at, plus the lead-in, tail-out and judging windows around its bars.")]
         [SerializeField]
         private RhythmSequenceTiming specialTiming = RhythmSequenceTiming.Default;
 

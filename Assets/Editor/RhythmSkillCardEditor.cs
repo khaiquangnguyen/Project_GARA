@@ -14,12 +14,14 @@ namespace GARA.EditorTools
     // Draws a rhythm card's bars as flat note rows plus a timeline (one lane
     // per input), instead of nested foldouts. Each bar shows its timing and
     // move on the left and its effects on the right. Inputs are labelled from
-    // an InputTokenMap.
+    // an InputTokenMap. Times are in beats, at the bpm of the character
+    // playing the card (its RhythmSequenceTiming).
     [CustomEditor(typeof(RhythmSkillCard), true)]
     public class RhythmSkillCardEditor : NaughtyInspector
     {
         private const string TokenMapPrefKey = "GARA.RhythmSkillCardEditor.TokenMap";
-        private const float DefaultStep = 0.5f;
+        private const float DefaultStep = 1f;
+        private const int BeatsPerMeasure = 4;
         private const float LaneHeight = 14f;
         private const float AxisHeight = 14f;
         private const float LaneGutter = 56f;
@@ -114,7 +116,7 @@ namespace GARA.EditorTools
         private void DrawBarsSection()
         {
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Bars", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(new GUIContent("Bars", "Note times are in beats, played at the bpm of the character using the card."), EditorStyles.boldLabel);
             if (targets.Length > 1)
             {
                 EditorGUILayout.HelpBox("Select a single card to edit its bars.", MessageType.Info);
@@ -327,11 +329,11 @@ namespace GARA.EditorTools
                 using (new EditorGUILayout.HorizontalScope(GUILayout.Width(timingWidth)))
                 {
                     EditorGUILayout.LabelField("#", EditorStyles.miniLabel, GUILayout.Width(OrderWidth));
-                    EditorGUILayout.LabelField("Time", EditorStyles.miniLabel, GUILayout.Width(TimeWidth));
-                    EditorGUILayout.LabelField(new GUIContent("Δ", "Seconds since the previous note in play order"), EditorStyles.miniLabel, GUILayout.Width(DeltaWidth));
+                    EditorGUILayout.LabelField(new GUIContent("Beat", "Beats after the lead-in"), EditorStyles.miniLabel, GUILayout.Width(TimeWidth));
+                    EditorGUILayout.LabelField(new GUIContent("Δ", "Beats since the previous note in play order"), EditorStyles.miniLabel, GUILayout.Width(DeltaWidth));
                     EditorGUILayout.LabelField("Input", EditorStyles.miniLabel, GUILayout.Width(InputWidth));
                     EditorGUILayout.LabelField("Kind", EditorStyles.miniLabel, GUILayout.Width(KindWidth));
-                    EditorGUILayout.LabelField("Hold", EditorStyles.miniLabel, GUILayout.Width(HoldWidth));
+                    EditorGUILayout.LabelField(new GUIContent("Hold", "Beats held"), EditorStyles.miniLabel, GUILayout.Width(HoldWidth));
                     GUILayout.FlexibleSpace();
                 }
 
@@ -343,10 +345,10 @@ namespace GARA.EditorTools
         private RowAction DrawNoteRow(SerializedProperty note, int bar, int index, int order, float? delta)
         {
             var action = RowAction.None;
-            var time = note.FindPropertyRelative("time");
+            var time = note.FindPropertyRelative("beat");
             var tokenId = note.FindPropertyRelative("input").FindPropertyRelative("id");
             var kind = note.FindPropertyRelative("kind");
-            var hold = note.FindPropertyRelative("holdDuration");
+            var hold = note.FindPropertyRelative("holdBeats");
 
             var row = EditorGUILayout.BeginHorizontal();
             if (bar == _selectedBar && index == _selectedNote && Event.current.type == EventType.Repaint)
@@ -407,7 +409,7 @@ namespace GARA.EditorTools
                 duration = Mathf.Max(duration, note.end);
             }
 
-            duration += 0.25f;
+            duration += 0.5f;
             float X(float t) => track.x + t / duration * track.width;
             float LaneY(int lane) => rect.y + AxisHeight + lane * LaneHeight;
 
@@ -469,17 +471,22 @@ namespace GARA.EditorTools
             }
         }
 
+        // A line every quarter beat, stronger on each beat and strongest on
+        // each measure's downbeat; beats are labelled.
         private static void DrawGrid(Rect rect, Rect track, float duration, Func<float, float> x)
         {
-            const float step = 0.25f;
+            const int subdivisions = 4;
+            const float step = 1f / subdivisions;
             for (var i = 0; i * step <= duration; i++)
             {
                 var t = i * step;
-                var major = i % 2 == 0;
-                EditorGUI.DrawRect(new Rect(x(t), rect.y + AxisHeight, 1f, rect.height - AxisHeight), new Color(1f, 1f, 1f, major ? 0.15f : 0.06f));
-                if (major)
+                var onBeat = i % subdivisions == 0;
+                var onDownbeat = i % (subdivisions * BeatsPerMeasure) == 0;
+                var alpha = onDownbeat ? 0.3f : onBeat ? 0.15f : 0.05f;
+                EditorGUI.DrawRect(new Rect(x(t), rect.y + AxisHeight, 1f, rect.height - AxisHeight), new Color(1f, 1f, 1f, alpha));
+                if (onBeat)
                 {
-                    GUI.Label(new Rect(x(t) - 2f, rect.y, 40f, AxisHeight), $"{t:0.#}", EditorStyles.miniLabel);
+                    GUI.Label(new Rect(x(t) - 2f, rect.y, 40f, AxisHeight), $"{t:0}", EditorStyles.miniLabel);
                 }
             }
         }
@@ -534,7 +541,7 @@ namespace GARA.EditorTools
                 for (var n = 0; n < notes.arraySize; n++)
                 {
                     var note = notes.GetArrayElementAtIndex(n);
-                    var time = note.FindPropertyRelative("time").floatValue;
+                    var time = note.FindPropertyRelative("beat").floatValue;
                     var isHold = note.FindPropertyRelative("kind").enumValueIndex == (int)RhythmNoteKind.Hold;
                     result.Add(new NoteRef
                     {
@@ -542,7 +549,7 @@ namespace GARA.EditorTools
                         note = n,
                         tokenId = note.FindPropertyRelative("input").FindPropertyRelative("id").intValue,
                         time = time,
-                        end = time + (isHold ? note.FindPropertyRelative("holdDuration").floatValue : 0f)
+                        end = time + (isHold ? note.FindPropertyRelative("holdBeats").floatValue : 0f)
                     });
                 }
             }
@@ -584,8 +591,8 @@ namespace GARA.EditorTools
         {
             note.FindPropertyRelative("input").FindPropertyRelative("id").intValue = tokenId;
             note.FindPropertyRelative("kind").enumValueIndex = (int)RhythmNoteKind.Tap;
-            note.FindPropertyRelative("time").floatValue = time;
-            note.FindPropertyRelative("holdDuration").floatValue = 0f;
+            note.FindPropertyRelative("beat").floatValue = time;
+            note.FindPropertyRelative("holdBeats").floatValue = 0f;
         }
 
         // The last gap between notes, so appended notes keep the card's beat.
@@ -627,7 +634,7 @@ namespace GARA.EditorTools
 
         private static float TimeAt(SerializedProperty notes, int index)
         {
-            return notes.GetArrayElementAtIndex(index).FindPropertyRelative("time").floatValue;
+            return notes.GetArrayElementAtIndex(index).FindPropertyRelative("beat").floatValue;
         }
 
         private static bool TryGetBarRange(List<NoteRef> ordered, int bar, out float start, out float end)
@@ -648,7 +655,7 @@ namespace GARA.EditorTools
 
         private static string BarRangeLabel(List<NoteRef> ordered, int bar)
         {
-            return TryGetBarRange(ordered, bar, out var start, out var end) ? $"{start:0.##}–{end:0.##}s" : "empty";
+            return TryGetBarRange(ordered, bar, out var start, out var end) ? $"{start:0.##}–{end:0.##}b" : "empty";
         }
 
         private List<int> LaneIds(List<NoteRef> ordered)

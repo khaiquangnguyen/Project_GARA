@@ -9,6 +9,7 @@ namespace GARA.Rhythm
     {
         private float _leadIn;
         private float _tailOut;
+        private float _secondsPerBeat;
         private RhythmTimingWindows _windows;
         private RhythmBar[] _bars = Array.Empty<RhythmBar>();
         private RhythmNote[] _flatNotes;
@@ -18,6 +19,9 @@ namespace GARA.Rhythm
         public float TailOut => _tailOut;
         public RhythmTimingWindows Windows => _windows;
         public IReadOnlyList<RhythmBar> Bars => _bars;
+
+        /// <summary>Seconds per beat of the tempo this sequence was built at; 0 when it was built straight in seconds (no tempo).</summary>
+        public float SecondsPerBeat => _secondsPerBeat;
 
         /// <summary>Whether the presentation shows a bar draining over the sequence's <see cref="Duration"/>. Presentation only.</summary>
         public bool ShowsTimer { get; set; }
@@ -50,12 +54,13 @@ namespace GARA.Rhythm
             return definition;
         }
 
-        /// <summary>Builds an in-memory sequence (not saved as an asset) from timing and bars. Caller owns destroying it.</summary>
+        /// <summary>Builds an in-memory sequence (not saved as an asset) from timing and bars whose notes are already in seconds. Caller owns destroying it.</summary>
         public static RhythmSequenceDefinition CreateRuntime(RhythmSequenceTiming timing, RhythmBar[] bars)
         {
             var definition = CreateInstance<RhythmSequenceDefinition>();
-            definition._leadIn = timing.leadIn;
-            definition._tailOut = timing.tailOut;
+            definition._leadIn = timing.LeadInSeconds;
+            definition._tailOut = timing.TailOutSeconds;
+            definition._secondsPerBeat = timing.SecondsPerBeat;
             definition._windows = timing.windows;
             definition._bars = bars ?? Array.Empty<RhythmBar>();
             return definition;

@@ -17,8 +17,30 @@ MonoBehaviour:
   range: 1
   hitFeedback: {fileID: 825474723826213862, guid: 0c4fc01a3eb8411787887b0cf7ae4954, type: 3}
   impactOnEveryHit: 0
-  lightEffect: {fileID: 0}
-  perfectAnnouncementDrop: {fileID: 0}
+  impactAtStart: 0
+  swingSound:
+    clips:
+    - {fileID: 8300000, guid: c5f4e9d71166445f1af173441fe383d1, type: 3}
+    - {fileID: 8300000, guid: fb34c66963522497ba2b3d05fa3107ce, type: 3}
+    - {fileID: 8300000, guid: 3a220a5b9e52b4497a66325663e0b23f, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    minInterval: 0.05
+  hitSound:
+    clips:
+    - {fileID: 8300000, guid: dbb41c768f7d34d54adc43ed0e087724, type: 3}
+    - {fileID: 8300000, guid: 2286a4b4d099a41ae8e8fe22ffcacfff, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+    minInterval: 0.05
+  projectile: {fileID: 0}
+  projectileSeconds: 0.3
+  projectileArc: 0
+  projectileFlipsPerSecond: 0
+  projectileHeight: 1
+  projectileFromUserArt: 0
+  projectileEndScale: 1
+  parryWindowSeconds: 1.7
   parrySequence:
   - id: 3
   - id: 1
@@ -31,3 +53,7 @@ MonoBehaviour:
   - id: 4
   - id: 2
   - id: 3
+  lightEffect: {fileID: 0}
+  perfectAnnouncementDrop: {fileID: 0}
+  targetEffect: {fileID: 0}
+  statusCarrier: {fileID: 0}

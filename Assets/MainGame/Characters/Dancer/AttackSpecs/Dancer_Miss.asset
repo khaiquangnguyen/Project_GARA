@@ -16,6 +16,25 @@ MonoBehaviour:
   animationName: hit
   range: 2
   hitFeedback: {fileID: 0}
+  impactOnEveryHit: 0
+  impactAtStart: 0
+  swingSound:
+    clips:
+    - {fileID: 8300000, guid: e1931aa6f633f4e8b9b0ac8ed8a3a015, type: 3}
+    volume: 0.8
+    pitchJitter: 0.05
+  hitSound:
+    clips: []
+    volume: 0.8
+    pitchJitter: 0.05
+  projectile: {fileID: 0}
+  projectileSeconds: 0.3
+  projectileArc: 0
+  projectileFlipsPerSecond: 0
+  projectileHeight: 1
+  projectileFromUserArt: 0
+  projectileEndScale: 1
+  parryWindowSeconds: 1.7
   parrySequence:
   - id: 3
   - id: 4

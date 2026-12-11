@@ -25,7 +25,7 @@ MonoBehaviour:
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
@@ -48,8 +48,8 @@ MonoBehaviour:
     - input:
         id: 1
       kind: 0
-      time: 0
-      holdDuration: 0
+      beat: 0
+      holdBeats: 0
     move: {fileID: 11400000, guid: 1dafa9d9e78f94d13ab1d0742eafb57f, type: 2}
     effects:
     - rid: 609404922736672803
@@ -57,8 +57,8 @@ MonoBehaviour:
     - input:
         id: 3
       kind: 0
-      time: 0.5
-      holdDuration: 0
+      beat: 1
+      holdBeats: 0
     move: {fileID: 11400000, guid: 48f47f0ffc6cc4c239b1f32e819730f2, type: 2}
     effects:
     - rid: 609404922736672804
@@ -66,8 +66,8 @@ MonoBehaviour:
     - input:
         id: 2
       kind: 0
-      time: 1
-      holdDuration: 0
+      beat: 2
+      holdBeats: 0
     move: {fileID: 11400000, guid: 1dafa9d9e78f94d13ab1d0742eafb57f, type: 2}
     effects:
     - rid: 609404922736672805
@@ -75,8 +75,8 @@ MonoBehaviour:
     - input:
         id: 4
       kind: 0
-      time: 1.5
-      holdDuration: 0
+      beat: 3
+      holdBeats: 0
     move: {fileID: 11400000, guid: 48f47f0ffc6cc4c239b1f32e819730f2, type: 2}
     effects:
     - rid: 609404922736672806
