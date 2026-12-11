@@ -20,7 +20,7 @@ namespace GARA.Audio
                 return;
             }
 
-            var clip = cue.clips[Random.Range(0, cue.clips.Length)];
+            var clip = cue.PickClip();
             if (clip == null)
             {
                 return;
@@ -28,7 +28,9 @@ namespace GARA.Audio
 
             var source = NextSource();
             source.pitch = pitch * (1f + Random.Range(-cue.pitchJitter, cue.pitchJitter));
-            source.PlayOneShot(clip, cue.volume * MasterVolume);
+            source.panStereo = Random.Range(-cue.panJitter, cue.panJitter);
+            var volume = cue.volume * (1f - Random.Range(0f, cue.volumeJitter));
+            source.PlayOneShot(clip, volume * MasterVolume);
         }
 
         private static AudioSource NextSource()
