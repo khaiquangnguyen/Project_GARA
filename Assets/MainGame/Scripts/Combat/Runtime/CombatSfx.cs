@@ -329,25 +329,21 @@ namespace GARA.Combat
             runner.SetFinished -= OnSetFinished;
         }
 
+        // Parry reactions run their own input-set runner, never this
+        // player's, so these only hear card inputs.
         private void OnInputAccepted(int setIndex, int inputIndex)
         {
-            if (!CombatSceneManager.IsParryReactionOpen)
-            {
-                inputAccepted.Play();
-            }
+            inputAccepted.Play();
         }
 
         private void OnSetFailed(InputSetFailure failure)
         {
-            if (!CombatSceneManager.IsParryReactionOpen)
-            {
-                inputWrong.Play();
-            }
+            inputWrong.Play();
         }
 
         private void OnSetFinished(InputSetResult result)
         {
-            if (!CombatSceneManager.IsParryReactionOpen && result.Outcome == InputSetOutcome.Cleared)
+            if (result.Outcome == InputSetOutcome.Cleared)
             {
                 setCleared.Play();
             }

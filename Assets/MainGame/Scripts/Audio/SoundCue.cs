@@ -47,8 +47,10 @@ namespace GARA.Audio
         // run of hits.
         public void Play(float pitch = 1f, float volumeScale = 1f)
         {
-            var now = Time.unscaledTime;
-            if (now - _lastPlayTime < minInterval)
+            // Real time since the editor/app started: asset-held cues outlive
+            // a play session, and unscaledTime restarts at 0 with each one.
+            var now = Time.realtimeSinceStartup;
+            if (now >= _lastPlayTime && now - _lastPlayTime < minInterval)
             {
                 return;
             }

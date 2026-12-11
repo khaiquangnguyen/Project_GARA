@@ -84,6 +84,8 @@ namespace GARA.Combat
 
         private void EnableParry()
         {
+            // Static, so it outlives a play session without a domain reload.
+            IsParryReactionOpen = false;
             CombatParticipant.HitNotParried += OnHitNotParried;
         }
 
