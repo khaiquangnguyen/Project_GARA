@@ -151,7 +151,7 @@ Material:
     - _DoubleSidedNormalMode: 2
     - _DstBlend: 10
     - _DstBlendAlpha: 10
-    - _EmissionSaturation: 1
+    - _EmissionSaturation: 10
     - _EnableBlendModePreserveSpecularLighting: 1
     - _EnableFogOnTransparent: 1
     - _GlossMapScale: 1
