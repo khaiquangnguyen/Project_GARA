@@ -622,8 +622,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: chef
   displayName: Chef
-  portrait: {fileID: -7315936834944489181, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
-  queuedPortrait: {fileID: 7637897194198747750, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  portrait: {fileID: 21300000, guid: ad56d89badfbb4b039792b87ce3144a4, type: 3}
+  queuedPortrait: {fileID: 21300000, guid: a4e74c8e0beb34e948ec4fe452e1ca6c, type: 3}
   faction: 0
   roles: 06000000070000000800000009000000i
   baseStats:

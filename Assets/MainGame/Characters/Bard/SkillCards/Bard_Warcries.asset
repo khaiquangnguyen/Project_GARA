@@ -19,7 +19,7 @@ MonoBehaviour:
     <sprite name="Sadness"> All foes Vulnerable.
 
     Switch to Sadness.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d74cdf606eaa24116b3fab78a3642fb3, type: 3}
   targetMode: 12
   multiTargetCount: 2
   picksSecondTargets: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
@@ -43,6 +43,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: efdef0cdd6f1a4e89bca20179eb6557a, type: 2}
   finalePositionMode: 0
@@ -74,10 +75,12 @@ MonoBehaviour:
   finaleEffects:
   - rid: 5100000000000000003
   - rid: 5100000000000000004
+  stagingEffects: []
   stepPerXAp: 0
   targetsFollowMood: 0
   joyTargetMode: 2
   sadnessTargetMode: 0
+  playsBarClips: 1
   joyStepMove: {fileID: 0}
   sadnessStepMove: {fileID: 0}
   joyFinale: {fileID: 0}

@@ -15,17 +15,18 @@ MonoBehaviour:
   cardId: chef_vietnamese_egg_coffee
   displayName: Vietnamese Egg Coffee
   description: 'Clear every set: all allies gain Rush (+25% Speed) for 1 turn.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 171e3661ed6ca41b592a5cd4b5d05677, type: 3}
   targetMode: 3
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 0
+  randomPicksPerStep: 1
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
@@ -38,6 +39,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: b8cc32f2895945141a35a5b4f86e2568, type: 2}
   finalePositionMode: 0
@@ -62,6 +64,7 @@ MonoBehaviour:
   totalTimeLimit: 0
   finaleEffects:
   - rid: 4819216809858695507
+  stagingEffects: []
   references:
     version: 2
     RefIds:

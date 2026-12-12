@@ -15,17 +15,18 @@ MonoBehaviour:
   cardId: chef_big_juicy_steak
   displayName: Big Juicy Steak
   description: Heal one ally 20.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2ac08d494d08d4adb8f28a3445ff16b5, type: 3}
   targetMode: 2
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 0
+  randomPicksPerStep: 1
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
@@ -38,6 +39,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: 17dc952cabe0ce34b8c1b0bbf61515c4, type: 2}
   finalePositionMode: 0
@@ -56,6 +58,7 @@ MonoBehaviour:
   setClearedClips: []
   totalTimeLimit: 0
   finaleEffects: []
+  stagingEffects: []
   references:
     version: 2
     RefIds:

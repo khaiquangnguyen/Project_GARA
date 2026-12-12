@@ -431,8 +431,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: dancer
   displayName: Dancer
-  portrait: {fileID: -7315936834944489181, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
-  queuedPortrait: {fileID: 7637897194198747750, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  portrait: {fileID: 21300000, guid: ea7a180a97dfa4f65bf2b2ffe0980f37, type: 3}
+  queuedPortrait: {fileID: 21300000, guid: f8006f3fb68954492bbf9d67af25d298, type: 3}
   faction: 0
   roles: 00000000i
   baseStats:

@@ -176,8 +176,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.CharacterDefinition
   characterId: frozen_tomato
   displayName: Frozen Tomato
-  portrait: {fileID: 1885388401397962335, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
-  queuedPortrait: {fileID: -8361201975023157306, guid: d659154efbefb4f329a764b5bcc85ace, type: 3}
+  portrait: {fileID: 21300000, guid: 10e68971f9a854df2b64ee2bb6d88275, type: 3}
+  queuedPortrait: {fileID: 21300000, guid: 994666db6be104ce699e5cf22c5f1fa0, type: 3}
   faction: 1
   roles: 
   baseStats:
@@ -193,7 +193,9 @@ MonoBehaviour:
   maxCombatSkillCards: 6
   passives: []
   statusBarAnchor: {fileID: 0}
+  retreatPriority: 0
   hitImpactVfx: []
+  themeMusic: {fileID: 0}
 --- !u!114 &1118167080659379036
 MonoBehaviour:
   m_ObjectHideFlags: 0

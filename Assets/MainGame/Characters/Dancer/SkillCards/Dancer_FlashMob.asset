@@ -15,12 +15,13 @@ MonoBehaviour:
   cardId: dancer_flash_mob
   displayName: Flash Mob
   description: 'Heal self 4 twice, then all allies 4. Perfect: all allies heal 2 more.'
-  icon: {fileID: 21300000, guid: 93baf545ce849416a97884164e5ef972, type: 3}
+  icon: {fileID: 21300000, guid: 9aae3649f021a46718181c1d0ea94e4a, type: 3}
   targetMode: 3
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 0
+  randomPicksPerStep: 1
   finaleTargeting: 0
   alliesJoinFinale: 1
   allyDanceDuration: 1
@@ -38,6 +39,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.4
   animationSpec: {fileID: 11400000, guid: cf4f43ce80f454e01ad61a8140724725, type: 2}
   finalePositionMode: 0

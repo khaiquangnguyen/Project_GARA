@@ -17,7 +17,7 @@ MonoBehaviour:
   description: '<sprite name="Joy"> Copy your buffs to an ally you pick.
 
     <sprite name="Sadness"> Copy your debuffs to a foe you pick.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ae4d9b6cfb0e94a09b01a791cf675b70, type: 3}
   targetMode: 8
   multiTargetCount: 2
   picksSecondTargets: 0
@@ -28,7 +28,7 @@ MonoBehaviour:
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
@@ -41,6 +41,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: 362518d5fa4c7472f9f1804319d3f6c4, type: 2}
   finalePositionMode: 0
@@ -59,10 +60,12 @@ MonoBehaviour:
   totalTimeLimit: 0
   finaleEffects:
   - rid: 5100000000000000003
+  stagingEffects: []
   stepPerXAp: 0
   targetsFollowMood: 1
   joyTargetMode: 2
   sadnessTargetMode: 0
+  playsBarClips: 1
   joyStepMove: {fileID: 0}
   sadnessStepMove: {fileID: 0}
   joyFinale: {fileID: 11400000, guid: 4081e6c9d28d4a488a8f1f7e42321238, type: 2}

@@ -15,12 +15,13 @@ MonoBehaviour:
   cardId: dancer_quick_feet
   displayName: Tap Dance
   description: 'Deal 1 dmg per note to a foe. Perfect: Vulnerable (+25% dmg taken) for 1 turn.'
-  icon: {fileID: 21300000, guid: 472ac21e5b78c4e63bedc5622e90faa4, type: 3}
+  icon: {fileID: 21300000, guid: 2803a62dfedcc46c18ca5edd51e5fb38, type: 3}
   targetMode: 0
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 0
+  randomPicksPerStep: 1
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
@@ -38,6 +39,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.4
   animationSpec: {fileID: 11400000, guid: 85297e99d8c440d28df6a8d007800912, type: 2}
   finalePositionMode: 0

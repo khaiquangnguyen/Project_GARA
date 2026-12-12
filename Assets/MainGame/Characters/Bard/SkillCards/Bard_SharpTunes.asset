@@ -19,7 +19,7 @@ MonoBehaviour:
     <sprite name="Joy"> +1 dmg per buff type on it.
 
     <sprite name="Sadness"> +1 dmg per debuff type on it.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7f0db3bd629a24b19bffb7301e727283, type: 3}
   targetMode: 0
   multiTargetCount: 2
   picksSecondTargets: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
@@ -43,6 +43,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: 362518d5fa4c7472f9f1804319d3f6c4, type: 2}
   finalePositionMode: 1
@@ -67,10 +68,12 @@ MonoBehaviour:
   totalTimeLimit: 0
   finaleEffects:
   - rid: 5100000000000000003
+  stagingEffects: []
   stepPerXAp: 0
   targetsFollowMood: 0
   joyTargetMode: 2
   sadnessTargetMode: 0
+  playsBarClips: 1
   joyStepMove: {fileID: 0}
   sadnessStepMove: {fileID: 0}
   joyFinale: {fileID: 0}

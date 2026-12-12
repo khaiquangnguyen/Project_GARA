@@ -15,12 +15,13 @@ MonoBehaviour:
   cardId: dancer_shadow_dance
   displayName: Mirror Practice
   description: 'Perfect: your mirror figure replays the landed hits of your next card.'
-  icon: {fileID: 21300000, guid: 683b0b7dc510b4bf59e0925a8091b328, type: 3}
+  icon: {fileID: 21300000, guid: f0157c267a81c43f7b7218e13738203c, type: 3}
   targetMode: 12
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 0
+  randomPicksPerStep: 1
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
@@ -38,6 +39,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.4
   animationSpec: {fileID: 11400000, guid: 8bda6358900f423ea2006ae5694cafe3, type: 2}
   finalePositionMode: 0

@@ -15,17 +15,18 @@ MonoBehaviour:
   cardId: bard_song_of_vigor
   displayName: Song of Vigor
   description: Heal a random ally 5. All allies gain Rush (+25% Speed). Switch to Joy.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1b75912f0310b49339cba29956e51f50, type: 3}
   targetMode: 3
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 0
+  randomPicksPerStep: 1
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
@@ -59,7 +60,16 @@ MonoBehaviour:
   finaleEffects:
   - rid: 5100000000000000006
   - rid: 5100000000000000007
+  stagingEffects: []
   stepPerXAp: 0
+  targetsFollowMood: 0
+  joyTargetMode: 2
+  sadnessTargetMode: 0
+  playsBarClips: 1
+  joyStepMove: {fileID: 0}
+  sadnessStepMove: {fileID: 0}
+  joyFinale: {fileID: 0}
+  sadnessFinale: {fileID: 0}
   references:
     version: 2
     RefIds:

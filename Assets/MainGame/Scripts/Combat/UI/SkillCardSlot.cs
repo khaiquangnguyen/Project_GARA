@@ -9,8 +9,9 @@ using UnityEngine.Rendering;
 namespace GARA.Combat
 {
     // One combat skill slot. Its SpriteRenderer is the icon area: size and
-    // scale set the bounds, its sorting sets the layer. The card's icon is fit
-    // inside it; a card without one shows placeholderIcon and its name.
+    // scale set the bounds, its sorting sets the layer. The card's icon is drawn
+    // at its own size, its pivot on the content's origin; a card without one
+    // shows sharedArt, or placeholderIcon (fit to the area) and its name.
     // Hovering only reports HoverEntered: the owner turns it into a selection,
     // the same one A/D and the arrows make, and selection drives every effect.
     // A popup another card or character is showing covers the cards under it.
@@ -30,12 +31,12 @@ namespace GARA.Combat
         [Tooltip("The frame is shown in this color while the slot is selected.")]
         [SerializeField] private Color highlightColor = new(0f, 1f, 0f, 0.5f);
 
-        [Tooltip("Optional. Shown for a card with no icon, under its name.")]
+        [Tooltip("Optional. Shown for a card with no icon, under its name, when there is no shared art.")]
         [SerializeField] private Sprite placeholderIcon;
 
         [SerializeField] private Color placeholderNameColor = Color.white;
 
-        [Tooltip("Optional. When set, every card shows this art instead of its own icon, and no name, placed by the offset and scale below rather than fit to the area.")]
+        [Tooltip("Optional. Shown for a card with no icon, instead of the placeholder and name, placed by the offset and scale below rather than fit to the area.")]
         [SerializeField] private Sprite sharedArt;
 
         [Tooltip("Where the shared art's pivot sits, from the content's origin.")]
@@ -158,16 +159,27 @@ namespace GARA.Combat
             _card = card;
             HidePopup();
 
-            if (sharedArt != null)
+            if (card.icon != null)
             {
-                ShowIcon(sharedArt, false);
+                ShowIcon(card.icon);
+                PlaceIcon(Vector2.zero, 1f);
+                ShowName(null);
+            }
+            else if (sharedArt != null)
+            {
+                ShowIcon(sharedArt);
+                PlaceIcon(sharedArtOffset, sharedArtScale);
                 ShowName(null);
             }
             else
             {
-                var hasIcon = card.icon != null;
-                ShowIcon(hasIcon ? card.icon : placeholderIcon);
-                ShowName(hasIcon ? null : string.IsNullOrEmpty(card.displayName) ? card.name : card.displayName);
+                ShowIcon(placeholderIcon);
+                if (placeholderIcon != null)
+                {
+                    FitToArea(placeholderIcon.bounds);
+                }
+
+                ShowName(string.IsNullOrEmpty(card.displayName) ? card.name : card.displayName);
             }
 
             if (costLabel != null)
@@ -187,9 +199,8 @@ namespace GARA.Combat
             }
         }
 
-        // fit: scaled into the area; otherwise drawn as authored at the
-        // content's origin.
-        private void ShowIcon(Sprite sprite, bool fit = true)
+        // Null hides it.
+        private void ShowIcon(Sprite sprite)
         {
             if (sprite == null)
             {
@@ -211,14 +222,12 @@ namespace GARA.Combat
             _icon.sortingLayerID = area.sortingLayerID;
             _icon.sortingOrder = ContentOrder;
             _icon.enabled = true;
-            if (fit)
-            {
-                FitToArea(sprite.bounds);
-                return;
-            }
+        }
 
-            _icon.transform.localScale = Vector3.one * sharedArtScale;
-            _icon.transform.localPosition = sharedArtOffset;
+        private void PlaceIcon(Vector2 offset, float scale)
+        {
+            _icon.transform.localScale = Vector3.one * scale;
+            _icon.transform.localPosition = offset;
         }
 
         // Shows the animated outline while this slot's card is being played.

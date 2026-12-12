@@ -15,12 +15,13 @@ MonoBehaviour:
   cardId: exorcist_sealing_nails
   displayName: Sealing Nails
   description: '3 nails on up to 3 foes: 3 dmg and Weakened (-15% dmg) each.'
-  icon: {fileID: 21300000, guid: 343de0ba1e287411a962f5f2f75f41cc, type: 3}
+  icon: {fileID: 0}
   targetMode: 4
   multiTargetCount: 3
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 1
+  randomPicksPerStep: 1
   finaleTargeting: 1
   alliesJoinFinale: 0
   allyDanceDuration: 1
@@ -38,6 +39,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: dfb5187b50e964755b6f9d270fb53f1c, type: 2}
   finalePositionMode: 0

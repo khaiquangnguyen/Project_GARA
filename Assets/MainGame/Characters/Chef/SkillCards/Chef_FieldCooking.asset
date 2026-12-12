@@ -15,17 +15,18 @@ MonoBehaviour:
   cardId: chef_field_cooking
   displayName: Field Cooking
   description: Deal 10 dmg to a foe and heal an ally 10.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: fc271b2e427a245a6bd020ad2c15f2ab, type: 3}
   targetMode: 0
   multiTargetCount: 2
   picksSecondTargets: 1
   secondTargetMode: 2
   stepTargeting: 3
+  randomPicksPerStep: 1
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
@@ -38,6 +39,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: 21b990ced231d3649978b6c933c688de, type: 2}
   finalePositionMode: 0

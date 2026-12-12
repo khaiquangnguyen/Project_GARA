@@ -19,7 +19,7 @@ MonoBehaviour:
     <sprite name="Joy"> +1 Slowed.
 
     <sprite name="Sadness"> +1 Vulnerable.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e4d3d5a36b4844ed593fac7072e549cf, type: 3}
   targetMode: 0
   multiTargetCount: 2
   picksSecondTargets: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
@@ -43,6 +43,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: a93ded00bd2904dc183f9432d2361f38, type: 2}
   finalePositionMode: 1
@@ -62,10 +63,12 @@ MonoBehaviour:
   setClearedClips: []
   totalTimeLimit: 0
   finaleEffects: []
+  stagingEffects: []
   stepPerXAp: 0
   targetsFollowMood: 0
   joyTargetMode: 2
   sadnessTargetMode: 0
+  playsBarClips: 1
   joyStepMove: {fileID: 0}
   sadnessStepMove: {fileID: 0}
   joyFinale: {fileID: 0}

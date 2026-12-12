@@ -15,12 +15,13 @@ MonoBehaviour:
   cardId: dancer_dancing_queen
   displayName: Dancing Queen
   description: 'Costs all AP: 1 dmg to a random foe per AP. Perfect: foes hit are Slowed for 2 turns.'
-  icon: {fileID: 8301727546360207315, guid: 983103a9046fa4d769d9c44177b38885, type: 3}
+  icon: {fileID: 21300000, guid: fded736c54ecf4bccbc764ec60a6f51f, type: 3}
   targetMode: 1
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 2
+  randomPicksPerStep: 1
   finaleTargeting: 2
   alliesJoinFinale: 0
   allyDanceDuration: 1
@@ -38,6 +39,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.4
   animationSpec: {fileID: 11400000, guid: a4b4c1421c100445e9659d12c2f704bc, type: 2}
   finalePositionMode: 0

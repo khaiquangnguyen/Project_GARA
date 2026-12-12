@@ -15,17 +15,18 @@ MonoBehaviour:
   cardId: chef_all_you_can_eat_buffet
   displayName: All-You-Can-Eat Buffet
   description: 'Per set cleared: heal all allies 5 and +1 Satiety each.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 52320784f13ce4448990bae587fb2c2d, type: 3}
   targetMode: 3
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 0
+  randomPicksPerStep: 1
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
@@ -38,6 +39,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: 5f383002e73d34549b1f284789020501, type: 2}
   finalePositionMode: 0
@@ -70,6 +72,7 @@ MonoBehaviour:
   setClearedClips: []
   totalTimeLimit: 0
   finaleEffects: []
+  stagingEffects: []
   references:
     version: 2
     RefIds:

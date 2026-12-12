@@ -15,17 +15,18 @@ MonoBehaviour:
   cardId: chef_sticky_rice
   displayName: Sticky Rice
   description: 'Per set cleared: 2 dmg to all foes and Slowed (-25% Speed), up to 2 turns.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: dbd7e41c7152745ff88d39a2980f03c5, type: 3}
   targetMode: 1
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 0
+  randomPicksPerStep: 1
   finaleTargeting: 0
   alliesJoinFinale: 0
   allyDanceDuration: 1
   allyDanceFromBar: -1
-  allyDanceDelay: 0
+  allyDanceDelayBeats: 0
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
@@ -38,6 +39,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: 7b988ca1f670e104ca50f8aad31f7674, type: 2}
   finalePositionMode: 0
@@ -65,6 +67,7 @@ MonoBehaviour:
   setClearedClips: []
   totalTimeLimit: 0
   finaleEffects: []
+  stagingEffects: []
   references:
     version: 2
     RefIds:

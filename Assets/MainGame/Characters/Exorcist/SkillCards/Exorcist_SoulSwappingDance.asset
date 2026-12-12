@@ -15,12 +15,13 @@ MonoBehaviour:
   cardId: exorcist_soul_swapping_dance
   displayName: Soul Swapping Dance
   description: Swap all statuses between any two characters.
-  icon: {fileID: 21300000, guid: 343de0ba1e287411a962f5f2f75f41cc, type: 3}
+  icon: {fileID: 0}
   targetMode: 11
   multiTargetCount: 2
   picksSecondTargets: 0
   secondTargetMode: 2
   stepTargeting: 0
+  randomPicksPerStep: 1
   finaleTargeting: 1
   alliesJoinFinale: 0
   allyDanceDuration: 1
@@ -38,6 +39,7 @@ MonoBehaviour:
   turnsInto: {fileID: 0}
   spotlight: {fileID: 0}
   shadowScreen: {fileID: 0}
+  performVfx: {fileID: 0}
   endDelay: 0.5
   animationSpec: {fileID: 11400000, guid: dfb5187b50e964755b6f9d270fb53f1c, type: 2}
   finalePositionMode: 0
