@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.EnemyEncounterData
   definition: {fileID: 4011238170706008863, guid: 48b4e9943124144ff865e34ccee5dd3a, type: 3}
   level: 1
+  portrait: {fileID: 21300000, guid: ee9c4ca1f08f64374bdce8f6826f7790, type: 3}
+  queuedPortrait: {fileID: 21300000, guid: c5b3eb03823514fa096cb01d2678433e, type: 3}
   maxHp: 90
   sizeMultiplier: 1.5
   damageMultiplier: 1

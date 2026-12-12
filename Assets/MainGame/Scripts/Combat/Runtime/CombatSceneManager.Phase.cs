@@ -170,6 +170,7 @@ namespace GARA.Combat
             _battle = battle;
             _executors = executors;
             MeasureIdleBodies();
+            AssignRestingOrders();
             BindNoirWorld(_battle.NoirWorld);
 
             foreach (var participant in _battle.AllParticipants)
@@ -267,14 +268,7 @@ namespace GARA.Combat
 
         private void RaiseTurnOrderChanged()
         {
-            var upcoming = _battle.GetUpcomingQueue(TurnOrderDisplaySlotCount);
-            var definitions = new CharacterDefinition[upcoming.Count];
-            for (var i = 0; i < upcoming.Count; i++)
-            {
-                definitions[i] = upcoming[i].definition;
-            }
-
-            RefreshTurnOrder(definitions);
+            RefreshTurnOrder(_battle.GetUpcomingQueue(TurnOrderDisplaySlotCount));
         }
 
         // ---- Skill card selection ----
@@ -1015,6 +1009,7 @@ namespace GARA.Combat
         private IEnumerator EndDefeatedActorTurn()
         {
             yield return new WaitForSeconds(defeatedTurnEndDelaySeconds);
+            yield return new WaitWhile(() => _isAnnouncingTurn);
             EndCombatPhase();
         }
 
@@ -1030,7 +1025,7 @@ namespace GARA.Combat
             _actorExecutor = _executors[_actor];
             SetSortingOrder(_actor, ActingSortingOrder);
             AnnounceActiveActor(_actor, true);
-            ToggleTurnAnnouncement(_actor.IsPlayerControlled);
+            AnnounceTurn(_actor.IsPlayerControlled);
             TurnStarted?.Invoke(_actor);
             RefreshStatusBarVisibility();
 
@@ -1100,7 +1095,7 @@ namespace GARA.Combat
         private IEnumerator SkipStunnedTurn()
         {
             var participant = _actor;
-            TurnSkipped?.Invoke(participant.definition.portrait);
+            TurnSkipped?.Invoke(participant.Portrait);
             var comaDamage = participant.PendingSkippedTurnDamage;
             if (comaDamage > 0)
             {
@@ -1109,6 +1104,7 @@ namespace GARA.Combat
 
             participant.ConsumeSkippedTurn();
             yield return new WaitForSeconds(stunnedTurnDisplaySeconds);
+            yield return new WaitWhile(() => _isAnnouncingTurn);
             EndCombatPhase();
         }
 
@@ -1119,10 +1115,11 @@ namespace GARA.Combat
             _phaseActive = false;
             _aiActionInProgress = false;
             _aiActionCard = null;
+            _isAiCardTurn = false;
             targetSelector.EndSelection();
             AnnounceTargetingClearedForEnemies(_actor);
             AnnounceActiveActor(_actor, false);
-            SetSortingOrder(_actor, 0);
+            SetSortingOrder(_actor, RestingOrderOf(_actor));
 
             _actor.ConsumeTurnEndStatuses();
 
@@ -1139,10 +1136,16 @@ namespace GARA.Combat
                 _battle.AdvanceTurn();
             }
 
+            if (!_battle.IsBattleOver)
+            {
+                WithdrawTurnOrderBarForAnnouncement();
+            }
+
             RaiseTurnOrderChanged();
 
             if (_battle.IsBattleOver)
             {
+                RefreshTurnOrderBar();
                 BattleEnded?.Invoke(_battle.PlayerSideStanding);
                 _battle.NoirWorld.Exit();
                 return;
@@ -1189,22 +1192,47 @@ namespace GARA.Combat
         }
 
         // Renders the acting character above the rest of their formation
-        // for the duration of their turn — order 1 while it's their turn,
-        // reset to 0 once it ends — and a retreated character at its retreat
-        // slot's own order (see .Retreat). Sorting order itself lives on the
+        // for the duration of their turn — ActingSortingOrder while it's
+        // their turn, their resting order once it ends — and a retreated
+        // character at its retreat slot's own order (see .Retreat). Sorting order itself lives on the
         // MeshRenderer Spine renders through, but resolved off the
         // SkeletonRenderer specifically (its own GameObject's renderer) so
         // this targets the actual skeleton's renderer, not just whichever
         // MeshRenderer happens to be found first under the character.
         // Order the character playing a card draws at: above every other
-        // character (0), retreat slots and Mirror Practice's mirror.
+        // character's resting order, retreat slots and Mirror Practice's mirror.
         private const int ActingSortingOrder = 10;
 
-        // Puts participant back at its resting order: the acting order while
-        // it's the actor, 0 otherwise.
+        // Each character's order in formation: 0 for its side's leftmost, one
+        // more per character to the right, so neighbours never clip.
+        private readonly Dictionary<CombatParticipant, int> _restingOrders = new();
+
+        private void AssignRestingOrders()
+        {
+            _restingOrders.Clear();
+            foreach (var side in _executors.Keys.GroupBy(participant => participant.faction))
+            {
+                var order = 0;
+                foreach (var participant in side.OrderBy(participant => participant.SceneTransform.position.x))
+                {
+                    _restingOrders[participant] = order;
+                    SetSortingOrder(participant, order);
+                    order++;
+                }
+            }
+        }
+
+        // 0 for anyone outside the formation (e.g. a replay's stand-in).
+        private int RestingOrderOf(CombatParticipant participant)
+        {
+            return participant != null && _restingOrders.TryGetValue(participant, out var order) ? order : 0;
+        }
+
+        // Puts participant back at the acting order while it's the actor, its
+        // resting order otherwise.
         private void ResetSortingOrder(CombatParticipant participant)
         {
-            SetSortingOrder(participant, participant == _actor ? ActingSortingOrder : 0);
+            SetSortingOrder(participant, participant == _actor ? ActingSortingOrder : RestingOrderOf(participant));
         }
 
         private void SetSortingOrder(CombatParticipant participant, int order)

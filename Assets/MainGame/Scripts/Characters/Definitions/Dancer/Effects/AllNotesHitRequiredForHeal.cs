@@ -16,6 +16,8 @@ namespace GARA.Characters.Dancer
         [Tooltip("Heal only the user, not the card's targets.")]
         public bool selfOnly;
 
+        public override bool AffectsOnlyUser => selfOnly;
+
         public override bool IsTriggered(RhythmCompletionReport report)
         {
             return report.TotalNotes > 0 && report.MissCount == 0;

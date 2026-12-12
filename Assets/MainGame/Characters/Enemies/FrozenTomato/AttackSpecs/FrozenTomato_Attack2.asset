@@ -25,9 +25,9 @@ MonoBehaviour:
     pitchJitter: 0.05
   hitSound:
     clips:
-    - {fileID: 8300000, guid: 56b207f37374947d5b11befb3630641f, type: 3}
-    - {fileID: 8300000, guid: 8fa25ddd4913b401482623a042ecf0c8, type: 3}
-    - {fileID: 8300000, guid: 26ceddb11d6424152a1faa95dafcdc55, type: 3}
+    - {fileID: 8300000, guid: 0aeb1e8069b05477bb278368823543be, type: 3}
+    - {fileID: 8300000, guid: 8574a451b3717455b9570f9d4f0db663, type: 3}
+    - {fileID: 8300000, guid: 05912340a3df84462be73b2b41ff6cab, type: 3}
     volume: 0.8
     pitchJitter: 0.05
   projectile: {fileID: 0}

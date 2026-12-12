@@ -380,7 +380,7 @@ namespace GARA.Combat
                     var move = mirrorStep.step.animation != null ? mirrorStep.step.animation : card.animationSpec;
                     executor.PlayHitFeedback(move != null ? move.HitFeedback : null);
                     var landingTargets = targets;
-                    ApplyOnStage(landingTargets, () =>
+                    ApplyOnStage(AffectedBy(mirrorStep.step, actor, landingTargets), () =>
                     {
                         CombatParticipant.DamageSource = actor;
                         try

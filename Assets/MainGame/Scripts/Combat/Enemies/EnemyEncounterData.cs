@@ -25,6 +25,12 @@ namespace GARA.Combat
         [FormerlySerializedAs("Level")]
         public int level = 1;
 
+        [Tooltip("Optional. Turn-order icon on its turn in this encounter; empty keeps the character's own icons.")]
+        public Sprite portrait;
+
+        [Tooltip("Optional. Turn-order icon while waiting for its turn; falls back to the portrait above.")]
+        public Sprite queuedPortrait;
+
         [Tooltip("Max HP in this encounter. 0 keeps the character's own.")]
         [Min(0)]
         public int maxHp;

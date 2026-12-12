@@ -532,6 +532,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OnDamageNumberEffect
   spec: {fileID: 11400000, guid: bdece7c974f7d4c0bafb4b369986bd16, type: 2}
+  healSpec: {fileID: 11400000, guid: 4abc1efefcddb419d99f0340af34c9b9, type: 2}
   numberPrefab: {fileID: 2424779635449616940, guid: 3a225a9293c9b4624bf8f1d378070b2d, type: 3}
 --- !u!1 &1243670273345128457
 GameObject:

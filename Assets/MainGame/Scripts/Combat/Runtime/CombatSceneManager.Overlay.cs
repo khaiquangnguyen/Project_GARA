@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using GARA.Characters;
 using GARA.InputSets;
@@ -27,10 +28,10 @@ namespace GARA.Combat
         [Tooltip("The acting player's hand, one per CombatParticipant hand slot: 6 loadout slots, then the extra ones (7th, 8th).")]
         [SerializeField] private SkillCardSlot[] skillCardSlots = new SkillCardSlot[CombatParticipant.LoadoutSlotCount];
 
-        [Tooltip("Shown while a player character is acting, hidden otherwise.")]
+        [Tooltip("Shown at the start of a player-controlled turn, while the turn-order bar is up. Its own feedback switches it off.")]
         [SerializeField] private GameObject playerTurnAnnouncement;
 
-        [Tooltip("Shown while an enemy is acting, hidden otherwise.")]
+        [Tooltip("Shown at the start of an AI turn, while the turn-order bar is up. Its own feedback switches it off.")]
         [SerializeField] private GameObject enemyTurnAnnouncement;
 
         // Per-character effect templates, one set per side — each taken
@@ -127,10 +128,10 @@ namespace GARA.Combat
         [SerializeField] private Vector3 statusBarOffset = new(-0.56f, -0.81f, 0f);
 
         [Header("Turn Order Bar")]
-        [Tooltip("Played when a skill card starts performing: pulls the turn-order bar (panel and avatars) up off the screen.")]
+        [Tooltip("Played when a skill card starts performing or a turn is announced: pulls the turn-order bar (panel and avatars) up off the screen.")]
         [SerializeField] private MMF_Player turnOrderBarHideFeedback;
 
-        [Tooltip("Played once that skill card has finished resolving (or is aborted): pushes the turn-order bar back down.")]
+        [Tooltip("Played once that skill card or announcement is done (or aborted): pushes the turn-order bar back down.")]
         [SerializeField] private MMF_Player turnOrderBarShowFeedback;
 
         [Header("Minigame Visual Drivers")]
@@ -163,7 +164,17 @@ namespace GARA.Combat
 
         private readonly HashSet<CombatParticipant> _targetDisplayTargets = new();
 
+        private IReadOnlyList<CombatParticipant> _upcomingTurns = Array.Empty<CombatParticipant>();
+
         private bool _isTurnOrderBarHidden;
+        private Coroutine _turnOrderBarMove;
+        private bool _isAnnouncingTurn;
+        private Coroutine _turnAnnouncement;
+
+        // From an AI's card until its turn ends, so the bar doesn't drop
+        // only to go straight back up for the next announcement.
+        private bool _isAiCardTurn;
+
         private bool _isSkillCardPerforming;
         private bool _isInputSetTimerShown;
         private bool _isRhythmTimerShown;
@@ -230,7 +241,7 @@ namespace GARA.Combat
             CombatParticipant.PassiveCounterChanged -= RefreshStatusBar;
         }
 
-        private void RefreshTurnOrder(CharacterDefinition[] upcoming)
+        private void RefreshTurnOrder(IReadOnlyList<CombatParticipant> upcoming)
         {
             // First time the turn order is populated, every character has
             // definitely finished spawning (BeginBattle only runs once
@@ -267,6 +278,17 @@ namespace GARA.Combat
                 _hasClonedCharacterEffects = true;
             }
 
+            _upcomingTurns = upcoming;
+
+            // Still withdrawing: the order changes once it's out of sight.
+            if (!_isAnnouncingTurn || IsTurnOrderBarUp)
+            {
+                ShowUpcomingTurns();
+            }
+        }
+
+        private void ShowUpcomingTurns()
+        {
             for (var i = 0; i < turnOrderSlots.Length; i++)
             {
                 var slot = turnOrderSlots[i];
@@ -275,10 +297,8 @@ namespace GARA.Combat
                     continue;
                 }
 
-                var definition = i < upcoming.Length ? upcoming[i] : null;
-                slot.SetPortraits(
-                    definition != null ? definition.portrait : null,
-                    definition != null ? definition.queuedPortrait : null);
+                var participant = i < _upcomingTurns.Count ? _upcomingTurns[i] : null;
+                slot.SetPortraits(participant?.Portrait, participant?.QueuedPortrait);
                 slot.SetCurrent(i == 0);
             }
         }
@@ -504,6 +524,11 @@ namespace GARA.Combat
         {
             var changed = _isSkillCardPerforming != performing;
             _isSkillCardPerforming = performing;
+            if (performing)
+            {
+                EndTurnAnnouncement();
+            }
+
             RefreshTurnOrderBar();
             if (changed)
             {
@@ -523,39 +548,94 @@ namespace GARA.Combat
             RefreshTurnOrderBar();
         }
 
+        private bool ShouldHideTurnOrderBar =>
+            _isSkillCardPerforming || _isInputSetTimerShown || _isRhythmTimerShown || _isAnnouncingTurn || _isAiCardTurn;
+
+        private bool IsTurnOrderBarUp => _isTurnOrderBarHidden && _turnOrderBarMove == null;
+
+        // The one way the bar moves; whatever needs it gone raises its flag
+        // in ShouldHideTurnOrderBar and calls this.
         private void RefreshTurnOrderBar()
         {
-            var hidden = _isSkillCardPerforming || _isInputSetTimerShown || _isRhythmTimerShown;
-            if (_isTurnOrderBarHidden == hidden)
-            {
-                return;
-            }
-
-            _isTurnOrderBarHidden = hidden;
-            var interrupted = hidden ? turnOrderBarShowFeedback : turnOrderBarHideFeedback;
-            var played = hidden ? turnOrderBarHideFeedback : turnOrderBarShowFeedback;
-            if (interrupted != null)
-            {
-                interrupted.StopFeedbacks();
-            }
-
             // Inactive during scene teardown (AbortActiveSkillCardSession runs from OnDisable), when it couldn't start its tweens.
-            if (played != null && played.gameObject.activeInHierarchy)
+            if (_turnOrderBarMove == null && _isTurnOrderBarHidden != ShouldHideTurnOrderBar && isActiveAndEnabled)
             {
-                played.PlayFeedbacks();
+                _turnOrderBarMove = StartCoroutine(MoveTurnOrderBar());
             }
         }
 
-        private void ToggleTurnAnnouncement(bool isPlayerTurn)
+        // Each move plays out before the next: both start from an end
+        // position, so cutting one short would make the bar jump.
+        private IEnumerator MoveTurnOrderBar()
         {
-            if (playerTurnAnnouncement != null)
+            while (_isTurnOrderBarHidden != ShouldHideTurnOrderBar)
             {
-                playerTurnAnnouncement.SetActive(isPlayerTurn);
+                _isTurnOrderBarHidden = !_isTurnOrderBarHidden;
+                var move = _isTurnOrderBarHidden ? turnOrderBarHideFeedback : turnOrderBarShowFeedback;
+                if (move != null && move.gameObject.activeInHierarchy)
+                {
+                    move.PlayFeedbacks();
+                }
+
+                yield return new WaitWhile(() => move != null && move.IsPlaying);
             }
 
-            if (enemyTurnAnnouncement != null)
+            _turnOrderBarMove = null;
+        }
+
+        // Pulls the bar up ahead of the next turn's announcement.
+        private void WithdrawTurnOrderBarForAnnouncement()
+        {
+            StopTurnAnnouncement();
+            _isAnnouncingTurn = true;
+            RefreshTurnOrderBar();
+        }
+
+        // Bar up, "your turn" / "enemy turn", bar back down.
+        private void AnnounceTurn(bool isPlayerTurn)
+        {
+            WithdrawTurnOrderBarForAnnouncement();
+            _turnAnnouncement = StartCoroutine(PlayTurnAnnouncement(isPlayerTurn ? playerTurnAnnouncement : enemyTurnAnnouncement));
+        }
+
+        private IEnumerator PlayTurnAnnouncement(GameObject announcement)
+        {
+            yield return new WaitUntil(() => IsTurnOrderBarUp);
+            ShowUpcomingTurns();
+            if (announcement != null)
             {
-                enemyTurnAnnouncement.SetActive(!isPlayerTurn);
+                // Switches itself off once its feedback is done.
+                announcement.SetActive(true);
+                yield return new WaitWhile(() => announcement.activeInHierarchy);
+            }
+
+            _turnAnnouncement = null;
+            EndTurnAnnouncement();
+        }
+
+        // Cuts the announcement short, if any; the bar is free to drop.
+        private void EndTurnAnnouncement()
+        {
+            StopTurnAnnouncement();
+            _isAnnouncingTurn = false;
+            ShowUpcomingTurns();
+            RefreshTurnOrderBar();
+        }
+
+        private void StopTurnAnnouncement()
+        {
+            if (_turnAnnouncement != null)
+            {
+                StopCoroutine(_turnAnnouncement);
+                _turnAnnouncement = null;
+            }
+
+            foreach (var announcement in new[] { playerTurnAnnouncement, enemyTurnAnnouncement })
+            {
+                if (announcement != null)
+                {
+                    announcement.SetActive(false);
+                }
             }
         }
 

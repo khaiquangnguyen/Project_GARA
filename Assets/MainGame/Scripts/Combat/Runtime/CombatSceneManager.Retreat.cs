@@ -151,7 +151,7 @@ namespace GARA.Combat
             {
                 _retreated.Remove(ally);
                 _retreatSlotOf.Remove(ally);
-                SetSortingOrder(ally, 0);
+                SetSortingOrder(ally, RestingOrderOf(ally));
                 MMEventManager.TriggerEvent(new TargetedStateEvent(ally.SceneRoot, true));
                 var executor = _executors[ally];
                 executor.ReturnFromRetreat();
@@ -201,6 +201,14 @@ namespace GARA.Combat
             _retreated.Clear();
 
             _retreatSlotOf.Clear();
+        }
+
+        // Who a step's effects land on: its targets, or just the user when
+        // none of them reaches further (e.g. Flash Mob's self-heal bars).
+        private static IEnumerable<ICombatTarget> AffectedBy(SkillStep step, ICombatTarget user, IEnumerable<ICombatTarget> targets)
+        {
+            var onlyUser = !step.isFinale && step.effects != null && step.effects.All(effect => effect == null || effect.AffectsOnlyUser);
+            return onlyUser ? new[] { user } : targets;
         }
 
         // Effects never land on someone standing at the back: any of these

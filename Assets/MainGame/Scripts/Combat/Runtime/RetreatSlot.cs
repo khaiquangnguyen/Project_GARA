@@ -7,9 +7,9 @@ namespace GARA.Combat
     // by plays out (see CombatSceneManager.Retreat). Carries its own sorting
     // order, applied for as long as a character stands there, so each scene
     // decides how retreated characters layer against each other and
-    // against whoever's still in formation (the actor renders at 1,
-    // everyone else at 0 — keep these below 0 to put retreated characters
-    // behind).
+    // against whoever's still in formation (the formation renders
+    // at 0 and up, the actor above it — keep these below 0 to put
+    // retreated characters behind).
     [Serializable]
     public struct RetreatSlot
     {

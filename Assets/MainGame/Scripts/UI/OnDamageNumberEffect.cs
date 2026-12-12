@@ -2,12 +2,16 @@ using GARA.Combat;
 using MoreMountains.Tools;
 using UnityEngine;
 
-// Throws a damage number out of its owner each time it takes damage
-// (HitStateEvent), away from the attacker.
+// Throws a number out of its owner each time it takes damage
+// (HitStateEvent), away from the attacker, or is healed (HealStateEvent).
 // Cloned onto each character from the effect dummy, like OnHitEffect.
-public class OnDamageNumberEffect : MonoBehaviour, MMEventListener<HitStateEvent>
+public class OnDamageNumberEffect : MonoBehaviour, MMEventListener<HitStateEvent>, MMEventListener<HealStateEvent>
 {
     [SerializeField] private DamageNumberSpec spec;
+
+    [Tooltip("Look and throw of healing numbers.")]
+    [SerializeField] private DamageNumberSpec healSpec;
+
     [SerializeField] private DamageNumber numberPrefab;
 
     private GameObject _owner;
@@ -20,11 +24,13 @@ public class OnDamageNumberEffect : MonoBehaviour, MMEventListener<HitStateEvent
     private void OnEnable()
     {
         this.MMEventStartListening<HitStateEvent>();
+        this.MMEventStartListening<HealStateEvent>();
     }
 
     private void OnDisable()
     {
         this.MMEventStopListening<HitStateEvent>();
+        this.MMEventStopListening<HealStateEvent>();
     }
 
     public void OnMMEvent(HitStateEvent hitStateEvent)
@@ -37,23 +43,38 @@ public class OnDamageNumberEffect : MonoBehaviour, MMEventListener<HitStateEvent
         OnTrigger(hitStateEvent.damage, hitStateEvent.sourceRoot);
     }
 
+    public void OnMMEvent(HealStateEvent healStateEvent)
+    {
+        if (_owner == null || healStateEvent.sceneRoot != _owner || healStateEvent.amount <= 0)
+        {
+            return;
+        }
+
+        Throw(healSpec, healStateEvent.amount, null);
+    }
+
     // Public so EffectDummy's preview can play it without combat running.
     public void OnTrigger(int damage, GameObject source)
     {
-        if (spec == null || numberPrefab == null)
+        Throw(spec, damage, source);
+    }
+
+    private void Throw(DamageNumberSpec numberSpec, int amount, GameObject source)
+    {
+        if (numberSpec == null || numberPrefab == null)
         {
-            Debug.LogWarning($"{nameof(OnDamageNumberEffect)} on {name} needs a spec and a number prefab.", this);
+            Debug.LogWarning($"{nameof(OnDamageNumberEffect)} on {name} needs both specs and a number prefab.", this);
             return;
         }
 
         var jitter = new Vector2(
-            Random.Range(-spec.SpawnJitter.x, spec.SpawnJitter.x),
-            Random.Range(-spec.SpawnJitter.y, spec.SpawnJitter.y));
-        var position = transform.position + (Vector3)(spec.SpawnOffset + jitter);
+            Random.Range(-numberSpec.SpawnJitter.x, numberSpec.SpawnJitter.x),
+            Random.Range(-numberSpec.SpawnJitter.y, numberSpec.SpawnJitter.y));
+        var position = transform.position + (Vector3)(numberSpec.SpawnOffset + jitter);
 
         // Unparented, so the owner's own motion and scale don't drag it.
         var number = Instantiate(numberPrefab, position, Quaternion.identity);
-        number.Throw(spec, damage, DirectionAwayFrom(source));
+        number.Throw(numberSpec, amount, DirectionAwayFrom(source));
     }
 
     // Either way at random when nobody is behind the damage.

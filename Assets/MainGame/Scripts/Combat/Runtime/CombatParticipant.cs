@@ -22,6 +22,13 @@ namespace GARA.Combat
 
         public CharacterDefinition definition;
 
+        // An encounter's own icons replace the character's as a pair.
+        private bool HasEncounterPortrait => enemySource != null && enemySource.portrait != null;
+
+        public Sprite Portrait => HasEncounterPortrait ? enemySource.portrait : definition.portrait;
+
+        public Sprite QueuedPortrait => HasEncounterPortrait ? enemySource.queuedPortrait : definition.queuedPortrait;
+
         // The side this character started on and stands with (its slot).
         public FactionTag faction;
 
@@ -579,6 +586,7 @@ namespace GARA.Combat
             currentHp = healed;
             HpChanged?.Invoke(this);
             Healed?.Invoke(this, restored);
+            MMEventManager.TriggerEvent(new HealStateEvent(SceneRoot, restored));
 
             var source = DamageSource;
             if (source != null)

@@ -56,7 +56,7 @@ MonoBehaviour:
   popSeconds: 0.16
   flashColor: {r: 1, g: 1, b: 1, a: 1}
   flashSeconds: 0.15
-  topColor: {r: 1, g: 0.85, b: 0.25, a: 1}
-  bottomColor: {r: 1, g: 0.2, b: 0.15, a: 1}
+  topColor: {r: 1, g: 0.3, b: 0.25, a: 1}
+  bottomColor: {r: 0.85, g: 0.05, b: 0.08, a: 1}
   scaleRange: {x: 0.9, y: 1.4}
   heavyDamage: 30

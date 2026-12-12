@@ -10,6 +10,8 @@ namespace GARA.SkillCards.Rhythm
     [Serializable]
     public abstract class RhythmStepEffect : ISkillEffect
     {
+        public virtual bool AffectsOnlyUser => false;
+
         // Report covers the bar's notes, or the whole run for the finale.
         public abstract bool IsTriggered(RhythmCompletionReport report);
 

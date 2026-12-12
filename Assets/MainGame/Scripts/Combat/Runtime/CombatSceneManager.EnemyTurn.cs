@@ -21,6 +21,8 @@ namespace GARA.Combat
 
         private IEnumerator PerformAiTurn(CombatParticipant actor, AttackExecutor actorExecutor)
         {
+            // Counted from the announcement, not the bar making way for it.
+            yield return new WaitWhile(() => _isAnnouncingTurn && !IsTurnOrderBarUp);
             yield return new WaitForSeconds(enemyTurnDelaySeconds);
 
             // Defensive guard: BeginPhaseForCurrentActor already routes a
@@ -40,6 +42,7 @@ namespace GARA.Combat
             }
 
             // Same path as a player's card, minus the cost.
+            _isAiCardTurn = true;
             _aiActionInProgress = true;
             _aiActionCard = card;
             _parriedEveryHit.Clear();

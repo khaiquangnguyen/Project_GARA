@@ -8747,7 +8747,7 @@ MonoBehaviour:
   enemyNotTargetedEffectTemplate: {fileID: 4760853153468329946, guid: b9284ac94a3584117a20bf56016cd53a, type: 3}
   enemyNotTargetedShrinkEffectTemplate: {fileID: 3198688047819919781, guid: b9284ac94a3584117a20bf56016cd53a, type: 3}
   enemyHitEffectTemplate: {fileID: 4724413725210982919, guid: b9284ac94a3584117a20bf56016cd53a, type: 3}
-  enemyDamageNumberEffectTemplate: {fileID: 0}
+  enemyDamageNumberEffectTemplate: {fileID: 5796423001620411225, guid: b9284ac94a3584117a20bf56016cd53a, type: 3}
   enemyParrySuccessEffectTemplate: {fileID: 5950136697058328324, guid: b9284ac94a3584117a20bf56016cd53a, type: 3}
   enemyParriedEffectTemplate: {fileID: 0}
   enemyJumpSuccessEffectTemplate: {fileID: 8467334021156729000, guid: b9284ac94a3584117a20bf56016cd53a, type: 3}

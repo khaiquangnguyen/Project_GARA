@@ -98,6 +98,8 @@ namespace GARA.Combat
                 if (encounter.definition != character)
                 {
                     encounter.skillCards.Clear();
+                    encounter.portrait = null;
+                    encounter.queuedPortrait = null;
                 }
 
                 encounter.definition = character;
