@@ -54,11 +54,11 @@ namespace GARA.Combat
         [Header("Action Points")]
         [Tooltip("AP each character with an AP pool starts a battle with (capped at its Max AP).")]
         [Min(0)]
-        [SerializeField] private int startingAp = 3;
+        [SerializeField] private int startingAp = 4;
 
         [Tooltip("AP gained at the start of each of the character's own turns after its first.")]
         [Min(0)]
-        [SerializeField] private int apPerTurn = 2;
+        [SerializeField] private int apPerTurn = 3;
 
         [Header("Defense")]
         [Expandable]

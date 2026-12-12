@@ -131,6 +131,9 @@ namespace GARA.Rhythm
                 {
                     feedback.ForceTimescaleMode = unscaled;
                     feedback.ForcedTimescaleMode = TimescaleModes.Unscaled;
+                    // The forced mode skips the player's own clock, which its
+                    // holding pauses wait on.
+                    feedback.PlayerTimescaleMode = unscaled ? TimescaleModes.Unscaled : TimescaleModes.Scaled;
                 }
             }
         }

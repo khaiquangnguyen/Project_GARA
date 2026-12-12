@@ -10,7 +10,7 @@ namespace GARA.Characters.Gambler
     public class BlackjackBust : GambleEffect<BlackjackOutcome>
     {
         [Min(1f)]
-        public float damageTakenMultiplier = 1.25f;
+        public float damageTakenMultiplier = 1.5f;
 
         [Tooltip("Vulnerable stacks (turns of the target's own); one is lost per turn.")]
         [Min(1)]

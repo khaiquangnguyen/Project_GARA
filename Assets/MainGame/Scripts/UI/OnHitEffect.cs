@@ -19,7 +19,7 @@ using GARA.Combat;
 // the dummy's side; each clone retargets
 // itself to its new owner on Awake (see RetargetToOwner) rather than
 // needing any external wiring call.
-public class OnHitEffect : MonoBehaviour, MMEventListener<HitStateEvent>
+public class OnHitEffect : MonoBehaviour, MMEventListener<HitStateEvent>, MMEventListener<ThrowCaughtStateEvent>
 {
     [Tooltip("The feedback(s) to play the instant this character takes damage.")]
     [SerializeField] private MMF_Player feedback;
@@ -74,11 +74,13 @@ public class OnHitEffect : MonoBehaviour, MMEventListener<HitStateEvent>
     private void OnEnable()
     {
         this.MMEventStartListening<HitStateEvent>();
+        this.MMEventStartListening<ThrowCaughtStateEvent>();
     }
 
     private void OnDisable()
     {
         this.MMEventStopListening<HitStateEvent>();
+        this.MMEventStopListening<ThrowCaughtStateEvent>();
     }
 
     public void OnMMEvent(HitStateEvent hitStateEvent)
@@ -89,6 +91,24 @@ public class OnHitEffect : MonoBehaviour, MMEventListener<HitStateEvent>
         }
 
         OnTrigger();
+    }
+
+    // A friendly throw (e.g. the Chef's food): the view shakes like on a hit,
+    // but the character doesn't jolt, since it isn't hurt.
+    public void OnMMEvent(ThrowCaughtStateEvent caughtEvent)
+    {
+        if (_owner == null || caughtEvent.sceneRoot != _owner || feedback == null)
+        {
+            return;
+        }
+
+        foreach (var f in feedback.FeedbacksList)
+        {
+            if (f is MMF_PositionShake viewShake && viewShake.TargetShaker == null)
+            {
+                viewShake.Play(transform.position);
+            }
+        }
     }
 
     // Exposed directly (not just reachable through the MM event) so a

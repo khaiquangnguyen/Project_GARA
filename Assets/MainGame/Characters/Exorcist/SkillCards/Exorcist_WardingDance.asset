@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: exorcist_warding_dance
   displayName: Warding Dance
-  description: All allies Hardened (-25% dmg taken), all foes Vulnerable (+25%) for 1 turn.
+  description: All allies Hardened (-25% dmg taken), all foes Vulnerable (+50%) for 1 turn.
   icon: {fileID: 0}
   targetMode: 9
   multiTargetCount: 2
@@ -70,5 +70,5 @@ MonoBehaviour:
       type: {class: ApplyVulnerable, ns: GARA.Characters.Exorcist, asm: GARA.Characters.Exorcist}
       data:
         gate: 0
-        damageTakenMultiplier: 1.25
+        damageTakenMultiplier: 1.5
         stacks: 1

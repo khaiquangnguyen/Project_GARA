@@ -248,7 +248,7 @@ namespace GARA.Combat
 
         public static CombatParticipant FromEnemyEncounter(EnemyEncounterData encounter, FactionTag faction)
         {
-            var stats = encounter.definition.GetStatsAtLevel(encounter.level);
+            var stats = encounter.CreateStats();
             var participant = new CombatParticipant
             {
                 participantId = System.Guid.NewGuid().ToString(),
@@ -259,7 +259,7 @@ namespace GARA.Combat
                 currentHp = stats.MaxHp.Value,
                 currentAp = stats.MaxAp.Value,
                 speed = stats.Speed.Value,
-                _skillCards = encounter.definition.ResolveCombatLoadout()
+                _skillCards = encounter.ResolveSkillCards()
             };
             return participant;
         }
@@ -495,8 +495,29 @@ namespace GARA.Combat
             return !status.permanent && (other.permanent || status.remainingTurns < other.remainingTurns);
         }
 
+        // Rolling damage: hits always round down, and the fraction cut off a
+        // hit is added to this attacker's next hit on the same target.
+        private readonly Dictionary<CombatParticipant, float> _rollingDamage = new();
+
+        // Each card starts its own roll.
+        public void ResetRollingDamage()
+        {
+            _rollingDamage.Clear();
+        }
+
+        // Whole points of an exact hit on target; keeps the rest for the next.
+        private int RollDamage(CombatParticipant target, float exact)
+        {
+            exact += _rollingDamage.GetValueOrDefault(target);
+            // The epsilon keeps float error from losing a whole point.
+            var whole = Mathf.FloorToInt(exact + 0.0001f);
+            _rollingDamage[target] = Mathf.Max(0f, exact - whole);
+            return whole;
+        }
+
         // Applies every active status's incoming-damage shaping: multipliers
-        // first (multiplicative, order-independent), then flat per-hit bonuses.
+        // first (multiplicative, order-independent), rounded down with the
+        // fraction rolling on (see RollDamage), then flat per-hit bonuses.
         // Never reduces a hit below 0. Generic on purpose — a future Vulnerable
         // or Guarded status plugs in with no further edits here.
         private int ModifyIncomingDamage(int amount)
@@ -507,9 +528,16 @@ namespace GARA.Combat
             }
 
             var source = DamageSource;
-            var result = source != null
-                ? amount * source.OutgoingDamageMultiplier * source.Passives.DamageMultiplierAgainst(source, this)
-                : amount;
+            var result = (float)amount;
+            if (source != null)
+            {
+                result *= source.OutgoingDamageMultiplier * source.Passives.DamageMultiplierAgainst(source, this);
+                if (source.enemySource != null)
+                {
+                    result *= source.enemySource.damageMultiplier;
+                }
+            }
+
             var flatBonus = 0;
             foreach (var status in _statuses)
             {
@@ -522,7 +550,8 @@ namespace GARA.Combat
                 flatBonus += status.bonusDamageTakenPerHit;
             }
 
-            return Mathf.Max(0, Mathf.RoundToInt(result) + flatBonus);
+            var whole = source != null ? source.RollDamage(this, result) : Mathf.FloorToInt(result + 0.0001f);
+            return Mathf.Max(0, whole + flatBonus);
         }
 
         // Shared HP/death/event logic between a normal hit (ApplyDamage,
@@ -594,7 +623,8 @@ namespace GARA.Combat
 
             currentHp = Mathf.Max(0, currentHp - amount);
             HpChanged?.Invoke(this);
-            MMEventManager.TriggerEvent(new HitStateEvent(SceneRoot));
+            var attacker = DamageSource != this ? DamageSource : null;
+            MMEventManager.TriggerEvent(new HitStateEvent(SceneRoot, amount, attacker?.SceneRoot));
 
             var executor = SceneRoot.GetComponent<AttackExecutor>();
             if (IsDefeated)

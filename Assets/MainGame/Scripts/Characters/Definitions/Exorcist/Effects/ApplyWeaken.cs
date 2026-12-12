@@ -9,7 +9,7 @@ namespace GARA.Characters.Exorcist
     public class ApplyWeaken : GatedRhythmStepEffect
     {
         [Range(0f, 1f)]
-        public float damageReduction = 0.3f;
+        public float damageReduction = 0.25f;
 
         [Tooltip("Turns of the target's own; 2 lasts through its next turn (statuses tick at turn start).")]
         [Min(1)]

@@ -26,6 +26,9 @@ namespace GARA.SkillCards.QuickTime
 
         private bool _autoPlaying;
 
+        // AutoPlay NoInput: this run hits every prompt next frame, unseen.
+        private bool _skipping;
+
         public static event Action<QtePlayer> AnyStarted;
 
         public static event Action<QtePlayer> AnyEnded;
@@ -52,7 +55,12 @@ namespace GARA.SkillCards.QuickTime
 
             inputMap?.EnableAll();
 
-            AnyStarted?.Invoke(this);
+            _skipping = AutoPlay == AutoPlayMode.NoInput;
+            if (!_skipping)
+            {
+                AnyStarted?.Invoke(this);
+            }
+
             _runner.Start();
         }
 
@@ -77,6 +85,12 @@ namespace GARA.SkillCards.QuickTime
         {
             if (!IsPlaying)
             {
+                return;
+            }
+
+            if (_skipping)
+            {
+                _runner.HitAll();
                 return;
             }
 
@@ -145,7 +159,11 @@ namespace GARA.SkillCards.QuickTime
         {
             var onCompleted = _onCompleted;
             Unbind();
-            AnyEnded?.Invoke(this);
+            if (!_skipping)
+            {
+                AnyEnded?.Invoke(this);
+            }
+
             onCompleted?.Invoke(report);
         }
 

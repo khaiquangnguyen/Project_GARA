@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace GARA.Characters.Bard
 {
-    // Hits each target for damage, plus bonusPerStatus for each kind of
-    // positive (or negative) status on it.
+    // Hits each target for damage, plus bonusPerStack for every stack of
+    // positive (or negative) statuses on it, all kinds together.
     [Serializable]
     public class StatusScaledDamageOutcome : EmotionOutcome
     {
@@ -13,7 +13,7 @@ namespace GARA.Characters.Bard
         public int damage = 4;
 
         [Min(0)]
-        public int bonusPerStatus = 1;
+        public int bonusPerStack = 2;
 
         public StatusKindFilter counts = StatusKindFilter.Positive;
 
@@ -23,9 +23,10 @@ namespace GARA.Characters.Bard
         {
             foreach (var target in TargetsOf(in context, targets))
             {
-                var kinds = target.Statuses.Select(status => status.kind).Distinct()
-                    .Count(kind => counts == StatusKindFilter.Positive ? kind.IsPositive() : kind.IsNegative());
-                target.ApplyDamage(damage + kinds * bonusPerStatus);
+                var stacks = target.Statuses
+                    .Where(status => !status.IsExpired && (counts == StatusKindFilter.Positive ? status.kind.IsPositive() : status.kind.IsNegative()))
+                    .Sum(status => status.StackCount);
+                target.ApplyDamage(damage + stacks * bonusPerStack);
             }
         }
     }

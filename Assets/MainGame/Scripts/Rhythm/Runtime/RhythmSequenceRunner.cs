@@ -162,6 +162,31 @@ namespace GARA.Rhythm
             CompleteInternal(true);
         }
 
+        // Dev-only: ends the run at once with every note left hit perfectly.
+        public void CompletePerfect()
+        {
+            var notes = _definition.Notes;
+            while (_isRunning)
+            {
+                var next = -1;
+                for (var i = 0; i < notes.Count; i++)
+                {
+                    if (!_judged[i] && (next < 0 || notes[i].time < notes[next].time))
+                    {
+                        next = i;
+                    }
+                }
+
+                if (next < 0)
+                {
+                    CompleteInternal(false);
+                    return;
+                }
+
+                JudgeNote(next, RhythmJudgement.Perfect, 0f, 1f);
+            }
+        }
+
         private int FindOpenNoteIndex(InputToken token)
         {
             var notes = _definition.Notes;

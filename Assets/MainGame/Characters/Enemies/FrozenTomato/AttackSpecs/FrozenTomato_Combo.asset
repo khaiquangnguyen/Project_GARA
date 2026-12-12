@@ -17,6 +17,7 @@ MonoBehaviour:
   range: 2
   hitFeedback: {fileID: 0}
   impactOnEveryHit: 1
+  ignoredHits: 030000000500000007000000
   impactAtStart: 0
   swingSound:
     clips: []

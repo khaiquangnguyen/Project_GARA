@@ -54,6 +54,12 @@ MonoBehaviour:
       timeLimit: 0
     move: {fileID: 0}
     effects: []
+  - clipSet: {fileID: 11400000, guid: c54d97a663534c70807763ea0ff32088, type: 2}
+    set:
+      inputs: []
+      timeLimit: 0
+    move: {fileID: 0}
+    effects: []
   movesWaitForRun: 0
   clipSkeleton: {fileID: 11400000, guid: e85c250e9fbd8451ba0069e937643d8c, type: 2}
   setClearedClips: []

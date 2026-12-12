@@ -22,4 +22,6 @@ MonoBehaviour:
     - id: 3
     - id: 2
     - id: 4
-    timeLimit: 4
+    - id: 2
+    - id: 3
+    timeLimit: 5

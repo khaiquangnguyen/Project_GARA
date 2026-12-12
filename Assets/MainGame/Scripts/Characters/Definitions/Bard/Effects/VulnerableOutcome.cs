@@ -8,7 +8,7 @@ namespace GARA.Characters.Bard
     public class VulnerableOutcome : EmotionOutcome
     {
         [Min(1f)]
-        public float damageTakenMultiplier = 1.25f;
+        public float damageTakenMultiplier = 1.5f;
 
         [Tooltip("Stacks (turns of the target's own); reapplying adds stacks.")]
         [Min(1)]

@@ -530,7 +530,7 @@ MonoBehaviour:
           ButtonText: 
         Owner: {fileID: 4152788608525643063}
         DebugActive: 0
-        TargetGameObject: {fileID: 0}
+        TargetGameObject: {fileID: 645982557995361853}
         ExtraTargetGameObjects: []
         IgnorePlayDirection: 0
         SetStateOnInit: 0
@@ -1269,7 +1269,7 @@ MonoBehaviour:
           ButtonText: 
         Owner: {fileID: 3389255879586027224}
         DebugActive: 0
-        TargetGameObject: {fileID: 0}
+        TargetGameObject: {fileID: 645982557995361853}
         ExtraTargetGameObjects: []
         IgnorePlayDirection: 0
         SetStateOnInit: 0

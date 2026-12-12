@@ -16,9 +16,9 @@ MonoBehaviour:
   displayName: Sharp Tunes
   description: 'Deal 4 dmg to a foe.
 
-    <sprite name="Joy"> +1 dmg per buff type on it.
+    <sprite name="Joy"> +2 dmg per buff stack on it.
 
-    <sprite name="Sadness"> +1 dmg per debuff type on it.'
+    <sprite name="Sadness"> +2 dmg per debuff stack on it.'
   icon: {fileID: 21300000, guid: 7f0db3bd629a24b19bffb7301e727283, type: 3}
   targetMode: 0
   multiTargetCount: 2
@@ -34,7 +34,7 @@ MonoBehaviour:
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
-  apCost: 2
+  apCost: 4
   costsX: 0
   positionMode: 1
   effects: []
@@ -51,12 +51,6 @@ MonoBehaviour:
   perfectEffects: []
   steps:
   - clipSet: {fileID: 11400000, guid: b27fef72b811466a9669083b42a92f8b, type: 2}
-    set:
-      inputs: []
-      timeLimit: 0
-    move: {fileID: 0}
-    effects: []
-  - clipSet: {fileID: 11400000, guid: fd3d563694984e0ea03a420afbd09993, type: 2}
     set:
       inputs: []
       timeLimit: 0
@@ -85,14 +79,14 @@ MonoBehaviour:
       type: {class: StatusScaledDamageOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
         damage: 4
-        bonusPerStatus: 1
+        bonusPerStack: 2
         counts: 0
         targets: 0
     - rid: 5100000000000000002
       type: {class: StatusScaledDamageOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
         damage: 4
-        bonusPerStatus: 1
+        bonusPerStack: 2
         counts: 1
         targets: 0
     - rid: 5100000000000000003

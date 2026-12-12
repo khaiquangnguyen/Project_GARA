@@ -95,6 +95,11 @@ namespace GARA.Combat
                 }
 
                 var encounter = enemy.encounter != null ? Instantiate(enemy.encounter) : ScriptableObject.CreateInstance<EnemyEncounterData>();
+                if (encounter.definition != character)
+                {
+                    encounter.skillCards.Clear();
+                }
+
                 encounter.definition = character;
                 enemy.encounter = encounter;
             }

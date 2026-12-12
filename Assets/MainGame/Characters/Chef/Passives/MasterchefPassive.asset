@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.MasterchefPassive
   passiveId: masterchef
   displayName: Masterchef
-  description: "The Chef's dishes fill friend and foe with Satiety.\n\nAt 6 Satiety, an ally is Well Fed (heals 5 HP a turn, 2 turns); a foe sinks into a Food Coma (can't be healed, 2 turns).\n\nEach Well Fed or Food Coma grants the Chef 1 Cooking Master: +1 to all its damage and healing."
+  description: "The Chef's dishes fill friend and foe with Satiety.\n\nAt 6 Satiety, an ally is Well Fed (heals 10 HP a turn, 2 turns); a foe sinks into a Food Coma (can't be healed, 2 turns).\n\nEach Well Fed or Food Coma grants the Chef 1 Cooking Master: +2 to all its damage and healing."
   icon: {fileID: 0}
   maxSatiety: 6
   wellFedStacks: 2
-  wellFedHealPerTurn: 5
+  wellFedHealPerTurn: 10
   foodComaTurns: 2
+  cookingMasterBonus: 2

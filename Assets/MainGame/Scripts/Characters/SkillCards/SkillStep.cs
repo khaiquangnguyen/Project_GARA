@@ -25,8 +25,13 @@ namespace GARA.Characters
         // step's own effects are then unused.
         public readonly IReadOnlyList<SkillStep> volley;
 
-        public SkillStep(AttackAnimationSpec animation, SkillPerformance performance, IReadOnlyList<ISkillEffect> effects, bool isFinale, int index = -1, bool whiffs = false, IReadOnlyList<SkillStep> volley = null)
+        // The one target this step is for (e.g. one throw of several); null
+        // when the card's own targeting decides.
+        public readonly ICombatTarget target;
+
+        public SkillStep(AttackAnimationSpec animation, SkillPerformance performance, IReadOnlyList<ISkillEffect> effects, bool isFinale, int index = -1, bool whiffs = false, IReadOnlyList<SkillStep> volley = null, ICombatTarget target = null)
         {
+            this.target = target;
             this.volley = volley;
             this.animation = animation;
             this.performance = performance;

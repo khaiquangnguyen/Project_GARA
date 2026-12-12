@@ -9,7 +9,7 @@ namespace GARA.Characters.Chef
     public class ChefVulnerable : ChefEffect
     {
         [Min(1f)]
-        public float damageTakenMultiplier = 1.25f;
+        public float damageTakenMultiplier = 1.5f;
 
         [Tooltip("Stacks (turns of the target's own); reapplying adds stacks, one is lost per turn.")]
         [Min(1)]

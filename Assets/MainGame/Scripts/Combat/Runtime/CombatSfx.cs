@@ -6,6 +6,7 @@ using GARA.InputSets;
 using GARA.Rhythm;
 using MoreMountains.Tools;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace GARA.Combat
 {
@@ -62,24 +63,21 @@ namespace GARA.Combat
         [SerializeField]
         private SoundCue perfect = new();
 
-        [Header("Rhythm notes (Dancer)")]
+        [Tooltip("Trying to play a card without enough AP.")]
+        [FormerlySerializedAs("inputWrong")]
         [SerializeField]
-        private SoundCue notePerfect = new();
+        private SoundCue cardUnpayable = new();
 
-        [Tooltip("Ok or Good.")]
+        [Header("Notes (note sequences and note sets)")]
+        [Tooltip("Every hit, whatever its judgement.")]
         [SerializeField]
         private SoundCue noteHit = new();
 
+        [Tooltip("A missed note, or a failed try at a note set.")]
         [SerializeField]
         private SoundCue noteMiss = new();
 
-        [Header("Input sets (Chef, Bard)")]
-        [SerializeField]
-        private SoundCue inputAccepted = new();
-
-        [SerializeField]
-        private SoundCue inputWrong = new();
-
+        [Tooltip("A whole note set is cleared.")]
         [SerializeField]
         private SoundCue setCleared = new();
 
@@ -224,6 +222,7 @@ namespace GARA.Combat
             CombatSceneManager.TurnSkipped += OnTurnSkipped;
             CombatSceneManager.HighlightedSkillCardChanged += OnHighlightedCardChanged;
             CombatSceneManager.SkillCardTargetsChanged += OnTargetsChanged;
+            CombatSceneManager.SkillCardUnpayable += OnSkillCardUnpayable;
             CombatSceneManager.SkillCardOfferStarted += OnCardOfferStarted;
             CombatSceneManager.SkillCardOfferChoiceChanged += OnRewardChoiceChanged;
             CombatSceneManager.SkillCardUpgradeChoiceChanged += OnUpgradeChoiceChanged;
@@ -255,6 +254,7 @@ namespace GARA.Combat
             CombatSceneManager.TurnSkipped -= OnTurnSkipped;
             CombatSceneManager.HighlightedSkillCardChanged -= OnHighlightedCardChanged;
             CombatSceneManager.SkillCardTargetsChanged -= OnTargetsChanged;
+            CombatSceneManager.SkillCardUnpayable -= OnSkillCardUnpayable;
             CombatSceneManager.SkillCardOfferStarted -= OnCardOfferStarted;
             CombatSceneManager.SkillCardOfferChoiceChanged -= OnRewardChoiceChanged;
             CombatSceneManager.SkillCardUpgradeChoiceChanged -= OnUpgradeChoiceChanged;
@@ -607,19 +607,7 @@ namespace GARA.Combat
                 return;
             }
 
-            switch (result.Judgement)
-            {
-                // Enemies always hit perfectly: theirs sound as plain hits.
-                case RhythmJudgement.Perfect:
-                    (_playerTurn && notePerfect.IsSet ? notePerfect : noteHit).Play();
-                    break;
-                case RhythmJudgement.Miss:
-                    noteMiss.Play();
-                    break;
-                default:
-                    noteHit.Play();
-                    break;
-            }
+            (result.Judgement == RhythmJudgement.Miss ? noteMiss : noteHit).Play();
         }
 
         private void OnSetCollectionStarted(InputSetCollectionRunner runner)
@@ -651,12 +639,17 @@ namespace GARA.Combat
         // player's, so these only hear card inputs.
         private void OnInputAccepted(int setIndex, int inputIndex)
         {
-            inputAccepted.Play();
+            noteHit.Play();
         }
 
         private void OnSetFailed(InputSetFailure failure)
         {
-            inputWrong.Play();
+            noteMiss.Play();
+        }
+
+        private void OnSkillCardUnpayable()
+        {
+            cardUnpayable.Play();
         }
 
         private void OnSetFinished(InputSetResult result)

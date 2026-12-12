@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8544464460325602870}
   - component: {fileID: 5187545399299556160}
   - component: {fileID: 1980922995738139223}
+  - component: {fileID: 7327333833388397789}
   m_Layer: 0
   m_Name: Food_Meatball
   m_TagString: Untagged
@@ -104,40 +105,22 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 56f6eb1345389fe4e94c10f9e073c6c1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ProjectileFlightCurve
-  heightOverDistance:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 2
-      outSlope: 2
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 0.45
-      value: 0.9
-      inSlope: 0.18181825
-      outSlope: 0.18181825
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: -1.6363635
-      outSlope: -1.6363635
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  heightScale: 1
-  seconds: 0.35
-  spinDegreesPerSecond: -720
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ProjectileThrow
+  arcHeight: {x: 1.5, y: 3.5}
+  gravity: {x: 58, y: 122}
+  spinSpeed: {x: 400, y: 1080}
+--- !u!114 &7327333833388397789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4400156898779473830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdbfe54282aa4c36b6380cd26e0f1678, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ProjectileSmear
+  material: {fileID: 2100000, guid: 1cdc2583f26c4d06b741b6eeab6447f1, type: 2}
+  seconds: 0.14
+  width: 0.8

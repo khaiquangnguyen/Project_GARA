@@ -122,6 +122,26 @@ namespace GARA.SkillCards.QuickTime
             }
         }
 
+        // Dev-only: hits every prompt left and ends the run at once.
+        public void HitAll()
+        {
+            while (IsRunning)
+            {
+                if (Current != null)
+                {
+                    Resolve(Current, true);
+                }
+                else if (Started < Count)
+                {
+                    StartPrompt();
+                }
+                else
+                {
+                    Finish(false);
+                }
+            }
+        }
+
         private void StartPrompt()
         {
             var windowStart = _config.RollWindowStart();

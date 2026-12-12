@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
   cardId: bard_feelings_are_ephemeral
   displayName: Feelings Are Ephemeral
-  description: 'Costs all AP. Per code cleared: flip mood, hit a random foe for 1 and strip 1 buff (2 dmg if it has none).'
+  description: 'Costs all AP. Per code cleared: flip mood, hit a random foe for 2 and strip 1 buff (4 dmg if it has none).'
   icon: {fileID: 21300000, guid: cd91540faebb042b2998756a78803ac3, type: 3}
   targetMode: 1
   multiTargetCount: 2
@@ -103,5 +103,5 @@ MonoBehaviour:
     - rid: 5100000000000000002
       type: {class: EphemeralStrikeEffect, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
-        damage: 1
-        damageWithoutPositive: 2
+        damage: 2
+        damageWithoutPositive: 4

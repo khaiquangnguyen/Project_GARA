@@ -487,6 +487,52 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OnJumpSuccessEffect
   feedback: {fileID: 9220900388562865562}
+--- !u!1 &332818711200416596
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6981817095090286824}
+  - component: {fileID: 7508718259861394376}
+  m_Layer: 0
+  m_Name: OnDamageNumberEffect
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6981817095090286824
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 332818711200416596}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5567117200594246684}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7508718259861394376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 332818711200416596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e82fe973f8663460b8cbfac5f1a0b000, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OnDamageNumberEffect
+  spec: {fileID: 11400000, guid: bdece7c974f7d4c0bafb4b369986bd16, type: 2}
+  numberPrefab: {fileID: 2424779635449616940, guid: 3a225a9293c9b4624bf8f1d378070b2d, type: 3}
 --- !u!1 &1243670273345128457
 GameObject:
   m_ObjectHideFlags: 0
@@ -525,6 +571,7 @@ Transform:
   - {fileID: 1454620881962869003}
   - {fileID: 2695386152201097948}
   - {fileID: 8425118804076098742}
+  - {fileID: 6981817095090286824}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &3393515598234778370
@@ -542,7 +589,9 @@ MonoBehaviour:
   onNotTargetedEffect: {fileID: 4760853153468329946}
   onNotTargetedShrinkEffect: {fileID: 3198688047819919781}
   onHitEffect: {fileID: 4724413725210982919}
+  onDamageNumberEffect: {fileID: 332818711200416596}
   onParrySuccessEffect: {fileID: 3401488061189719013}
+  onParriedEffect: {fileID: 0}
   onJumpSuccessEffect: {fileID: 331152434699064910}
   onEvadeSuccessEffect: {fileID: 0}
   onInvulnerableBlockEffect: {fileID: 0}
@@ -550,6 +599,7 @@ MonoBehaviour:
   onNoirifiedEffect: {fileID: 40183474075950735}
   onExorcisedEffect: {fileID: 0}
   previewCharacterPrefab: {fileID: 8714998848808443449, guid: e9ca41a216ddb40d092c391f7f1d50b6, type: 3}
+  previewDamage: 12
 --- !u!1 &2206541996209231579
 GameObject:
   m_ObjectHideFlags: 0
@@ -1735,7 +1785,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OnActiveActorEffect
   spec: {fileID: 11400000, guid: a718122a41c214f7c8b981197c76631b, type: 2}
-  arrowPrefab: {fileID: 125283014800694975, guid: cb46d99d546694cdfb5d0190c188fb1d, type: 3}
   ring: {fileID: 6595153359743825535}
 --- !u!1 &4724413725210982919
 GameObject:

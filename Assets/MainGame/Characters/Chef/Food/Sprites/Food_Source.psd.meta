@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: e2c9bb7d444b71c41930012d71a4bd06
+guid: 7f37e60bdbf1d45ebaf9d6dd067c7d51
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7401620643172233094
-    second: ActingAgain_0
+      213: -1392568367537666787
+    second: Food_Source_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,12 +46,12 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 128
+  spritePixelsToUnits: 100
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ActingAgain_0
+      name: Food_Source_0
       rect:
         serializedVersion: 2
-        x: 20
-        y: 22
-        width: 87
-        height: 83
+        x: 0
+        y: 0
+        width: 714
+        height: 568
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a7055819d39284990800000000000000
-      internalID: -7401620643172233094
+      spriteID: d15c877a27a9cace0800000000000000
+      internalID: -1392568367537666787
       vertices: []
       indices: 
       edges: []
@@ -127,7 +127,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ActingAgain_0: -7401620643172233094
+      Food_Source_0: -1392568367537666787
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -155,6 +155,38 @@ namespace GARA.Combat
             return false;
         }
 
+        // Clip time at which the clip empties slotName, having shown it.
+        protected bool TryGetSlotClearedClipTime(string clip, string slotName, out float time)
+        {
+            time = 0f;
+            var data = Skeleton != null ? Skeleton.Skeleton.Data : null;
+            var slot = data != null && !string.IsNullOrEmpty(slotName) ? data.FindSlot(slotName) : null;
+            var animation = slot != null && clip != null ? data.FindAnimation(clip) : null;
+            if (animation == null)
+            {
+                return false;
+            }
+
+            foreach (var timeline in animation.Timelines)
+            {
+                if (!(timeline is AttachmentTimeline attachments) || attachments.SlotIndex != slot.Index)
+                {
+                    continue;
+                }
+
+                for (var i = 0; i < attachments.AttachmentNames.Length; i++)
+                {
+                    if (attachments.AttachmentNames[i] == null && attachments.Frames[i] > 0f)
+                    {
+                        time = attachments.Frames[i];
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
         // False for states timed by something other than the clip (see
         // JumpState).
         protected virtual bool FinishesOnAnimationComplete => true;

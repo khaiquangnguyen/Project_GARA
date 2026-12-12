@@ -195,6 +195,11 @@ namespace GARA.Combat
         private float staggerSeconds = 0.5f;
 
         [Header("Input Sequence Reaction")]
+        [Tooltip("Real seconds the note bar is on screen before the lead-in starts (time still runs normally, no notes yet). A swing too short for it is held back.")]
+        [Min(0f)]
+        [SerializeField]
+        private float sequenceBarLeadSeconds = 0.2f;
+
         [Tooltip("Real seconds before the first note (passives can add more).")]
         [Min(0f)]
         [SerializeField]
@@ -276,6 +281,7 @@ namespace GARA.Combat
         public float KnockbackSquashFrequency => knockbackSquashFrequency;
         public float HitHoldClipSeconds => hitHoldClipSeconds;
         public float StaggerSeconds => staggerSeconds;
+        public float SequenceBarLeadSeconds => sequenceBarLeadSeconds;
         public float SequenceSlowRampSeconds => sequenceLeadIn;
         public MMTweenType SequenceSlowRampEase => sequenceSlowRampEase;
         public float SequenceNoteInterval => sequenceNoteInterval;

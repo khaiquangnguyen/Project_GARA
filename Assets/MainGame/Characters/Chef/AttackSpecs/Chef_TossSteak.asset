@@ -37,6 +37,9 @@ MonoBehaviour:
   projectileHeight: 1.2
   projectileFromUserArt: 0
   projectileEndScale: 1
+  heldProjectileSlot: food_5
+  heldProjectileHiddenSlots:
+  - food_6
   parryWindowSeconds: 1.7
   parrySequence:
   - id: 2

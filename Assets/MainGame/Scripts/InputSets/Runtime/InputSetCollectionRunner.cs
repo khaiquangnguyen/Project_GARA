@@ -221,6 +221,28 @@ namespace GARA.InputSets
             FailAttempt(InputSetFailureReason.WrongInput, expectedToken, token);
         }
 
+        // Dev-only: clears every remaining set at once, first try.
+        public void ClearAll()
+        {
+            while (_isRunning)
+            {
+                _inMissPause = false;
+                if (_inGap)
+                {
+                    _inGap = false;
+                    BeginNewSet(_currentSetIndex + 1);
+                }
+                else if (ExpectedInput is InputToken expected)
+                {
+                    Press(expected);
+                }
+                else
+                {
+                    ClearCurrentSet();
+                }
+            }
+        }
+
         // Adds seconds to the collection timer; it may exceed TotalTimeLimit.
         public void AddTotalTime(float seconds)
         {

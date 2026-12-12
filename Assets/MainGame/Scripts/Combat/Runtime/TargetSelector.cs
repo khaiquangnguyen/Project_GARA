@@ -51,6 +51,8 @@ namespace GARA.Combat
 
         public void CycleRight() => Cycle(1);
 
+        // Steps by on-screen position, not formation order: slot 0 is the
+        // front, so the left side's formation runs right to left.
         private void Cycle(int direction)
         {
             if (_candidates.Count == 0 || _selectsAll)
@@ -58,7 +60,9 @@ namespace GARA.Combat
                 return;
             }
 
-            _currentIndex = (_currentIndex + direction + _candidates.Count) % _candidates.Count;
+            var leftToRight = _candidates.OrderBy(candidate => candidate.SceneTransform.position.x).ToList();
+            var next = (leftToRight.IndexOf(CurrentTarget) + direction + leftToRight.Count) % leftToRight.Count;
+            _currentIndex = _candidates.IndexOf(leftToRight[next]);
             RefreshIndicators();
         }
 

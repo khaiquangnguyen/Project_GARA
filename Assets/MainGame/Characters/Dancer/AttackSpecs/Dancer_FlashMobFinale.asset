@@ -55,7 +55,7 @@ MonoBehaviour:
   - id: 3
   - id: 2
   - id: 1
-  lightEffect: {fileID: 825474723826213862, guid: 86c015f9c430047429b183166c9293b5, type: 3}
+  lightEffect: {fileID: 0}
   perfectAnnouncementDrop: {fileID: 0}
   targetEffect: {fileID: 0}
   statusCarrier: {fileID: 0}

@@ -2076,7 +2076,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OnActiveActorEffect
   spec: {fileID: 11400000, guid: a718122a41c214f7c8b981197c76631b, type: 2}
-  arrowPrefab: {fileID: 125283014800694975, guid: cb46d99d546694cdfb5d0190c188fb1d, type: 3}
   ring: {fileID: 3447490285692948071}
 --- !u!1 &8467334021156729000
 GameObject:

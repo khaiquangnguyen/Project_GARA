@@ -15,7 +15,6 @@ GameObject:
   - component: {fileID: 8115682968760053704}
   - component: {fileID: 701774666510319452}
   - component: {fileID: 5690544876691215161}
-  - component: {fileID: 7695727043397649514}
   - component: {fileID: 380541366238389318}
   - component: {fileID: 9000493563913424027}
   - component: {fileID: 6668854965230552569}
@@ -134,19 +133,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.FilmmakerSlowMotionState
   skillCard: {fileID: 11400000, guid: 2fa5825306ea04c1bb366fd1eb04759e, type: 2}
---- !u!114 &7695727043397649514
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 525333047013397211}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: edaa9a3adf140418f8ec787c4467857a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.FilmmakerActAgainState
-  skillCard: {fileID: 11400000, guid: e07fa2b1ac05840359515001666f8f0b, type: 2}
 --- !u!114 &380541366238389318
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using GARA.Characters;
+using GARA.InputSets;
 using MoreMountains.Feedbacks;
 using TMPro;
 using UnityEngine;
@@ -101,6 +103,10 @@ namespace GARA.Combat
         private float _playingSince;
         private SkillCardDefinition _card;
         private bool _isPopupShown;
+        private Coroutine _shakeRoutine;
+        private Vector3 _shakeBasePosition;
+        private Quaternion _shakeBaseRotation;
+        private float _shakeOffset;
 
         // Raised when the card is left-clicked while hovered.
         public event Action<SkillCardSlot> Clicked;
@@ -197,6 +203,50 @@ namespace GARA.Combat
             {
                 frame.sprite = usable || unusableFrame == null ? usableFrame : unusableFrame;
             }
+        }
+
+        // Shakes the whole card like an input set's bar on a miss. Moves this
+        // transform, so it adds to the content's lift.
+        public void Shake(InputSetVisualDriver missShake, float duration)
+        {
+            StopShake();
+            if (missShake == null || duration <= 0f || !isActiveAndEnabled)
+            {
+                return;
+            }
+
+            _shakeBasePosition = transform.localPosition;
+            _shakeBaseRotation = transform.localRotation;
+            _shakeRoutine = StartCoroutine(ShakeRoutine(missShake, duration));
+        }
+
+        private IEnumerator ShakeRoutine(InputSetVisualDriver missShake, float duration)
+        {
+            for (var elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+            {
+                var shake = missShake.MissShakeAt(elapsed, duration);
+                _shakeOffset = shake.x;
+                transform.localPosition = _shakeBasePosition;
+                transform.localRotation = _shakeBaseRotation * Quaternion.Euler(0f, 0f, shake.y);
+                transform.position += Vector3.right * shake.x;
+                yield return null;
+            }
+
+            StopShake();
+        }
+
+        private void StopShake()
+        {
+            if (_shakeRoutine == null)
+            {
+                return;
+            }
+
+            StopCoroutine(_shakeRoutine);
+            _shakeRoutine = null;
+            _shakeOffset = 0f;
+            transform.localPosition = _shakeBasePosition;
+            transform.localRotation = _shakeBaseRotation;
         }
 
         // Null hides it.
@@ -391,10 +441,12 @@ namespace GARA.Combat
         }
 
         // Tested against the frame's current rect stretched down to its resting
-        // one, so a lifted card can't flicker off under the pointer.
+        // one, so a lifted card can't flicker off under the pointer (nor a
+        // shaking one: the shake is left out).
         private bool IsOverFrame(Vector2 point)
         {
             var bounds = frame.bounds;
+            bounds.center -= Vector3.right * _shakeOffset;
             var raised = content.position.y - _contentRestY;
             if (raised > 0f)
             {
@@ -494,6 +546,7 @@ namespace GARA.Combat
 
         private void OnDisable()
         {
+            StopShake();
             HidePopup();
         }
 

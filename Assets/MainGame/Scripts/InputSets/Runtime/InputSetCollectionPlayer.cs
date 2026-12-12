@@ -31,6 +31,9 @@ namespace GARA.InputSets
         [Min(0)]
         private float missPause = 0.2f;
 
+        /// <summary>Seconds a wrong input holds the set and shakes its bar.</summary>
+        public float MissPause => missPause;
+
         private InputTokenPoller _poller;
         private InputSetCollectionRunner _runner;
         private Action<InputSetCompletionReport> _onCompleted;
@@ -61,6 +64,10 @@ namespace GARA.InputSets
 
         private bool[] _autoFailSets;
         private float _autoPressTimer;
+
+        // AutoPlay NoInput: this collection clears itself next frame, unseen.
+        private bool _skipping;
+
         public void Play(InputSetCollectionDefinition definition, Action<InputSetCompletionReport> onCompleted = null)
         {
             Abort();
@@ -72,6 +79,12 @@ namespace GARA.InputSets
 
             inputMap?.EnableAll();
             PrepareAutoPlay(definition);
+            _skipping = AutoPlay == AutoPlayMode.NoInput;
+            if (_skipping)
+            {
+                _runner.Start();
+                return;
+            }
 
             // Raised before Start() so visuals are bound when Start() fires the first SetStarted
             // (and, for an empty set collection, Completed — which raises AnySetCollectionEnded in order).
@@ -124,6 +137,12 @@ namespace GARA.InputSets
         {
             if (_runner == null || !_runner.IsRunning)
             {
+                return;
+            }
+
+            if (_skipping)
+            {
+                _runner.ClearAll();
                 return;
             }
 
@@ -207,9 +226,12 @@ namespace GARA.InputSets
         private void HandleCompleted(InputSetCompletionReport report)
         {
             AutoPlay = AutoPlayMode.Off;
-            AnySetCollectionEnded?.Invoke(_runner);
+            if (!_skipping)
+            {
+                AnySetCollectionEnded?.Invoke(_runner);
+            }
 
-            if (report.WasAborted || completionDelay <= 0f || !isActiveAndEnabled)
+            if (_skipping || report.WasAborted || completionDelay <= 0f || !isActiveAndEnabled)
             {
                 RaiseCompleted(_onCompleted, report);
                 return;

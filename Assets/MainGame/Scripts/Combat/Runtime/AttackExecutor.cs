@@ -32,6 +32,9 @@ namespace GARA.Combat
         private const float AlreadyAtDestinationDistance = 0.01f;
 
         private CombatParticipant _participant;
+
+        // Turned away from its usual facing (see FaceTowards).
+        private bool _mirrored;
         private IBattleQuery _battleQuery;
         private MoveForwardState _moveForwardState;
         private MoveBackwardState _moveBackwardState;
@@ -206,6 +209,52 @@ namespace GARA.Combat
         public void ReturnToIdle()
         {
             EnterDefaultState();
+        }
+
+        // Mirrors the skeleton so its front points at target (clips are drawn
+        // facing the front). Straight up or at itself: the usual facing.
+        public void FaceTowards(ICombatTarget target)
+        {
+            var self = _participant.SceneTransform;
+            var across = self != null && target is CombatParticipant { SceneTransform: { } to } ? to.position.x - self.position.x : 0f;
+            SetMirrored(Mathf.Abs(across) > AlreadyAtDestinationDistance && Mathf.Sign(across) != FrontDirection());
+        }
+
+        public void FaceFront()
+        {
+            SetMirrored(false);
+        }
+
+        // 1 when its usual facing is right, -1 when left. Art is drawn facing
+        // the side its own faction fights.
+        private float FrontDirection()
+        {
+            var front = _participant.definition != null && _participant.definition.faction == FactionTag.Enemy ? -1f : 1f;
+            var skeleton = GetComponentInChildren<SkeletonAnimation>();
+            if (skeleton == null || skeleton.Skeleton == null)
+            {
+                return front;
+            }
+
+            front *= Mathf.Sign(skeleton.Skeleton.ScaleX) * Mathf.Sign(skeleton.transform.lossyScale.x);
+            return _mirrored ? -front : front;
+        }
+
+        private void SetMirrored(bool mirrored)
+        {
+            if (_mirrored == mirrored)
+            {
+                return;
+            }
+
+            var skeleton = GetComponentInChildren<SkeletonAnimation>();
+            if (skeleton == null || skeleton.Skeleton == null)
+            {
+                return;
+            }
+
+            _mirrored = mirrored;
+            skeleton.Skeleton.ScaleX = -skeleton.Skeleton.ScaleX;
         }
 
         // Cuts the attack swinging now short: back to idle, and the action
@@ -1131,7 +1180,31 @@ namespace GARA.Combat
             BeginAttackState();
         }
 
+        // A hit too close to the swing's start for its parry announcement
+        // holds the swing back by what's missing.
         private void BeginAttackState()
+        {
+            if (_pendingParryWindow != null && _pendingAttackState is AttackSpecAnimationState attackState && attackState.TryGetSecondsToHit(out var secondsToHit))
+            {
+                var hold = _pendingParryWindow.HoldSeconds(secondsToHit);
+                if (hold > 0f)
+                {
+                    _pendingParryWindow.Announce();
+                    StartCoroutine(BeginSwingAfter(hold));
+                    return;
+                }
+            }
+
+            BeginSwing();
+        }
+
+        private IEnumerator BeginSwingAfter(float seconds)
+        {
+            yield return new WaitForSeconds(seconds);
+            BeginSwing();
+        }
+
+        private void BeginSwing()
         {
             var holdBack = _pendingBeforeAttack?.Invoke() ?? 0f;
             _pendingBeforeAttack = null;

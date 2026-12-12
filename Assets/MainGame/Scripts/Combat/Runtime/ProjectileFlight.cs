@@ -7,14 +7,19 @@ using UnityEngine;
 namespace GARA.Combat
 {
     // Flies one spawned AttackAnimationSpec.Projectile from an attacker to a
-    // target (along its ProjectileFlightCurve if it has one, else arcing and
-    // flipping per the spec), calls onLanded, and destroys it. With
+    // target (thrown under gravity if it has a ProjectileThrow, else arcing
+    // and flipping per the spec), calls onLanded, and destroys it. With
     // ProjectileFromUserArt it starts on the attacker's own art (see
     // SpineSlotPose), and it grows to ProjectileEndScale on the way.
     public class ProjectileFlight : MonoBehaviour
     {
-        // user: the attacker's skeleton, for ProjectileFromUserArt.
-        public static void Launch(AttackAnimationSpec spec, Vector3 from, Vector3 to, Action onLanded, SkeletonAnimation user = null)
+        // Seconds a projectile leaving a hand takes to lose the squash and
+        // stretch it was drawn with there.
+        private const float UnstretchSeconds = 0.12f;
+
+        // user: the attacker's skeleton, for ProjectileFromUserArt. held: what
+        // the attacker was holding; it flies on from there.
+        public static void Launch(AttackAnimationSpec spec, Vector3 from, Vector3 to, Action onLanded, SkeletonAnimation user = null, HeldProjectile held = null)
         {
             var instance = Instantiate(spec.Projectile, from, Quaternion.identity);
             if (spec.ProjectileFromUserArt && user != null)
@@ -22,7 +27,24 @@ namespace GARA.Combat
                 from = TakeOverUserArt(instance, user);
             }
 
-            instance.AddComponent<ProjectileFlight>().StartCoroutine(Fly(instance, spec, from, to, onLanded));
+            var angle = 0f;
+            var stretch = Vector2.one;
+            if (held != null)
+            {
+                if (instance.TryGetComponent<SpriteRenderer>(out var sprite))
+                {
+                    sprite.sprite = held.Sprite;
+                }
+
+                if (held.HasPose)
+                {
+                    from = new Vector3(held.Position.x, held.Position.y, from.z);
+                    angle = held.Angle;
+                    stretch = held.Stretch;
+                }
+            }
+
+            instance.AddComponent<ProjectileFlight>().StartCoroutine(Fly(instance, spec, from, to, angle, stretch, onLanded));
         }
 
         // Puts the projectile exactly where user draws the same slots: same
@@ -53,12 +75,13 @@ namespace GARA.Combat
             return instance.transform.position;
         }
 
-        private static IEnumerator Fly(GameObject instance, AttackAnimationSpec spec, Vector3 from, Vector3 to, Action onLanded)
+        private static IEnumerator Fly(GameObject instance, AttackAnimationSpec spec, Vector3 from, Vector3 to, float startAngle, Vector2 startStretch, Action onLanded)
         {
             var baseScale = instance.transform.localScale;
-            var curve = instance.GetComponent<ProjectileFlightCurve>();
-            var duration = curve != null && curve.Seconds > 0f ? curve.Seconds : spec.ProjectileSeconds;
-            var straight = curve == null && spec.ProjectileArc <= 0f;
+            var thrown = instance.GetComponent<ProjectileThrow>();
+            var roll = thrown != null ? thrown.RollThrow(from, to) : default;
+            var duration = thrown != null ? roll.seconds : spec.ProjectileSeconds;
+            var straight = thrown == null && spec.ProjectileArc <= 0f;
             if (straight)
             {
                 // Points along the flight (sprites face +X).
@@ -71,15 +94,22 @@ namespace GARA.Combat
             {
                 elapsed += Time.deltaTime;
                 var t = Mathf.Clamp01(elapsed / duration);
-                var height = curve != null ? curve.HeightAt(t) : spec.ProjectileArc * 4f * t * (1f - t);
-                instance.transform.position = Vector3.Lerp(from, to, t) + Vector3.up * height;
-                var grown = baseScale * Mathf.Lerp(1f, spec.ProjectileEndScale, t);
-                instance.transform.localScale = grown;
-                if (curve != null && curve.SpinDegreesPerSecond != 0f)
+                if (thrown != null)
                 {
-                    instance.transform.rotation = Quaternion.Euler(0f, 0f, elapsed * curve.SpinDegreesPerSecond);
+                    var time = t * duration;
+                    instance.transform.SetPositionAndRotation(from + roll.OffsetAt(time), Quaternion.Euler(0f, 0f, startAngle + roll.AngleAt(time)));
+                }
+                else
+                {
+                    var height = spec.ProjectileArc * 4f * t * (1f - t);
+                    instance.transform.position = Vector3.Lerp(from, to, t) + Vector3.up * height;
                 }
 
+                var grown = baseScale * Mathf.Lerp(1f, spec.ProjectileEndScale, t);
+                var settled = Mathf.Clamp01(elapsed / UnstretchSeconds);
+                grown.x *= Mathf.Lerp(startStretch.x, Mathf.Sign(startStretch.x), settled);
+                grown.y *= Mathf.Lerp(startStretch.y, 1f, settled);
+                instance.transform.localScale = grown;
                 if (spec.ProjectileFlipsPerSecond > 0f)
                 {
                     var flip = Mathf.Cos(elapsed * spec.ProjectileFlipsPerSecond * Mathf.PI * 2f);

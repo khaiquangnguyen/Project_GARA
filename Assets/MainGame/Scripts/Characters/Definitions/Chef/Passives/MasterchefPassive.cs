@@ -4,7 +4,8 @@ namespace GARA.Characters.Chef
 {
     // Chef passive: the Chef's dishes add Satiety (a status) to whoever they
     // feed. At max Satiety an ally turns Well Fed, a foe falls into a Food
-    // Coma, and the Chef gains 1 Cooking Master: +1 to its damage and heals.
+    // Coma, and the Chef gains 1 Cooking Master: a bonus to its damage and
+    // heals.
     [CreateAssetMenu(menuName = "GARA/Characters/Passives/Masterchef", fileName = "MasterchefPassive")]
     public class MasterchefPassive : PassiveDefinition<MasterchefState>
     {
@@ -19,19 +20,26 @@ namespace GARA.Characters.Chef
 
         [Tooltip("Plus the Chef's Cooking Master.")]
         [Min(1)]
-        [SerializeField] private int wellFedHealPerTurn = 5;
+        [SerializeField] private int wellFedHealPerTurn = 10;
 
         [Header("Food Coma (foe)")]
         [Tooltip("Turns of the foe's own it can't be healed.")]
         [Min(1)]
         [SerializeField] private int foodComaTurns = 2;
 
+        [Header("Cooking Master (Chef)")]
+        [Tooltip("Added to each of the Chef's hits and heals, per stack.")]
+        [Min(0)]
+        [SerializeField] private int cookingMasterBonus = 2;
+
         public int MaxSatiety => maxSatiety;
 
         // Bonus to every hit and heal from self; 0 without Cooking Master.
         public static int CookingMasterOf(ICombatTarget self)
         {
-            return self?.StacksOf(StatusEffectKind.CookingMaster) ?? 0;
+            return TryFind(self, out var masterchef)
+                ? self.StacksOf(StatusEffectKind.CookingMaster) * masterchef.cookingMasterBonus
+                : 0;
         }
 
         // No-op when self has no Masterchef passive.

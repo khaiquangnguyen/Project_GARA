@@ -15,6 +15,9 @@ namespace GARA.Combat
     {
         private bool _debugPlaying;
 
+        // AutoPlayMode.NoInput: no input phase, the moves play all perfect.
+        private bool _debugSkipInput;
+
         // Set by a parry test play: the card counts as an AI action and its
         // parry always opens, whatever ParrySpec's chance.
         private bool _debugForceParry;
@@ -180,6 +183,7 @@ namespace GARA.Combat
             }
 
             skillCardInputHost.SetAutoPlay(mode);
+            _debugSkipInput = mode == AutoPlayMode.NoInput;
 
             var label = forceParry ? $"parry test, {_debugParryAutoPlay}" : mode.ToString();
             Debug.Log($"[{nameof(CombatSceneManager)}] Test-playing {card.displayName} as {performer.definition.displayName} ({label}) on {string.Join(", ", targets.Select(t => t.definition.displayName))}.");
@@ -202,6 +206,7 @@ namespace GARA.Combat
 
             _debugPlaying = false;
             skillCardInputHost.SetAutoPlay(AutoPlayMode.Off);
+            _debugSkipInput = false;
             if (_debugForceParry)
             {
                 _debugForceParry = false;

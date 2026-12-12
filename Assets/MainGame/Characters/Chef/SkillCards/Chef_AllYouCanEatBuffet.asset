@@ -30,7 +30,7 @@ MonoBehaviour:
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
-  apCost: 4
+  apCost: 6
   costsX: 0
   positionMode: 0
   effects: []

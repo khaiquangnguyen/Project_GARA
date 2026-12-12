@@ -50,6 +50,9 @@ namespace GARA.Combat
         [FormerlySerializedAs("hitEffectTemplate")]
         [SerializeField] private GameObject playerHitEffectTemplate;
 
+        [Tooltip("PlayerEffectDummy's OnDamageNumberEffect child. Leave empty for no numbers on this side.")]
+        [SerializeField] private GameObject playerDamageNumberEffectTemplate;
+
         [Tooltip("PlayerEffectDummy's OnParrySuccessEffect child.")]
         [SerializeField] private GameObject playerParrySuccessEffectTemplate;
 
@@ -83,6 +86,9 @@ namespace GARA.Combat
 
         [Tooltip("EnemyEffectDummy's OnHitEffect child.")]
         [SerializeField] private GameObject enemyHitEffectTemplate;
+
+        [Tooltip("EnemyEffectDummy's OnDamageNumberEffect child. Leave empty for no numbers on this side.")]
+        [SerializeField] private GameObject enemyDamageNumberEffectTemplate;
 
         [Tooltip("EnemyEffectDummy's OnParrySuccessEffect child.")]
         [SerializeField] private GameObject enemyParrySuccessEffectTemplate;
@@ -248,6 +254,7 @@ namespace GARA.Combat
                 }
 
                 CloneEffectOntoEveryCharacter(playerHitEffectTemplate, enemyHitEffectTemplate);
+                CloneEffectOntoEveryCharacter(playerDamageNumberEffectTemplate, enemyDamageNumberEffectTemplate);
                 CloneEffectOntoEveryCharacter(playerParrySuccessEffectTemplate, enemyParrySuccessEffectTemplate);
                 CloneEffectOntoEveryCharacter(playerParriedEffectTemplate, enemyParriedEffectTemplate);
                 CloneEffectOntoEveryCharacter(playerJumpSuccessEffectTemplate, enemyJumpSuccessEffectTemplate);
@@ -443,6 +450,18 @@ namespace GARA.Combat
             return actor.CanPayAp(card) && card.CanUse(actor);
         }
 
+        // Not enough AP: the card shakes like a missed input set.
+        private void RejectUnpayableCard(int index)
+        {
+            var inputSets = skillCardInputHost != null ? skillCardInputHost.GetDriver<InputSetCollectionPlayer>() : null;
+            if (inputSets != null && index < skillCardSlots.Length && skillCardSlots[index] != null)
+            {
+                skillCardSlots[index].Shake(inputSetVisualDriver, inputSets.MissPause);
+            }
+
+            SkillCardUnpayable?.Invoke();
+        }
+
         // Outlines the hand slot whose card is being played (picked,
         // targeting or performing); -1 = none.
         private void SetPlayingCardSlot(int index)
@@ -543,7 +562,7 @@ namespace GARA.Combat
         private void ShowRhythmSequence(RhythmSequenceRunner runner)
         {
             // The parry reaction holds the driver; it restores it when done.
-            if (rhythmVisualDriver != null && !IsParryReactionActive)
+            if (rhythmVisualDriver != null && !IsParryReactionActive && !_parryBarShown)
             {
                 rhythmVisualDriver.Show(runner);
             }
@@ -552,7 +571,7 @@ namespace GARA.Combat
         private void HideRhythmSequence(RhythmSequenceRunner runner)
         {
             // The parry reaction holds the driver; it restores it when done.
-            if (rhythmVisualDriver != null && !IsParryReactionActive)
+            if (rhythmVisualDriver != null && !IsParryReactionActive && !_parryBarShown)
             {
                 rhythmVisualDriver.Hide();
             }

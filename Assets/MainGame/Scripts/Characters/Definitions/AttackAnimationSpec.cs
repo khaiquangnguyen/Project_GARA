@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GARA.Audio;
 using GARA.Input;
@@ -31,6 +32,10 @@ namespace GARA.Characters
         [Tooltip("Impact (effects, hit feedback) on every \"hit\" event of the clip, not just the first — for multi-hit clips.")]
         [SerializeField]
         private bool impactOnEveryHit;
+
+        [Tooltip("\"hit\" events that land nothing, by their order in the clip (the first is 0) — for clips that fire more than one per swing. Multi-hit clips only; keep the first hit.")]
+        [SerializeField]
+        private int[] ignoredHits = Array.Empty<int>();
 
         [Tooltip("Impact as soon as the move starts instead of on a \"hit\" event — for clips with none (e.g. an idle that throws a projectile).")]
         [SerializeField]
@@ -77,6 +82,16 @@ namespace GARA.Characters
         [SerializeField]
         private float projectileEndScale = 1f;
 
+        [Tooltip("The slot this clip draws the thing to throw in, if it does. It shows the projectile's own sprite instead, and the projectile leaves from there, the moment the clip empties the slot (no \"hit\" event needed). One target per swing only (see ProjectileThrow).")]
+        [SpineSlot(dataField: nameof(skeletonData))]
+        [SerializeField]
+        private string heldProjectileSlot;
+
+        [Tooltip("Slots hidden meanwhile: the rest of the art that slot's sprite replaces.")]
+        [SpineSlot(dataField: nameof(skeletonData))]
+        [SerializeField]
+        private string[] heldProjectileHiddenSlots = Array.Empty<string>();
+
         [Header("Parry")]
         [Tooltip("Real seconds the defender gets to enter its parry while time is slowed; the number of inputs asked for is worked out from it (see ParrySpec). The codes below must be at least that long.")]
         [Min(0.1f)]
@@ -104,6 +119,9 @@ namespace GARA.Characters
         public SoundCue HitSound => hitSound;
         public bool ImpactOnEveryHit => impactOnEveryHit;
         public bool ImpactAtStart => impactAtStart;
+
+        public bool IgnoresHit(int hit) => Array.IndexOf(ignoredHits, hit) >= 0;
+
         public GameObject Projectile => projectile;
         public float ProjectileSeconds => projectileSeconds;
         public float ProjectileArc => projectileArc;
@@ -111,6 +129,8 @@ namespace GARA.Characters
         public float ProjectileHeight => projectileHeight;
         public bool ProjectileFromUserArt => projectileFromUserArt;
         public float ProjectileEndScale => projectileEndScale;
+        public string HeldProjectileSlot => heldProjectileSlot;
+        public IReadOnlyList<string> HeldProjectileHiddenSlots => heldProjectileHiddenSlots;
         public float ParryWindowSeconds => parryWindowSeconds;
         public IReadOnlyList<InputToken> ParrySequence => parrySequence;
         public IReadOnlyList<InputToken> ParrySet => parrySet;

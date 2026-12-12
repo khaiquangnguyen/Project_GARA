@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
   cardId: bard_deep_note
   displayName: Deep Note
-  description: 'Deal 6 dmg to a foe.
+  description: 'Deal 8 dmg to a foe.
 
     <sprite name="Joy"> +1 Slowed.
 
@@ -50,6 +50,12 @@ MonoBehaviour:
   finaleDelay: 0.5
   perfectEffects: []
   steps:
+  - clipSet: {fileID: 11400000, guid: fd3d563694984e0ea03a420afbd09993, type: 2}
+    set:
+      inputs: []
+      timeLimit: 0
+    move: {fileID: 0}
+    effects: []
   - clipSet: {fileID: 11400000, guid: a7d2f41a3ae84416987d1d9aa297e1f4, type: 2}
     set:
       inputs: []
@@ -79,13 +85,13 @@ MonoBehaviour:
     - rid: 5100000000000000001
       type: {class: DamageOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
-        damage: 6
+        damage: 8
         targets: 0
         randomCount: 1
     - rid: 5100000000000000002
       type: {class: DamageOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
-        damage: 6
+        damage: 8
         targets: 0
         randomCount: 1
     - rid: 5100000000000000003
@@ -105,7 +111,7 @@ MonoBehaviour:
     - rid: 5100000000000000005
       type: {class: VulnerableOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
-        damageTakenMultiplier: 1.25
+        damageTakenMultiplier: 1.5
         stacks: 1
         targets: 0
     - rid: 5100000000000000006

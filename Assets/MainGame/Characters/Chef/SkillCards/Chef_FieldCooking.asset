@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
   cardId: chef_field_cooking
   displayName: Field Cooking
-  description: Deal 10 dmg to a foe and heal an ally 10.
+  description: Deal 8 dmg to a foe and heal an ally 12.
   icon: {fileID: 21300000, guid: fc271b2e427a245a6bd020ad2c15f2ab, type: 3}
   targetMode: 0
   multiTargetCount: 2
@@ -67,9 +67,9 @@ MonoBehaviour:
       type: {class: ChefDrain, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
       data:
         damage: 0
-        heal: 10
+        heal: 12
     - rid: 4819216809858695549
       type: {class: ChefDrain, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
       data:
-        damage: 10
+        damage: 8
         heal: 0

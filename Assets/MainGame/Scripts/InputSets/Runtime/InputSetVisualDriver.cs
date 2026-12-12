@@ -619,6 +619,16 @@ namespace GARA.InputSets
             return sprite;
         }
 
+        /// <summary>The miss shake at <paramref name="elapsed"/> of <paramref name="duration"/> seconds: x = sideways offset in world units, y = tilt in degrees. For anything that shakes the same way.</summary>
+        public Vector2 MissShakeAt(float elapsed, float duration)
+        {
+            var amount = missShakeAttenuation.Evaluate(elapsed / duration);
+            var phase = elapsed * missShakeFrequency * 2f * Mathf.PI;
+
+            // The tilt runs off-phase so the two don't move in lockstep.
+            return new Vector2(Mathf.Sin(phase) * missShakeStrength, Mathf.Sin(phase + 1.3f) * missShakeRotation) * amount;
+        }
+
         private void StartMissShake(float duration)
         {
             StopMissShake();
@@ -639,14 +649,11 @@ namespace GARA.InputSets
             while (elapsed < duration)
             {
                 RestoreMissShakeTarget(target);
-                var amount = missShakeAttenuation.Evaluate(elapsed / duration);
-                var phase = elapsed * missShakeFrequency * 2f * Mathf.PI;
+                var shake = MissShakeAt(elapsed, duration);
 
-                // Tilt around the row's center, then slide along the row;
-                // the tilt runs off-phase so the two don't move in lockstep.
-                var pivot = rowAnchor.position;
-                target.RotateAround(pivot, rowAnchor.forward, Mathf.Sin(phase + 1.3f) * missShakeRotation * amount);
-                target.position += rowAnchor.right * (Mathf.Sin(phase) * missShakeStrength * amount);
+                // Tilt around the row's center, then slide along the row.
+                target.RotateAround(rowAnchor.position, rowAnchor.forward, shake.y);
+                target.position += rowAnchor.right * shake.x;
 
                 yield return null;
                 elapsed += _useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;

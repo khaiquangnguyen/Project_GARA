@@ -21,8 +21,8 @@ namespace GARA.Characters
         Invisible,
         FriendlyForm,
         FoeForm,
-        ActingAgain,
-        CallingCut,
+        // 17 was Act Again; the rest keep their serialized values.
+        CallingCut = 18,
         ShowingByExample,
         Unfocused,
         Rush,
@@ -113,11 +113,6 @@ namespace GARA.Characters
         // The owner can't apply statuses while it lasts (see
         // CombatParticipant.ApplyStatus).
         public bool blocksApplyingStatuses;
-
-        // On its next turn the owner replays forcedCard on forcedTarget,
-        // whoever else taunts.
-        public SkillCardDefinition forcedCard;
-        public ICombatTarget forcedTarget;
 
         // While it lasts, a target-picking card played by someone the owner
         // poses as a friendly of may pick the owner instead (0-1 chance).
@@ -213,16 +208,6 @@ namespace GARA.Characters
             };
         }
 
-        public static StatusEffectInstance ActAgain(SkillCardDefinition card, ICombatTarget target, string sourceId)
-        {
-            return new StatusEffectInstance(StatusEffectKind.ActingAgain, 1, sourceId)
-            {
-                forcedCard = card,
-                forcedTarget = target,
-                ticksAtTurnEnd = true
-            };
-        }
-
         // A separate copy, e.g. to give another character the same status.
         public StatusEffectInstance Clone()
         {
@@ -233,6 +218,13 @@ namespace GARA.Characters
         public bool CountsDownAtTurnEnd => ticksAtTurnEnd || charmedTo.HasValue;
 
         public bool IsExpired => !permanent && remainingTurns <= 0;
+
+        // Stacks this counts for, as on its icon: a counter's tally, a
+        // turn-based status's turns left, else 1 (a per-hit copy or a
+        // permanent status).
+        public int StackCount => kind.IsCounter() ? stacks
+            : kind.ExtendsOnReapply() && !permanent ? remainingTurns
+            : 1;
 
         public IEnumerable<StatModifier> GetModifiers()
         {

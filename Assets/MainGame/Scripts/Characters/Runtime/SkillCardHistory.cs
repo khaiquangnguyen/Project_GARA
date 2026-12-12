@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 
 namespace GARA.Characters
 {
@@ -27,20 +26,6 @@ namespace GARA.Characters
         public void Record(ICombatTarget player, SkillCardDefinition card, IReadOnlyList<ICombatTarget> targets)
         {
             _entries.Add(new Entry(player, card, new List<ICombatTarget>(targets)));
-        }
-
-        // The last card player aimed at target, or null.
-        public SkillCardDefinition LastCardOn(ICombatTarget player, ICombatTarget target)
-        {
-            for (var i = _entries.Count - 1; i >= 0; i--)
-            {
-                if (_entries[i].player == player && _entries[i].targets.Contains(target))
-                {
-                    return _entries[i].card;
-                }
-            }
-
-            return null;
         }
 
         // The card player played before its latest one, or null.

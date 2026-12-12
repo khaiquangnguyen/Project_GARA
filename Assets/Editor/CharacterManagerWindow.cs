@@ -472,8 +472,7 @@ namespace GARA.EditorTools
         }
 
         // Real statuses through ApplyStatus (apply effect, icon row, and their
-        // gameplay), with typical values; Act Again is left out, as it needs a
-        // card and target to replay.
+        // gameplay), with typical values.
         private void DrawStatusTools(CombatParticipant participant)
         {
             EditorGUILayout.Space(4);
@@ -541,7 +540,6 @@ namespace GARA.EditorTools
 
         private static readonly StatusEffectKind[] TestableStatusKinds = Enum.GetValues(typeof(StatusEffectKind))
             .Cast<StatusEffectKind>()
-            .Where(kind => kind != StatusEffectKind.ActingAgain)
             .OrderBy(kind => kind.IsNegative())
             .ThenBy(kind => kind.DisplayName())
             .ToArray();
@@ -643,6 +641,11 @@ namespace GARA.EditorTools
                         if (GUILayout.Button(new GUIContent("Fail", "Auto-play, fumbling some inputs."), GUILayout.Width(40)))
                         {
                             Play(manager, participant, card, AutoPlayMode.RandomFail);
+                        }
+
+                        if (GUILayout.Button(new GUIContent("No Input", "Skips the input: every one counts as perfect."), GUILayout.Width(62)))
+                        {
+                            Play(manager, participant, card, AutoPlayMode.NoInput);
                         }
                     }
                 }

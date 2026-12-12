@@ -25,7 +25,6 @@ namespace GARA.Characters
                 StatusEffectKind.Invisible => "Invisible",
                 StatusEffectKind.FriendlyForm => "Friendly Form",
                 StatusEffectKind.FoeForm => "Foe Form",
-                StatusEffectKind.ActingAgain => "Act Again",
                 StatusEffectKind.CallingCut => "Cut!!!!",
                 StatusEffectKind.ShowingByExample => "Show by Example",
                 StatusEffectKind.Unfocused => "Focus!Focus!",
@@ -61,7 +60,6 @@ namespace GARA.Characters
                 StatusEffectKind.Invisible => "Foes can't target it; hit-all cards still land. Ends when it plays a card, takes dmg or gains a status.",
                 StatusEffectKind.FriendlyForm => "Disguised as an ally: allies' ally-targeted cards may land on it instead (30%). Ends on its next card.",
                 StatusEffectKind.FoeForm => "Disguised as a foe: foes' ally-targeted cards may land on it instead (30%). Ends on its next card.",
-                StatusEffectKind.ActingAgain => "On its next turn, replays its last card against the Filmmaker on the Filmmaker.",
                 StatusEffectKind.CallingCut => "Each foe's hits past 3 are cut, ending that attack. Lasts until its next turn.",
                 StatusEffectKind.ShowingByExample => "Its next perfect parry plays the foe's card right back at it. Lasts until its next turn.",
                 StatusEffectKind.Unfocused => "Can't apply buffs or debuffs through its next turn.",
@@ -70,7 +68,7 @@ namespace GARA.Characters
                 StatusEffectKind.Rehearsed => "Its mirror figure replays its next card. Used up when that card is played.",
                 StatusEffectKind.Satiety => "Filled by the Chef's dishes. At 6, an ally turns Well Fed and a foe falls into a Food Coma.",
                 StatusEffectKind.Clamor => "The crowd's cheer, one per note hit. At 30, it's spent for an extra turn.",
-                StatusEffectKind.CookingMaster => "+1 to all the Chef's damage and healing per stack. Lasts the battle.",
+                StatusEffectKind.CookingMaster => "+2 to all the Chef's damage and healing per stack. Lasts the battle.",
                 _ => string.Empty
             };
         }
@@ -99,7 +97,6 @@ namespace GARA.Characters
                 or StatusEffectKind.Weakened
                 or StatusEffectKind.Exorcised
                 or StatusEffectKind.Vulnerable
-                or StatusEffectKind.ActingAgain
                 or StatusEffectKind.Unfocused
                 or StatusEffectKind.Marked;
         }
@@ -145,12 +142,11 @@ namespace GARA.Characters
                     or StatusEffectKind.Rush;
         }
 
-        // Tied to its owner (its passive, or a card only it can replay), so
-        // never moved to another character.
+        // Tied to its owner's passive, so never moved to another character.
         public static bool IsTransferable(this StatusEffectKind kind)
         {
             return !kind.IsCounter()
-                && kind is not (StatusEffectKind.FriendlyForm or StatusEffectKind.FoeForm or StatusEffectKind.ActingAgain);
+                && kind is not (StatusEffectKind.FriendlyForm or StatusEffectKind.FoeForm);
         }
 
         // Reapplying adds its turns to the active one instead of stacking

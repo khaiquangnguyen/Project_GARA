@@ -14,4 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Combat::GARA.Combat.EnemyEncounterData
   definition: {fileID: 4011238170706008863, guid: 48b4e9943124144ff865e34ccee5dd3a, type: 3}
   level: 1
+  maxHp: 0
+  sizeMultiplier: 1
+  damageMultiplier: 1
+  skillCards:
+  - {fileID: 11400000, guid: 0b7dcb76865e4dc0a725937d4df028fa, type: 2}
+  - {fileID: 11400000, guid: 1cb1c71c1e55487d844023c22b21b3a5, type: 2}
   promotionPolicy: 0

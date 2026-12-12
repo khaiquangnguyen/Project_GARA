@@ -45,13 +45,23 @@ namespace GARA.Combat
         private CharacterStateContext _context;
         private bool _impactInvoked;
         private bool _impactOnEveryHit;
+
+        // "hit" events fired so far by this play of the clip.
+        private int _hitEvents;
+
         private AttackAnimationSpec _playingSpec;
 
         // Impact on the first frame, for a move with Impact At Start.
         private bool _impactPending;
 
+        // Clip time a held projectile leaves the hand; -1 when none.
+        private float _releaseTime = -1f;
+
         // Clip time at which the parry window opens; -1 when none.
         private float _parryLeadTime = -1f;
+
+        // Clip time at which the parry is announced; -1 when none.
+        private float _parryAnnounceTime = -1f;
 
         // Clip time of the first hit; -1 when the clip has none.
         private float _hitTime = -1f;
@@ -67,15 +77,22 @@ namespace GARA.Combat
             _playingSpec?.SwingSound.Play();
             _context = context;
             _impactInvoked = false;
+            _hitEvents = 0;
             _impactPending = impactAtStart;
+            _releaseTime = _playingSpec != null && TryGetSlotClearedClipTime(ActiveClipName, _playingSpec.HeldProjectileSlot, out var releaseTime) ? releaseTime : -1f;
 
             // The parry window opens its lead of game time before the first
             // hit, or at the clip's start when the hit comes sooner.
             _parryLeadTime = -1f;
+            _parryAnnounceTime = -1f;
             _hitTime = TryGetEventClipTime(ActiveClipName, HitEventName, out var hitTime) ? hitTime : -1f;
             if (context.ParryWindow != null && _hitTime >= 0f)
             {
                 _parryLeadTime = Mathf.Max(0f, _hitTime - context.ParryWindow.LeadSeconds * ActivePlaybackSpeed);
+                if (context.ParryWindow.AnnounceSeconds > 0f)
+                {
+                    _parryAnnounceTime = Mathf.Max(0f, _parryLeadTime - context.ParryWindow.AnnounceSeconds * ActivePlaybackSpeed);
+                }
             }
         }
 
@@ -85,6 +102,18 @@ namespace GARA.Combat
             {
                 _impactPending = false;
                 InvokeImpactIfNeeded();
+            }
+
+            if (_releaseTime >= 0f && ActiveAnimationTime >= _releaseTime)
+            {
+                _releaseTime = -1f;
+                InvokeImpactIfNeeded();
+            }
+
+            if (_parryAnnounceTime >= 0f && ActiveAnimationTime >= _parryAnnounceTime)
+            {
+                _parryAnnounceTime = -1f;
+                _context.ParryWindow?.Announce();
             }
 
             if (_parryLeadTime < 0f || ActiveAnimationTime < _parryLeadTime)
@@ -113,6 +142,11 @@ namespace GARA.Combat
 
             if (_impactOnEveryHit)
             {
+                if (_playingSpec != null && _playingSpec.IgnoresHit(_hitEvents++))
+                {
+                    return;
+                }
+
                 _impactInvoked = true;
                 PlayHitSound();
                 _context.OnImpact?.Invoke();
@@ -132,7 +166,9 @@ namespace GARA.Combat
         public override void Exit()
         {
             _parryLeadTime = -1f;
+            _parryAnnounceTime = -1f;
             _impactPending = false;
+            _releaseTime = -1f;
             InvokeImpactIfNeeded();
             base.Exit();
         }

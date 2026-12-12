@@ -23,7 +23,14 @@ namespace GARA.Combat
         [Tooltip("Exactly 3 slots for the right (enemy) side — slot 0 goes to whichever retreating character stands nearest the front of the formation.")]
         [SerializeField] private RetreatSlot[] rightRetreatSlots = new RetreatSlot[BattleParty.Size];
 
+        [Tooltip("Seconds from when characters start jumping back to when the attack starts. No wait when no one jumps back.")]
+        [Min(0f)]
+        [SerializeField] private float attackDelayAfterRetreat = 1f;
+
         private readonly List<CombatParticipant> _retreated = new();
+
+        // The attack waiting out attackDelayAfterRetreat, if any.
+        private Coroutine _attackAfterRetreat;
 
         // Allies still in an alliesJoinFinale finale's dance window;
         // resolving waits for them.
@@ -43,6 +50,22 @@ namespace GARA.Combat
             var uninvolved = LivingUninvolvedIn(actor, targets);
             RetreatSide(uninvolved, _battle.playerParty, leftRetreatSlots);
             RetreatSide(uninvolved, _battle.enemyParty, rightRetreatSlots);
+        }
+
+        private IEnumerator BeginAttackAfterRetreat(SkillCardDefinition card, IReadOnlyList<ICombatTarget> targets)
+        {
+            yield return new WaitForSeconds(attackDelayAfterRetreat);
+            _attackAfterRetreat = null;
+            BeginAttack(card, targets);
+        }
+
+        private void CancelAttackAfterRetreat()
+        {
+            if (_attackAfterRetreat != null)
+            {
+                StopCoroutine(_attackAfterRetreat);
+                _attackAfterRetreat = null;
+            }
         }
 
         // Slot each retreated character was sent to, so a re-layout only

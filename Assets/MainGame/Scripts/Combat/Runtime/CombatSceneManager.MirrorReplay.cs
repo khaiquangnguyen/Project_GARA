@@ -303,6 +303,7 @@ namespace GARA.Combat
                 yield break;
             }
 
+            actor.ResetRollingDamage();
             mirrorFigure.replaying = true;
             var instance = mirrorFigure.root;
             var executor = mirrorFigure.executor;

@@ -1,18 +1,14 @@
 using GARA.Combat;
 using MoreMountains.Tools;
-using Spine.Unity;
 using UnityEngine;
 
-// Shows the target-selection arrow over its owner's head and a pulsing
-// ring at its feet while the owner is the current actor
-// (ActiveActorStateEvent).
+// Shows a pulsing ring at its owner's feet while the owner is the current
+// actor (ActiveActorStateEvent). The overhead arrow is for target selection
+// only (see TargetSelector).
 // Cloned onto each character from the effect dummy, like OnHitEffect.
 public class OnActiveActorEffect : MonoBehaviour, MMEventListener<ActiveActorStateEvent>
 {
     [SerializeField] private ActiveActorMarkerSpec spec;
-
-    [Tooltip("Spawned over the owner's head — the same TargetIndicator prefab TargetSelector uses.")]
-    [SerializeField] private GameObject arrowPrefab;
 
     [Tooltip("Placed at the owner's feet (its root).")]
     [SerializeField] private SpriteRenderer ring;
@@ -20,7 +16,6 @@ public class OnActiveActorEffect : MonoBehaviour, MMEventListener<ActiveActorSta
     private GameObject _owner;
     private bool _shown;
     private float _shownAt;
-    private GameObject _arrow;
 
     private void Awake()
     {
@@ -64,16 +59,6 @@ public class OnActiveActorEffect : MonoBehaviour, MMEventListener<ActiveActorSta
             return;
         }
 
-        if (_arrow == null && arrowPrefab != null)
-        {
-            _arrow = Instantiate(arrowPrefab, transform, false);
-        }
-
-        if (_arrow != null)
-        {
-            _arrow.transform.position = HeadTopOf(_owner);
-        }
-
         if (ring != null)
         {
             ring.color = isPlayerControlled ? spec.PlayerControlledColor : spec.AiControlledColor;
@@ -111,28 +96,8 @@ public class OnActiveActorEffect : MonoBehaviour, MMEventListener<ActiveActorSta
         }
     }
 
-    // Top-centre of the owner's Spine mesh, or its root if it has none —
-    // where TargetSelector puts its indicator.
-    private static Vector3 HeadTopOf(GameObject owner)
-    {
-        var skeleton = owner != null ? owner.GetComponentInChildren<SkeletonRenderer>() : null;
-        if (skeleton == null || !skeleton.TryGetComponent<MeshRenderer>(out var meshRenderer))
-        {
-            return owner != null ? owner.transform.position : Vector3.zero;
-        }
-
-        var bounds = meshRenderer.bounds;
-        return new Vector3(bounds.center.x, bounds.max.y, owner.transform.position.z);
-    }
-
     private void SetRenderersEnabled(bool isEnabled)
     {
-        // Re-enabling replays the indicator's own MMF_Player animation.
-        if (_arrow != null)
-        {
-            _arrow.SetActive(isEnabled);
-        }
-
         if (ring != null)
         {
             ring.enabled = isEnabled;

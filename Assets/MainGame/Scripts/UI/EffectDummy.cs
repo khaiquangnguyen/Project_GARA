@@ -4,7 +4,7 @@ using UnityEngine;
 // Lives on the root of each side's effect dummy prefab (PlayerEffectDummy,
 // EnemyEffectDummy) — exposes which child GameObjects hold this dummy's
 // per-character effect components (OnNotTargetedEffect — fade and shrink —
-// OnHitEffect, OnParrySuccessEffect, OnParriedEffect, OnJumpSuccessEffect, OnEvadeSuccessEffect,
+// OnHitEffect, OnDamageNumberEffect, OnParrySuccessEffect, OnParriedEffect, OnJumpSuccessEffect, OnEvadeSuccessEffect,
 // OnInvulnerableBlockEffect, OnActiveActorEffect, OnNoirifiedEffect and
 // OnExorcisedEffect) via direct Inspector-assigned references.
 // CombatSceneManager references those children directly as the templates
@@ -26,6 +26,9 @@ public class EffectDummy : MonoBehaviour
 
     [Tooltip("The child GameObject holding this dummy's OnHitEffect component — cloned onto every character at combat start.")]
     [SerializeField] private GameObject onHitEffect;
+
+    [Tooltip("The child GameObject holding this dummy's OnDamageNumberEffect component — cloned onto every character at combat start.")]
+    [SerializeField] private GameObject onDamageNumberEffect;
 
     [Tooltip("The child GameObject holding this dummy's OnParrySuccessEffect component — cloned onto every character at combat start.")]
     [SerializeField] private GameObject onParrySuccessEffect;
@@ -55,9 +58,14 @@ public class EffectDummy : MonoBehaviour
     [Tooltip("Any character prefab (Dancer, FrozenTomato, a future one, ...) to preview effects against, as if it were the previewed character in combat.")]
     [SerializeField] private GameObject previewCharacterPrefab;
 
+    [Tooltip("The number thrown by the damage number preview.")]
+    [Min(1)]
+    [SerializeField] private int previewDamage = 12;
+
     public GameObject OnNotTargetedEffect => onNotTargetedEffect;
     public GameObject OnNotTargetedShrinkEffect => onNotTargetedShrinkEffect;
     public GameObject OnHitEffect => onHitEffect;
+    public GameObject OnDamageNumberEffect => onDamageNumberEffect;
     public GameObject OnParrySuccessEffect => onParrySuccessEffect;
     public GameObject OnParriedEffect => onParriedEffect;
     public GameObject OnJumpSuccessEffect => onJumpSuccessEffect;
@@ -70,6 +78,7 @@ public class EffectDummy : MonoBehaviour
     private GameObject _previewInstance;
     private readonly List<OnNotTargetedEffect> _previewNotTargetedEffects = new();
     private OnHitEffect _previewHitEffect;
+    private OnDamageNumberEffect _previewDamageNumberEffect;
     private OnParrySuccessEffect _previewParrySuccessEffect;
     private OnParriedEffect _previewParriedEffect;
     private OnJumpSuccessEffect _previewJumpSuccessEffect;
@@ -157,6 +166,33 @@ public class EffectDummy : MonoBehaviour
         {
             _previewHitEffect.OnDone();
         }
+    }
+
+    // Play Mode only: the number animates and removes itself in Update.
+    [ContextMenu("Preview/Play Damage Number Effect (Play Mode)")]
+    public void PreviewDamageNumber()
+    {
+        if (!Application.isPlaying || previewCharacterPrefab == null || onDamageNumberEffect == null)
+        {
+            Debug.LogWarning("EffectDummy.PreviewDamageNumber: enter Play Mode, and assign both previewCharacterPrefab and onDamageNumberEffect first.", this);
+            return;
+        }
+
+        EnsurePreviewInstance();
+
+        if (_previewDamageNumberEffect == null)
+        {
+            var effectClone = Instantiate(onDamageNumberEffect, _previewInstance.transform, false);
+            _previewDamageNumberEffect = effectClone.GetComponent<OnDamageNumberEffect>();
+        }
+
+        if (_previewDamageNumberEffect == null)
+        {
+            Debug.LogWarning("EffectDummy.PreviewDamageNumber: onDamageNumberEffect has no OnDamageNumberEffect component.", this);
+            return;
+        }
+
+        _previewDamageNumberEffect.OnTrigger(previewDamage, null);
     }
 
     [ContextMenu("Preview/Play Parry Success Effect")]
@@ -464,6 +500,7 @@ public class EffectDummy : MonoBehaviour
         _previewInstance = null;
         _previewNotTargetedEffects.Clear();
         _previewHitEffect = null;
+        _previewDamageNumberEffect = null;
         _previewParrySuccessEffect = null;
         _previewParriedEffect = null;
         _previewJumpSuccessEffect = null;

@@ -32,6 +32,10 @@ namespace GARA.Rhythm
         public AutoPlayMode AutoPlay { get; set; }
 
         private bool[] _autoHandled;
+
+        // AutoPlay NoInput: this sequence completes itself next frame, unseen.
+        private bool _skipping;
+
         public RhythmSequenceRunner CurrentRunner => _currentRunner;
 
         public InputTokenMap InputMap => inputMap;
@@ -73,6 +77,13 @@ namespace GARA.Rhythm
 
             inputMap?.EnableAll();
             PrepareAutoPlay(definition);
+            _skipping = AutoPlay == AutoPlayMode.NoInput;
+            if (_skipping)
+            {
+                _currentRunner.Start();
+                return;
+            }
+
             AnySequenceStarted?.Invoke(_currentRunner);
             if (startDelay > 0f && isActiveAndEnabled)
             {
@@ -165,6 +176,12 @@ namespace GARA.Rhythm
                 return;
             }
 
+            if (_skipping)
+            {
+                _currentRunner.CompletePerfect();
+                return;
+            }
+
             if (AutoPlay == AutoPlayMode.Off)
             {
                 _poller.Poll(_onTokenPressed, _onTokenReleased);
@@ -201,7 +218,11 @@ namespace GARA.Rhythm
         {
             AutoPlay = AutoPlayMode.Off;
             _currentRunner.Completed -= HandleCompleted;
-            AnySequenceEnded?.Invoke(_currentRunner);
+            if (!_skipping)
+            {
+                AnySequenceEnded?.Invoke(_currentRunner);
+            }
+
             SequenceCompleted?.Invoke(report);
             _onCompletedCallback?.Invoke(report);
             _onCompletedCallback = null;

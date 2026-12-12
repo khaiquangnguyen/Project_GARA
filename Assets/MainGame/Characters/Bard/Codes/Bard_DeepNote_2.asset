@@ -10,14 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 86c1caa116b7d464a886100f3c6f4abd, type: 3}
-  m_Name: Bard_SharpTunes_2
+  m_Name: Bard_DeepNote_2
   m_EditorClassIdentifier: GARA.SkillCards.InputSets::GARA.SkillCards.InputSets.ClipInputSet
   clipSkeleton: {fileID: 11400000, guid: e85c250e9fbd8451ba0069e937643d8c, type: 2}
   clip: atk-4
   set:
     inputs:
-    - id: 1
-    - id: 1
     - id: 3
     - id: 1
-    timeLimit: 3
+    - id: 3
+    - id: 2
+    - id: 4
+    - id: 4
+    - id: 2
+    - id: 1
+    timeLimit: 5

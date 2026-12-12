@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
   cardId: chef_big_juicy_steak
   displayName: Big Juicy Steak
-  description: Heal one ally 20.
+  description: Heal one ally 18.
   icon: {fileID: 21300000, guid: 2ac08d494d08d4adb8f28a3445ff16b5, type: 3}
   targetMode: 2
   multiTargetCount: 2
@@ -30,7 +30,7 @@ MonoBehaviour:
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
-  apCost: 3
+  apCost: 4
   costsX: 0
   positionMode: 0
   effects: []
@@ -65,5 +65,5 @@ MonoBehaviour:
     - rid: 4819216809858695510
       type: {class: ChefHeal, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
       data:
-        heal: 20
+        heal: 18
         satiety: 0

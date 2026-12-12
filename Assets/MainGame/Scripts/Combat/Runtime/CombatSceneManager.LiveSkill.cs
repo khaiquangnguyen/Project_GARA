@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using GARA.Characters;
 using GARA.Rhythm;
+using MoreMountains.Tools;
 using Spine.Unity;
 using UnityEngine;
 
@@ -36,12 +37,15 @@ namespace GARA.Combat
             var stepPicks = new Dictionary<int, IReadOnlyList<ICombatTarget>>();
             var struck = new List<ICombatTarget>();
             var alliesDancing = false;
+            // What the user's throwing hand shows, until it lets go.
+            HeldProjectile held = null;
             // The bar whose beats the user is dancing to, or -1.
             var danceBar = -1;
             ICombatTarget pendingMoveTarget = null;
             AttackAnimationSpec pendingMoveSpec = null;
             var pendingMoveIndex = -1;
-            var sequential = session is ISequentialLiveSkillInputSession;
+            // Skipped input emits every step at once, so they have to queue.
+            var sequential = session is ISequentialLiveSkillInputSession || _debugSkipInput;
             var queuedSteps = new Queue<SkillStep>();
             var spotlight = ShowSpotlight(card, targets);
             var shadowScreen = ShowShadowScreen(card, _performer ?? actor);
@@ -169,6 +173,32 @@ namespace GARA.Combat
                     return;
                 }
 
+                var throws = SplitIntoThrows(step);
+                if (throws != null)
+                {
+                    var queueRunning = queuedSteps.Count > 0;
+                    foreach (var single in throws)
+                    {
+                        queuedSteps.Enqueue(single);
+                    }
+
+                    if (queueRunning)
+                    {
+                        return;
+                    }
+
+                    if (executor.IsEmoting)
+                    {
+                        StartCoroutine(PlayQueueAfterEmote());
+                    }
+                    else if (!executor.IsBusy)
+                    {
+                        PlayNextQueued();
+                    }
+
+                    return;
+                }
+
                 if (sequential && (executor.IsBusy || queuedSteps.Count > 0))
                 {
                     queuedSteps.Enqueue(step);
@@ -201,10 +231,71 @@ namespace GARA.Combat
             IEnumerator PlayQueueAfterEmote()
             {
                 yield return new WaitUntil(() => !executor.IsEmoting);
-                if (!executor.IsBusy && queuedSteps.Count > 0)
+                if (!executor.IsBusy)
                 {
-                    PlayStep(queuedSteps.Dequeue());
+                    PlayNextQueued();
                 }
+            }
+
+            // False when nothing queued is left to play. A throw whose target
+            // fell before its turn goes to a new random pick, or is dropped
+            // when the card throws at everyone anyway.
+            bool PlayNextQueued()
+            {
+                while (queuedSteps.Count > 0)
+                {
+                    var next = queuedSteps.Dequeue();
+                    if (cut && next.target != null)
+                    {
+                        continue;
+                    }
+
+                    if (next.target != null && next.target.IsDefeated)
+                    {
+                        var picks = card.stepTargeting == StepTargeting.RandomLivingPick ? TargetsOf(false, next.index) : null;
+                        if (picks == null || picks.Count == 0 || picks[0].IsDefeated)
+                        {
+                            continue;
+                        }
+
+                        next = ThrowAt(next, picks[0]);
+                    }
+
+                    PlayStep(next);
+                    return true;
+                }
+
+                return false;
+            }
+
+            // A thrown projectile (ProjectileThrow) leaves one per swing: the
+            // step (or each step of its volley) becomes a throw per target.
+            // Null when the step throws nothing.
+            List<SkillStep> SplitIntoThrows(SkillStep step)
+            {
+                var parts = step.volley ?? new[] { step };
+                List<SkillStep> throws = null;
+                foreach (var part in parts)
+                {
+                    var move = part.animation != null ? part.animation : card.animationSpec;
+                    if (part.whiffs || move == null || move.Projectile == null || !move.Projectile.TryGetComponent<ProjectileThrow>(out _))
+                    {
+                        return null;
+                    }
+
+                    throws ??= new List<SkillStep>();
+                    foreach (var target in TargetsOf(part.isFinale, part.index))
+                    {
+                        throws.Add(ThrowAt(part, target));
+                    }
+                }
+
+                return throws;
+            }
+
+            SkillStep ThrowAt(SkillStep step, ICombatTarget target)
+            {
+                return new SkillStep(step.animation, step.performance, step.effects, step.isFinale, step.index, target: target);
             }
 
             // Lets the last step's swing finish, then holds finaleDelay.
@@ -216,7 +307,21 @@ namespace GARA.Combat
                     yield return new WaitForSeconds(card.finaleDelay);
                 }
 
-                PlayStep(step);
+                var throws = SplitIntoThrows(step);
+                if (throws != null)
+                {
+                    foreach (var single in throws)
+                    {
+                        queuedSteps.Enqueue(single);
+                    }
+
+                    PlayNextQueued();
+                }
+                else
+                {
+                    PlayStep(step);
+                }
+
                 finalePending = false;
 
                 // The finale's curtain call: lights and applause once it's done.
@@ -246,7 +351,7 @@ namespace GARA.Combat
                 List<PerfectAnnouncementDropEffect> drops = null;
                 var swingTime = Time.time;
                 var positionMode = step.isFinale ? card.finalePositionMode : card.positionMode;
-                var stepTargets = TargetsOf(step.isFinale, step.index);
+                var stepTargets = step.target != null ? new[] { step.target } : TargetsOf(step.isFinale, step.index);
                 if (pendingMoveIndex == step.index)
                 {
                     pendingMoveTarget = null;
@@ -363,11 +468,12 @@ namespace GARA.Combat
                 void LaunchProjectiles(SkillStep landing, IReadOnlyList<ICombatTarget> landingTargets, AttackAnimationSpec move, int hit)
                 {
                     var from = executor.Participant.SceneTransform;
-                    var userSkeleton = executor.Participant.SceneRoot != null ? executor.Participant.SceneRoot.GetComponentInChildren<SkeletonAnimation>() : null;
+                    var userSkeleton = UserSkeleton();
+                    var isThrow = move.Projectile.TryGetComponent<ProjectileThrow>(out _);
                     var inFlight = 0;
                     foreach (var target in landingTargets)
                     {
-                        if (from == null || !(target is CombatParticipant { SceneTransform: { } to }))
+                        if (from == null || !(target is CombatParticipant { SceneTransform: { } to } catcher))
                         {
                             continue;
                         }
@@ -378,13 +484,19 @@ namespace GARA.Combat
                         ProjectileFlight.Launch(move, from.position + lift, to.position + lift, () =>
                         {
                             _projectilesInFlight = Mathf.Max(0, _projectilesInFlight - 1);
+                            if (isThrow && catcher.Allegiance == actor.Allegiance)
+                            {
+                                MMEventManager.TriggerEvent(new ThrowCaughtStateEvent(catcher.SceneRoot));
+                            }
+
                             if (--inFlight == 0)
                             {
                                 ApplyStepEffects(landing, landingTargets, move, hit);
                             }
-                        }, userSkeleton);
+                        }, userSkeleton, held);
                     }
 
+                    DropHeld();
                     if (inFlight == 0)
                     {
                         ApplyStepEffects(landing, landingTargets, move, hit);
@@ -471,6 +583,13 @@ namespace GARA.Combat
                 float BeforeAttack()
                 {
                     swingTime = Time.time;
+                    if (step.target != null)
+                    {
+                        executor.FaceTowards(step.target);
+                        DropHeld();
+                        held = HeldProjectile.Show(UserSkeleton(), swingMove);
+                    }
+
                     if (!step.isFinale)
                     {
                         return 0f;
@@ -491,6 +610,12 @@ namespace GARA.Combat
                 {
                     alliesDancing = true;
                     StartCoroutine(BringAlliesAfterDelay());
+                }
+
+                // No input to dance or get into position through.
+                if (_debugSkipInput)
+                {
+                    return;
                 }
 
                 // A beat clip still playing from the last bar plays out (this
@@ -623,15 +748,27 @@ namespace GARA.Combat
                 return picks;
             }
 
+            SkeletonAnimation UserSkeleton()
+            {
+                return executor.Participant.SceneRoot != null ? executor.Participant.SceneRoot.GetComponentInChildren<SkeletonAnimation>() : null;
+            }
+
+            void DropHeld()
+            {
+                held?.Clear();
+                held = null;
+            }
+
             void OnStepFinished()
             {
+                DropHeld();
                 executor.ReturnToIdle();
-                if (queuedSteps.Count > 0)
+                if (PlayNextQueued())
                 {
-                    PlayStep(queuedSteps.Dequeue());
                     return;
                 }
 
+                executor.FaceFront();
                 MoveToPendingTarget();
             }
 
@@ -666,6 +803,8 @@ namespace GARA.Combat
                 // A cue still holding its pose (e.g. no move played after
                 // it) idles now that the card is done.
                 executor.ReleaseHeldPose();
+                executor.FaceFront();
+                DropHeld();
                 StopLoopingVfx(performFx);
                 performFx = null;
                 if (liveCardState != null)

@@ -181,7 +181,7 @@ MonoBehaviour:
   faction: 1
   roles: 
   baseStats:
-    maxHp: 35
+    maxHp: 40
     maxAp: 0
     attack: 6
     defense: 3

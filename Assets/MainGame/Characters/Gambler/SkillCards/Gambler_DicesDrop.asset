@@ -79,7 +79,7 @@ MonoBehaviour:
     - rid: 609404963404120230
       type: {class: DiceComboStatuses, ns: GARA.Characters.Gambler, asm: GARA.Characters.Gambler}
       data:
-        damageTakenMultiplier: 1.25
+        damageTakenMultiplier: 1.5
         vulnerableStacks: 1
         speedReduction: 0.25
         slowTurns: 2

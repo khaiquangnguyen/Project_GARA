@@ -52,6 +52,9 @@ namespace GARA.Combat
             // Game-time seconds each correct input plays the swing on by.
             public float inputStepSeconds;
             public ParryAttemptState state;
+
+            // Whether the trigger chance lets this swing open its reaction.
+            public bool triggers;
             public Action onParried;
             public readonly List<Action> deferredImpacts = new();
         }
@@ -67,6 +70,9 @@ namespace GARA.Combat
 
         private ParryAttempt _pendingParryAttempt;
         private ParryReaction _parryReaction;
+
+        // The note bar is on screen ahead of a sequence's lead-in.
+        private bool _parryBarShown;
 
         // True while a parry reaction takes input (its own sounds play).
         public static bool IsParryReactionOpen { get; private set; }
@@ -119,13 +125,15 @@ namespace GARA.Combat
                 card = card,
                 move = move,
                 targets = targets,
+                triggers = _debugForceParry || UnityEngine.Random.value < parrySpec.TriggerChance,
                 onParried = onParried
             };
             return ParryingDefenders(attempt).Count > 0 ? attempt : null;
         }
 
         // Where attempt's swing opens its reaction; null for no attempt. A
-        // sequence opens early by what its slow ramp plays of the swing.
+        // sequence opens early by what its slow ramp plays of the swing, and
+        // brings its note bar in before that.
         private ParryWindow ParryWindowOf(ParryAttempt attempt)
         {
             if (attempt == null)
@@ -133,8 +141,35 @@ namespace GARA.Combat
                 return null;
             }
 
-            var lead = parrySpec.WindowLeadSeconds + (ReactsWithSequence(attempt) ? parrySpec.SequenceSlowRampGameSeconds() : 0f);
-            return new ParryWindow(lead, secondsToHit => OnParryWindow(attempt, secondsToHit));
+            var isSequence = ReactsWithSequence(attempt);
+            var lead = parrySpec.WindowLeadSeconds + (isSequence ? parrySpec.SequenceSlowRampGameSeconds() : 0f);
+            var barLead = isSequence && attempt.triggers ? parrySpec.SequenceBarLeadSeconds : 0f;
+            return new ParryWindow(lead, secondsToHit => OnParryWindow(attempt, secondsToHit), barLead, () => ShowParryBar(attempt));
+        }
+
+        private void ShowParryBar(ParryAttempt attempt)
+        {
+            if (attempt.state != ParryAttemptState.NotRolled || IsParryReactionActive || rhythmVisualDriver == null)
+            {
+                return;
+            }
+
+            _parryBarShown = true;
+            rhythmVisualDriver.ShowBackground();
+        }
+
+        private void HideParryBar()
+        {
+            if (!_parryBarShown)
+            {
+                return;
+            }
+
+            _parryBarShown = false;
+            if (rhythmVisualDriver != null)
+            {
+                rhythmVisualDriver.HideBackground();
+            }
         }
 
         // Whether the defender RollParry would pick reacts with a sequence.
@@ -226,9 +261,20 @@ namespace GARA.Combat
                 }
             }
 
-            if (reaction == null || (!_debugForceParry && UnityEngine.Random.value >= parrySpec.TriggerChance))
+            if (reaction == null || !attempt.triggers)
             {
+                HideParryBar();
                 return;
+            }
+
+            // A sequence takes the bar over as it begins.
+            if (reaction is InputSequenceParryReaction)
+            {
+                _parryBarShown = false;
+            }
+            else
+            {
+                HideParryBar();
             }
 
             attempt.state = ParryAttemptState.Pending;
@@ -374,6 +420,7 @@ namespace GARA.Combat
         // normal, the attempt failed without landing its held-back hits.
         private void AbortParryReaction()
         {
+            HideParryBar();
             if (_pendingParryAttempt == null)
             {
                 return;

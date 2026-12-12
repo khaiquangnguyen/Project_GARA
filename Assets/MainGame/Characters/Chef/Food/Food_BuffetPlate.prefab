@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 21526860850501036}
   - component: {fileID: 5501643987307143965}
   - component: {fileID: 6620386512635693649}
+  - component: {fileID: 4127730985526611208}
+  - component: {fileID: 7304138417646896380}
   m_Layer: 0
   m_Name: Food_BuffetPlate
   m_TagString: Untagged
@@ -104,49 +106,39 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 56f6eb1345389fe4e94c10f9e073c6c1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ProjectileFlightCurve
-  heightOverDistance:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 6.4999995
-      outSlope: 6.4999995
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 0.2
-      value: 1.3
-      inSlope: 3.2499998
-      outSlope: 3.2499998
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 0.8
-      value: 1.3
-      inSlope: -3.25
-      outSlope: -3.25
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: -6.5
-      outSlope: -6.5
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  heightScale: 1
-  seconds: 0.65
-  spinDegreesPerSecond: 0
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ProjectileThrow
+  arcHeight: {x: 1.5, y: 3.5}
+  gravity: {x: 58, y: 122}
+  spinSpeed: {x: 400, y: 1080}
+--- !u!114 &4127730985526611208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712526413444438208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b16c146870c4140a9a4ce379dc9113d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.RandomSprite
+  sprites:
+  - {fileID: 21300000, guid: 5ce132f8e351c08438eb26bd9272c0c4, type: 3}
+  - {fileID: 21300000, guid: aa6b9a0ef51fb674ab37ea62afbc9060, type: 3}
+  - {fileID: 21300000, guid: 1a999a435327b304c80255a3b7ee3c38, type: 3}
+  - {fileID: 21300000, guid: 155ee0a10b48aca4faf972d9b77bd8d8, type: 3}
+--- !u!114 &7304138417646896380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712526413444438208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdbfe54282aa4c36b6380cd26e0f1678, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GARA.Combat::GARA.Combat.ProjectileSmear
+  material: {fileID: 2100000, guid: 1cdc2583f26c4d06b741b6eeab6447f1, type: 2}
+  seconds: 0.14
+  width: 0.8

@@ -184,6 +184,21 @@ namespace GARA.Rhythm
             PlayFeedback(sequenceStartedFeedback, targetPoint.position);
         }
 
+        /// <summary>Brings the empty background in ahead of a sequence's <see cref="Show"/>.</summary>
+        public void ShowBackground()
+        {
+            SetBackgroundVisible(true);
+        }
+
+        /// <summary>Takes back a <see cref="ShowBackground"/> no sequence followed.</summary>
+        public void HideBackground()
+        {
+            if (_boundRunner == null)
+            {
+                SetBackgroundVisible(false);
+            }
+        }
+
         /// <summary>Clears every note still traveling.</summary>
         public void Hide()
         {

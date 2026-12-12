@@ -39,6 +39,9 @@ namespace GARA.Combat
         // included, in pick order) and how many are needed in total.
         public static event Action<IReadOnlyList<ICombatTarget>, int> SkillCardTargetsChanged;
 
+        // The player tried to play a card without enough AP for it.
+        public static event Action SkillCardUnpayable;
+
         public static event Action BattleStarted;
 
         // Carries whether the player's side won.
@@ -195,6 +198,7 @@ namespace GARA.Combat
         private void AbortActiveSkillCardSession()
         {
             AbortParryReaction();
+            CancelAttackAfterRetreat();
             if (_activeSession != null)
             {
                 _activeSession.Abort();
@@ -718,6 +722,11 @@ namespace GARA.Combat
 
             if (!CanAfford(_actor, card))
             {
+                if (!_actor.CanPayAp(card))
+                {
+                    RejectUnpayableCard(index);
+                }
+
                 return false;
             }
 
@@ -791,6 +800,7 @@ namespace GARA.Combat
             }
 
             targets = TargetRestrictions.IncludeTaunter<ICombatTarget>(_actor, targetMode, targets, LivingEnemiesOf(_actor));
+            _actor.ResetRollingDamage();
             _mirrorReplay = _actor.TakeDoublesNextCard();
             if (_mirrorReplay)
             {
@@ -824,7 +834,18 @@ namespace GARA.Combat
 
             _phaseActionState = PhaseActionState.SkillCardInput;
             skillCardInputHost.RaiseInputPhaseStarted(card);
+            if (_retreated.Count > 0 && attackDelayAfterRetreat > 0f)
+            {
+                _attackAfterRetreat = StartCoroutine(BeginAttackAfterRetreat(card, targets));
+                return;
+            }
 
+            BeginAttack(card, targets);
+        }
+
+        // Starts the card's input session: the attack itself.
+        private void BeginAttack(SkillCardDefinition card, IReadOnlyList<ICombatTarget> targets)
+        {
             skillCardInputHost.Actor = _actor.definition;
             skillCardInputHost.IsPlayerControlled = _actor.IsPlayerControlled;
             skillCardInputHost.XAp = card.costsX ? _xApSpent : 0;

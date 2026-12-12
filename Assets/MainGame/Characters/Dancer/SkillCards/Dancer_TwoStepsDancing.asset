@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: dancer_two_steps_dancing
   displayName: Two Steps Dancing
-  description: 'Deal 2 dmg to each of 2 foes in turn. Perfect: 2 more dmg to both.'
+  description: 'Deal 4 dmg to each of 2 foes in turn. Perfect: 4 more dmg to both.'
   icon: {fileID: 21300000, guid: 117dd6ac5bd724282b715922ca0cc6c2, type: 3}
   targetMode: 5
   multiTargetCount: 2
@@ -102,12 +102,12 @@ MonoBehaviour:
     - rid: 609404922736672922
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 2
+        damage: 4
     - rid: 609404922736672923
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 2
+        damage: 4
     - rid: 609404922736672933
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 2
+        damage: 4

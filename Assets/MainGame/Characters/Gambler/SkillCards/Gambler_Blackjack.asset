@@ -78,6 +78,6 @@ MonoBehaviour:
     - rid: 609404963404120208
       type: {class: BlackjackBust, ns: GARA.Characters.Gambler, asm: GARA.Characters.Gambler}
       data:
-        damageTakenMultiplier: 1.25
+        damageTakenMultiplier: 1.5
         vulnerableStacks: 1
         bountyCoins: 2

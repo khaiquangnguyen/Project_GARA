@@ -32,8 +32,7 @@ namespace GARA.Combat
                 yield break;
             }
 
-            if (!TryPickForcedSkillCard(actor, out var card, out var targets)
-                && !TryPickEnemySkillCard(actor, out card, out targets))
+            if (!TryPickEnemySkillCard(actor, out var card, out var targets))
             {
                 Debug.LogWarning($"[{nameof(CombatSceneManager)}] {actor.definition.displayName} has no usable skill card this turn — ending turn.", this);
                 EndCombatPhase();
@@ -50,24 +49,6 @@ namespace GARA.Combat
             yield return PlayShowByExampleCounters(actor, card, parriers);
             yield return PlayReenactment(actor, card, targets, parriers);
             EndCombatPhase();
-        }
-
-        // An Act Again status (see StatusEffectInstance.ActAgain) makes the
-        // actor replay its card with the forced target among the picks,
-        // whoever else taunts. Used up either way.
-        private bool TryPickForcedSkillCard(CombatParticipant actor, out SkillCardDefinition card, out IReadOnlyList<ICombatTarget> targets)
-        {
-            card = null;
-            targets = null;
-            var forced = actor.TakeStatuses(status => status.forcedCard != null).LastOrDefault();
-            if (forced == null || !(forced.forcedTarget is CombatParticipant forcedTarget) || forcedTarget.IsDefeated)
-            {
-                return false;
-            }
-
-            card = forced.forcedCard;
-            targets = PicksIncluding(actor, card, forcedTarget);
-            return true;
         }
 
         // actor's usual picks for card, with target always among them

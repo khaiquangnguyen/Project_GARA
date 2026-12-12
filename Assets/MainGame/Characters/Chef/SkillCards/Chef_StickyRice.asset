@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Chef::GARA.Characters.Chef.ChefSkillCard
   cardId: chef_sticky_rice
   displayName: Sticky Rice
-  description: 'Per set cleared: 2 dmg to all foes and Slowed (-25% Speed), up to 2 turns.'
+  description: 'Deal 2 dmg to all foes, then 4. Per set cleared: Slowed (-25% Speed), up to 2 turns.'
   icon: {fileID: 21300000, guid: dbd7e41c7152745ff88d39a2980f03c5, type: 3}
   targetMode: 1
   multiTargetCount: 2
@@ -30,7 +30,7 @@ MonoBehaviour:
   movesOnBeats: 0
   beatClip: atk
   teleportBetweenSteps: 0
-  apCost: 2
+  apCost: 3
   costsX: 0
   positionMode: 0
   effects: []
@@ -46,7 +46,7 @@ MonoBehaviour:
   finaleDelay: 0.5
   perfectEffects: []
   steps:
-  - clipSet: {fileID: 11400000, guid: c922e8f325785d94bacc6e664842e396, type: 2}
+  - clipSet: {fileID: 11400000, guid: 831e49b2cffd0b34c95c301b96c352f1, type: 2}
     set:
       inputs: []
       timeLimit: 0
@@ -54,7 +54,7 @@ MonoBehaviour:
     effects:
     - rid: 4819216809858695511
     - rid: 4819216809858695512
-  - clipSet: {fileID: 11400000, guid: faffa30000ce42b47b1a8c16c08e22db, type: 2}
+  - clipSet: {fileID: 11400000, guid: b7f4a71a9c2bd0c4b8cd87bfc198f824, type: 2}
     set:
       inputs: []
       timeLimit: 0
@@ -85,7 +85,7 @@ MonoBehaviour:
     - rid: 4819216809858695513
       type: {class: ChefHit, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}
       data:
-        damage: 2
+        damage: 4
         satiety: 0
     - rid: 4819216809858695514
       type: {class: ChefSlow, ns: GARA.Characters.Chef, asm: GARA.Characters.Chef}

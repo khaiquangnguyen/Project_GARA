@@ -51,7 +51,7 @@ MonoBehaviour:
     color: {r: 0.8669534, g: 1, b: 0.99997324, a: 1}
   - kind: 12
     icon: {fileID: 21300000, guid: 3c8be8c3fbd702e489d64a86b659042f, type: 3}
-    color: {r: 0.03348279, g: 1, b: 0.1700694, a: 1}
+    color: {r: 0.42707592, g: 1, b: 0.44848347, a: 1}
   - kind: 13
     icon: {fileID: 21300000, guid: 834d5c6a9885b7548ae5afa9faa8ab99, type: 3}
     color: {r: 1, g: 0.881997, b: 0.35149306, a: 1}
@@ -61,18 +61,9 @@ MonoBehaviour:
   - kind: 15
     icon: {fileID: 21300000, guid: 1dd3ae0a491b451478c6ed4eef691cb8, type: 3}
     color: {r: 1, g: 0.74001, b: 0.30447817, a: 1}
-  - kind: 16
-    icon: {fileID: 21300000, guid: 1e198fdc87446ef4bb93ee009b24fb15, type: 3}
-    color: {r: 1, g: 0.82292324, b: 0.42128515, a: 1}
-  - kind: 17
-    icon: {fileID: 21300000, guid: e2c9bb7d444b71c41930012d71a4bd06, type: 3}
-    color: {r: 0.5872022, g: 1, b: 0.33814037, a: 1}
   - kind: 18
     icon: {fileID: 21300000, guid: 46f5684f5e4e4404886c364f89ca2db4, type: 3}
     color: {r: 0.2726367, g: 0.70052457, b: 1, a: 1}
-  - kind: 19
-    icon: {fileID: 21300000, guid: ea6368c343dfb394e9cca271ba050f30, type: 3}
-    color: {r: 0.80626154, g: 0.99526495, b: 1, a: 1}
   - kind: 20
     icon: {fileID: 21300000, guid: e50e468c8f3f68b4ea61f071b7884569, type: 3}
     color: {r: 1, g: 0.5011926, b: 0.30384386, a: 1}
@@ -90,7 +81,7 @@ MonoBehaviour:
     color: {r: 0.03348279, g: 1, b: 0.1700694, a: 1}
   - kind: 25
     icon: {fileID: 21300000, guid: c81e8c40ca9a94fe68512d6f51882f3d, type: 3}
-    color: {r: 1, g: 0.88174736, b: 0.3511709, a: 1}
+    color: {r: 0.587512, g: 1, b: 0.33852023, a: 1}
   - kind: 26
     icon: {fileID: 21300000, guid: 2b4550e4aaaa04d06adb2b0d00776344, type: 3}
     color: {r: 0.80626154, g: 0.99526495, b: 1, a: 1}

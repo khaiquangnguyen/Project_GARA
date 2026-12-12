@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Dancer::GARA.Characters.Dancer.DancerSkillCard
   cardId: dancer_dancing_queen
   displayName: Dancing Queen
-  description: 'Costs all AP: 1 dmg to a random foe per AP. Perfect: foes hit are Slowed for 2 turns.'
+  description: 'Costs all AP: 4 dmg to a random foe per AP. Perfect: foes hit are Slowed for 2 turns.'
   icon: {fileID: 21300000, guid: fded736c54ecf4bccbc764ec60a6f51f, type: 3}
   targetMode: 1
   multiTargetCount: 2
@@ -162,51 +162,51 @@ MonoBehaviour:
     - rid: 609404922736672965
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672966
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672967
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672968
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672969
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672970
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672971
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672972
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672973
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672974
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672975
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672976
       type: {class: AllNotesHitRequiredForDamage, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:
-        damage: 1
+        damage: 4
     - rid: 609404922736672986
       type: {class: AllNotesHitRequiredForSlow, ns: GARA.Characters.Dancer, asm: GARA.Characters.Dancer}
       data:

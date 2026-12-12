@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters::GARA.Characters.SkillCardDefinition
   cardId: frozen_tomato_attack_2
   displayName: Attack 2
-  description: Deal 6 dmg to a foe (6 hits).
+  description: Deal 9 dmg to a foe (3 hits).
   icon: {fileID: 0}
   targetMode: 0
   multiTargetCount: 2
@@ -51,5 +51,5 @@ MonoBehaviour:
     - rid: 609404912810066280
       type: {class: FlatDamage, ns: GARA.Characters.Enemy, asm: GARA.Characters.Enemy}
       data:
-        damage: 1
+        damage: 3
         perHit: 

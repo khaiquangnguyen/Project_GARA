@@ -13,15 +13,11 @@ MonoBehaviour:
   m_Name: Bard_DeepNote_1
   m_EditorClassIdentifier: GARA.SkillCards.InputSets::GARA.SkillCards.InputSets.ClipInputSet
   clipSkeleton: {fileID: 11400000, guid: e85c250e9fbd8451ba0069e937643d8c, type: 2}
-  clip: atk-4
+  clip: atk-1
   set:
     inputs:
-    - id: 3
+    - id: 1
     - id: 1
     - id: 3
-    - id: 2
-    - id: 4
-    - id: 4
-    - id: 2
     - id: 1
-    timeLimit: 5
+    timeLimit: 3

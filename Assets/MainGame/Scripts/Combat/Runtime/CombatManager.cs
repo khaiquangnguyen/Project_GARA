@@ -88,15 +88,16 @@ namespace GARA.Combat
                 _battle.enemyParty.Slots[i].occupant = participant;
                 participant.slot = _battle.enemyParty.Slots[i];
 
-                SpawnAndBind(participant, encounter.definition.gameObject, isLeft: false, i);
+                SpawnAndBind(participant, encounter.definition.gameObject, isLeft: false, i, encounter.sizeMultiplier);
             }
 
             combatSceneManager.BeginBattle(_battle, _executors);
         }
 
-        private void SpawnAndBind(CombatParticipant participant, GameObject prefab, bool isLeft, int slotIndex)
+        private void SpawnAndBind(CombatParticipant participant, GameObject prefab, bool isLeft, int slotIndex, float sizeMultiplier = 1f)
         {
             var instance = Instantiate(prefab, _combatCharactersParent);
+            instance.transform.localScale *= sizeMultiplier;
 
             if (isLeft)
             {

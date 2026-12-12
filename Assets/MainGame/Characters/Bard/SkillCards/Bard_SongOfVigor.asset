@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GARA.Characters.Bard::GARA.Characters.Bard.BardSkillCard
   cardId: bard_song_of_vigor
   displayName: Song of Vigor
-  description: Heal a random ally 5. All allies gain Rush (+25% Speed). Switch to Joy.
+  description: Heal a random ally 10. All allies gain Rush (+25% Speed). Switch to Joy.
   icon: {fileID: 21300000, guid: 1b75912f0310b49339cba29956e51f50, type: 3}
   targetMode: 3
   multiTargetCount: 2
@@ -76,13 +76,13 @@ MonoBehaviour:
     - rid: 5100000000000000001
       type: {class: HealOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
-        heal: 5
+        heal: 10
         targets: 4
         randomCount: 1
     - rid: 5100000000000000002
       type: {class: HealOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
-        heal: 5
+        heal: 10
         targets: 4
         randomCount: 1
     - rid: 5100000000000000003

@@ -97,7 +97,7 @@ MonoBehaviour:
     - rid: 5100000000000000002
       type: {class: VulnerableOutcome, ns: GARA.Characters.Bard, asm: GARA.Characters.Bard}
       data:
-        damageTakenMultiplier: 1.25
+        damageTakenMultiplier: 1.5
         stacks: 1
         targets: 2
     - rid: 5100000000000000003
